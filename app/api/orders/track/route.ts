@@ -1,0 +1,107 @@
+import { createClient } from '@supabase/supabase-js'
+import { NextResponse } from 'next/server'
+import { formatSupabaseUrl } from '@/lib/db'
+
+if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
+  // @ts-ignore
+  globalThis.WebSocket = class WebSocket {}
+}
+
+export const dynamic = 'force-dynamic'
+
+function enrichOrder(o: any) {
+  let customerPhone = o.customer_phone || ''
+  let finalFileLink = o.final_file_link || ''
+  let addons = o.addons || []
+
+  if (typeof addons === 'string') {
+    try {
+      addons = JSON.parse(addons)
+    } catch {
+      addons = []
+    }
+  }
+
+  if (typeof o.notes === 'string') {
+    if (!customerPhone) {
+      const m = o.notes.match(/\[No\. WA:\s*([^\]]+)\]/i)
+      if (m) customerPhone = m[1].trim()
+    }
+    if (!finalFileLink) {
+      const m = o.notes.match(/\[(?:File Final|Hasil Selesai|Download):\s*(https?:\/\/[^\]]+)\]/i)
+      if (m) finalFileLink = m[1].trim()
+    }
+    if (addons.length === 0) {
+      const m = o.notes.match(/\[Add-Ons:\s*([^\]]+)\]/i)
+      if (m) {
+        addons = m[1].split(',').map((s: string) => ({ name: s.trim() }))
+      }
+    }
+  }
+
+  return {
+    id: o.id,
+    customer: o.customer,
+    package_name: o.package_name,
+    qty: o.qty,
+    total: o.total,
+    needs_confirmation: o.needs_confirmation,
+    status: o.status,
+    created_at: o.created_at,
+    customer_phone: customerPhone,
+    final_file_link: finalFileLink,
+    addons,
+  }
+}
+
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url)
+  const q = String(searchParams.get('q') || '').trim()
+
+  if (!q || q.length < 2) {
+    return NextResponse.json(
+      { error: 'Masukkan minimal 2 karakter nama untuk melacak pesanan.' },
+      { status: 400 }
+    )
+  }
+
+  const supabaseUrl = formatSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  if (!supabaseUrl || !serviceKey) {
+    return NextResponse.json(
+      { error: 'Fitur pelacakan belum siap (konfigurasi database belum diisi)' },
+      { status: 500 }
+    )
+  }
+
+  try {
+    const db = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false },
+    })
+
+    const { data, error } = await db
+      .from('orders')
+      .select('*')
+      .ilike('customer', `%${q}%`)
+      .order('created_at', { ascending: false })
+      .limit(6)
+
+    if (error) {
+      const cleanMsg =
+        typeof error.message === 'string' && error.message.startsWith('<!DOCTYPE')
+          ? 'Gagal terhubung ke database. Periksa konfigurasi Supabase.'
+          : error.message
+      return NextResponse.json({ error: cleanMsg }, { status: 500 })
+    }
+
+    const enriched = (data || []).map(enrichOrder)
+
+    return NextResponse.json({ orders: enriched })
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || 'Terjadi kesalahan sistem' },
+      { status: 500 }
+    )
+  }
+}

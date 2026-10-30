@@ -1,0 +1,1278 @@
+'use client'
+
+import { useEffect, useState, useRef } from 'react'
+import Link from 'next/link'
+import { anon, rp, isSupabaseConfigured } from '@/lib/db'
+
+const db = anon()
+
+const FIELDS = [
+  ['brand', 'Nama Brand / Studio'],
+  ['tagline', 'Slogan / Tagline'],
+  ['hero_title', 'Judul Utama (Hero Headline)'],
+  ['hero_desc', 'Deskripsi Layanan (Hero Subtitle)'],
+  ['cta', 'Teks Tombol Aksi (CTA)'],
+  ['whatsapp', 'Nomor WhatsApp Admin (format: 6288242311963)'],
+  [
+    'wa_template',
+    'Template Pesanan WhatsApp ({nama} {paket} {jumlah} {total} {link} {catatan})',
+  ],
+  ['bank_bca', 'Rekening Bank BCA (contoh: 1234-5678-90 a.n PAIIZENN Creative)'],
+  ['bank_dana', 'Nomor E-Wallet / DANA / QRIS (contoh: 0882-4231-1963 a.n PAIIZENN)'],
+  ['qris_note', 'Petunjuk / Catatan Pembayaran QRIS & Transfer'],
+  ['footer', 'Teks Footer Hak Cipta'],
+  ['accent', 'Warna Aksen Hex (contoh: #22d3ee)'],
+  ['announcement', 'Teks Pengumuman Banner (Kosongkan bila tidak ada)'],
+]
+
+export default function Admin() {
+  const [role, setRole] = useState<string | null>(null) // null = Belum Login (wajib login)
+  const [checkingAuth, setCheckingAuth] = useState(true)
+  const [hasRegisteredAdmin, setHasRegisteredAdmin] = useState<boolean | null>(null)
+  const [tab, setTab] = useState('orders')
+  const [msg, setMsg] = useState('')
+  const [em, setEm] = useState('')
+  const [pw, setPw] = useState('')
+  const [userEmail, setUserEmail] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [isSetupMode, setIsSetupMode] = useState(false)
+
+  // 1. Periksa sesi login & cek apakah admin pertama sudah ada
+  useEffect(() => {
+    async function initAuth() {
+      setCheckingAuth(true)
+      try {
+        // Cek apakah database sudah memiliki admin
+        const res = await fetch('/api/admin/setup')
+        const data = await res.json()
+        setHasRegisteredAdmin(data.hasAdmin ?? false)
+        if (!data.hasAdmin) {
+          setIsSetupMode(true)
+        }
+
+        // Cek sesi aktif di browser
+        const { data: sessionData } = await db.auth.getSession()
+        const session = sessionData?.session
+
+        if (session?.user) {
+          setUserEmail(session.user.email || '')
+          const { data: adminRow } = await db
+            .from('admins')
+            .select('role')
+            .eq('user_id', session.user.id)
+            .maybeSingle()
+
+          if (adminRow?.role) {
+            setRole(adminRow.role)
+          } else {
+            setRole('unauthorized')
+          }
+        } else {
+          setRole(null)
+        }
+      } catch (err) {
+        console.warn('Init auth check error:', err)
+        setRole(null)
+      } finally {
+        setCheckingAuth(false)
+      }
+    }
+
+    initAuth()
+  }, [])
+
+  // 2. Fungsi Login Admin
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault()
+    setMsg('')
+    setSubmitting(true)
+
+    try {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: em.trim(),
+        password: pw,
+      })
+
+      if (error) {
+        setMsg('Email atau password salah: ' + error.message)
+      } else if (data?.user) {
+        setUserEmail(data.user.email || '')
+        const { data: adminRow } = await db
+          .from('admins')
+          .select('role')
+          .eq('user_id', data.user.id)
+          .maybeSingle()
+
+        if (adminRow?.role) {
+          setRole(adminRow.role)
+          setMsg('')
+        } else {
+          setRole('unauthorized')
+        }
+      }
+    } catch (err: any) {
+      setMsg(err.message || 'Terjadi kesalahan sistem saat login.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // 3. Fungsi Setup Admin Pertama
+  async function handleSetupAdmin(e: React.FormEvent) {
+    e.preventDefault()
+    setMsg('')
+    setSubmitting(true)
+
+    try {
+      const res = await fetch('/api/admin/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: em.trim(), password: pw }),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal membuat admin pertama.')
+      }
+
+      setMsg('Akun Admin berhasil dibuat! Sedang masuk otomatis…')
+
+      // Login otomatis setelah setup
+      const { data: loginData, error: loginErr } = await db.auth.signInWithPassword({
+        email: em.trim(),
+        password: pw,
+      })
+
+      if (loginErr || !loginData.user) {
+        setIsSetupMode(false)
+        setHasRegisteredAdmin(true)
+        setMsg('Akun berhasil dibuat. Silakan login dengan password Anda.')
+      } else {
+        setUserEmail(loginData.user.email || em.trim())
+        setRole('owner')
+        setHasRegisteredAdmin(true)
+        setIsSetupMode(false)
+        setMsg('')
+      }
+    } catch (err: any) {
+      setMsg(err.message || 'Terjadi kesalahan saat pendaftaran.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // 4. Logout
+  async function handleLogout() {
+    await db.auth.signOut()
+    setRole(null)
+    setUserEmail('')
+    setEm('')
+    setPw('')
+    setMsg('Anda telah keluar dari Portal Admin.')
+  }
+
+  // Layar Pengecekan Awal Cepat
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center text-slate-400 p-4">
+        <div className="flex items-center gap-3">
+          <svg className="animate-spin h-6 w-6 text-cyan-400" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+          </svg>
+          <span className="text-sm font-medium">Memverifikasi keamanan akses admin…</span>
+        </div>
+      </div>
+    )
+  }
+
+  // HALAMAN LOGIN & KEAMANAN (JIKA BELUM LOGIN)
+  if (!role || role === 'unauthorized') {
+    return (
+      <div className="min-h-screen flex flex-col justify-center items-center p-4 bg-[#040816]">
+        <div className="w-full max-w-md p-8 glass-panel rounded-3xl border border-white/10 shadow-2xl relative">
+          <div className="flex items-center justify-between mb-6">
+            <Link
+              href="/"
+              className="text-xs text-slate-400 hover:text-cyan-400 flex items-center gap-1.5"
+            >
+              &larr; Beranda Web
+            </Link>
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
+              🔒 Portal Terproteksi
+            </span>
+          </div>
+
+          <div className="text-center mb-6">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-black text-white text-xl mx-auto mb-3 shadow-lg shadow-cyan-500/30">
+              P
+            </div>
+            <h1 className="text-2xl font-black text-white">
+              {isSetupMode ? 'Inisialisasi Admin Utama' : 'Masuk Portal Admin'}
+            </h1>
+            <p className="text-xs text-slate-400 mt-1">
+              {isSetupMode
+                ? 'Belum ada admin terdaftar. Daftarkan email & password Anda sebagai Owner.'
+                : 'Halaman ini dilindungi. Masukkan kredensial admin Anda untuk melanjutkan.'}
+            </p>
+          </div>
+
+          {/* Alert Akses Ditolak jika user terdaftar tapi bukan admin */}
+          {role === 'unauthorized' && (
+            <div className="mb-4 p-3.5 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-300 text-xs">
+              <p className="font-bold">Akses Ditolak!</p>
+              <p className="mt-0.5">
+                Akun <b>{userEmail}</b> tidak memiliki hak akses di tabel admin.
+              </p>
+              <button onClick={handleLogout} className="underline font-bold mt-2 text-rose-200 block">
+                Ganti Akun &rarr;
+              </button>
+            </div>
+          )}
+
+          {msg && (
+            <div
+              role="alert"
+              className={`mb-4 p-3.5 rounded-xl text-xs border ${
+                msg.includes('berhasil') || msg.includes('Selamat')
+                  ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300'
+                  : 'bg-rose-950/60 border-rose-800 text-rose-300'
+              }`}
+            >
+              {msg}
+            </div>
+          )}
+
+          {/* Form Login / Setup */}
+          <form onSubmit={isSetupMode ? handleSetupAdmin : handleLogin} className="grid gap-4">
+            <label className="grid gap-1.5 text-xs font-semibold text-slate-300">
+              <span>Email Admin</span>
+              <input
+                className="inp"
+                type="email"
+                required
+                placeholder="admin@paiizenn.com"
+                value={em}
+                onChange={(e) => setEm(e.target.value)}
+              />
+            </label>
+
+            <label className="grid gap-1.5 text-xs font-semibold text-slate-300">
+              <span>Password</span>
+              <input
+                className="inp"
+                type="password"
+                required
+                minLength={6}
+                placeholder="Minimal 6 karakter"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+              />
+            </label>
+
+            <button className="btn w-full mt-2 font-bold" disabled={submitting}>
+              {submitting
+                ? 'Memproses Keamanan…'
+                : isSetupMode
+                ? '👑 Buat Akun & Masuk Owner'
+                : 'Masuk Dashboard'}
+            </button>
+          </form>
+
+          {/* Pilihan beralih antara setup awal & login */}
+          {!hasRegisteredAdmin && (
+            <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs">
+              {isSetupMode ? (
+                <button
+                  type="button"
+                  onClick={() => setIsSetupMode(false)}
+                  className="text-cyan-400 hover:underline"
+                >
+                  Sudah punya akun? Masuk di sini &rarr;
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsSetupMode(true)}
+                  className="text-amber-300 hover:underline font-semibold"
+                >
+                  ⚙️ Buat Akun Owner Pertama &rarr;
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // TAMPILAN DASHBOARD ADMIN (HANYA MUNCUL JIKA SUDAH LOGIN SEBAGAI OWNER/EDITOR)
+  return (
+    <div className="min-h-screen flex flex-col bg-[#040816]">
+      {/* Top Navbar */}
+      <header className="glass-panel border-b border-white/10 sticky top-0 z-40 bg-[#040816]/90 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="text-xs text-slate-400 hover:text-white flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 hover:border-cyan-400/40"
+            >
+              &larr; Beranda Web
+            </Link>
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
+              P
+            </div>
+            <div>
+              <span className="font-extrabold text-white text-sm sm:text-base tracking-wide block">
+                PAIIZENN Admin Panel
+              </span>
+              <span className="text-[11px] text-cyan-400 flex items-center gap-1 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                {userEmail} <span className="uppercase text-[10px] px-1.5 py-0.2 rounded bg-cyan-950 border border-cyan-500/30 text-cyan-300">({role})</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleLogout}
+              className="ghost text-xs px-3 py-1.5 min-h-[36px] text-rose-300 hover:border-rose-400 font-bold"
+              title="Keluar dari sesi admin"
+            >
+              🚪 Keluar (Logout)
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap gap-2 items-center mb-8 border-b border-white/10 pb-4">
+          {[
+            ['orders', '📦 Riwayat Pesanan'],
+            ['packages', '🏷️ Kelola Paket Layanan'],
+            ['settings', '⚙️ Pengaturan Website'],
+          ].map(([k, label]) => (
+            <button
+              key={k}
+              className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 ${
+                tab === k
+                  ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/20'
+                  : 'ghost text-slate-300'
+              }`}
+              onClick={() => {
+                setTab(k)
+                setMsg('')
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {msg && (
+          <div
+            role="status"
+            className="mb-6 p-4 rounded-xl glass-panel border border-cyan-400/40 text-cyan-300 text-sm flex items-center justify-between"
+          >
+            <span>{msg}</span>
+            <button onClick={() => setMsg('')} className="text-slate-400 hover:text-white">
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* Tab Views */}
+        {tab === 'orders' && <OrdersTab say={setMsg} role={role} />}
+        {tab === 'packages' && <PackagesTab say={setMsg} role={role} />}
+        {tab === 'settings' && <SettingsTab say={setMsg} />}
+      </main>
+    </div>
+  )
+}
+
+// TAB 1: ORDERS DASHBOARD
+function OrdersTab({ say, role }: any) {
+  const [orders, setOrders] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [filterStatus, setFilterStatus] = useState('semua')
+  const [search, setSearch] = useState('')
+  const [selectedProof, setSelectedProof] = useState<string | null>(null)
+  const [editingDelivery, setEditingDelivery] = useState<{ id: string; customer: string; packageName: string; phone: string; currentLink: string } | null>(null)
+  const [inputDeliveryLink, setInputDeliveryLink] = useState('')
+  const [savingDelivery, setSavingDelivery] = useState(false)
+
+  const prevOrdersCount = useRef<number | null>(null)
+
+  const playChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+      if (!AudioCtx) return
+      const ctx = new AudioCtx()
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime) // D5
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12) // A5
+      gain.gain.setValueAtTime(0.25, ctx.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5)
+      osc.start()
+      osc.stop(ctx.currentTime + 0.5)
+    } catch {
+      // Audio autoplay policy
+    }
+  }
+
+  const getProofUrl = (o: any): string | null => {
+    if (o.payment_proof) return o.payment_proof
+    if (o.notes && o.notes.includes('[Bukti TF:')) {
+      const match = o.notes.match(/\[Bukti TF:\s*(https?:\/\/[^\]]+)\]/)
+      if (match) return match[1]
+    }
+    return null
+  }
+
+  const getOrderMeta = (o: any) => {
+    let phone = o.customer_phone || ''
+    let finalFile = o.final_file_link || ''
+    let addons: any[] = []
+
+    if (o.addons) {
+      if (Array.isArray(o.addons)) {
+        addons = o.addons
+      } else if (typeof o.addons === 'string') {
+        try {
+          addons = JSON.parse(o.addons)
+        } catch {
+          addons = []
+        }
+      }
+    }
+
+    if (o.notes) {
+      if (!phone) {
+        const match = o.notes.match(/\[No\. WA:\s*([^\]]+)\]/i)
+        if (match) phone = match[1].trim()
+      }
+      if (!finalFile) {
+        const match = o.notes.match(/\[(?:File Final|Hasil Selesai|Download):\s*(https?:\/\/[^\]]+)\]/i)
+        if (match) finalFile = match[1].trim()
+      }
+      if (addons.length === 0) {
+        const match = o.notes.match(/\[Add-Ons:\s*([^\]]+)\]/i)
+        if (match) {
+          addons = match[1].split(',').map((s: string) => ({ name: s.trim() }))
+        }
+      }
+    }
+
+    return { phone, finalFile, addons }
+  }
+
+  const cleanPhoneForWa = (raw: string) => {
+    let digits = raw.replace(/\D/g, '')
+    if (digits.startsWith('0')) {
+      digits = '62' + digits.slice(1)
+    }
+    return digits
+  }
+
+  const load = async () => {
+    setLoading(true)
+    try {
+      const { data, error } = await db
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (!error && data) {
+        if (prevOrdersCount.current !== null && data.length > prevOrdersCount.current) {
+          playChime()
+          say('🔔 Pesanan baru baru saja masuk!')
+        }
+        prevOrdersCount.current = data.length
+        setOrders(data)
+      }
+    } catch (err: any) {
+      console.warn('Load orders error:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+    // Polling halus setiap 20 detik jika admin tab terbuka
+    const interval = setInterval(load, 20000)
+    return () => clearInterval(interval)
+  }, [])
+
+  async function updateStatus(id: string, status: string) {
+    const { error } = await db.from('orders').update({ status }).eq('id', id)
+    if (error) {
+      say('Gagal update: ' + error.message)
+    } else {
+      setOrders(orders.map((o) => (o.id === id ? { ...o, status } : o)))
+      say('Status pesanan berhasil diperbarui!')
+    }
+  }
+
+  async function saveFinalFile(openWaAfter: boolean = false) {
+    if (!editingDelivery) return
+    const link = inputDeliveryLink.trim()
+    if (!link) {
+      say('Masukkan link file final (Google Drive / Dropbox / Cloud).')
+      return
+    }
+
+    setSavingDelivery(true)
+    try {
+      // 1. Coba simpan ke kolom final_file_link
+      const res1 = await db.from('orders').update({
+        final_file_link: link,
+        status: 'selesai',
+      }).eq('id', editingDelivery.id)
+
+      if (res1.error) {
+        // 2. Fallback jika kolom belum dibuat di database
+        const targetOrder = orders.find((o) => o.id === editingDelivery.id)
+        const oldNotes = targetOrder?.notes || ''
+        const cleanNotes = oldNotes.replace(/\[(?:File Final|Hasil Selesai|Download):\s*[^\]]+\]/gi, '').trim()
+        const newNotes = cleanNotes ? `${cleanNotes}\n\n[File Final: ${link}]` : `[File Final: ${link}]`
+
+        await db.from('orders').update({
+          notes: newNotes,
+          status: 'selesai',
+        }).eq('id', editingDelivery.id)
+      }
+
+      say('File final berhasil disimpan & pesanan ditandai Selesai!')
+      load()
+
+      if (openWaAfter && editingDelivery.phone) {
+        const cleanNum = cleanPhoneForWa(editingDelivery.phone)
+        const message = `Halo Kak ${editingDelivery.customer}! 🎬\n\nPesanan edit video *${editingDelivery.packageName}* Kakak telah SELESAI dikerjakan! 🎉\n\nBerikut link download hasil video resolusi penuh:\n${link}\n\nTerima kasih banyak telah mempercayakan karya Anda kepada PAIIZENN. Semoga puas dengan hasil editannya ya! 🙏`
+        window.open(`https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`, '_blank')
+      }
+
+      setEditingDelivery(null)
+      setInputDeliveryLink('')
+    } catch (e: any) {
+      say('Gagal menyimpan file final: ' + e.message)
+    } finally {
+      setSavingDelivery(false)
+    }
+  }
+
+  async function deleteOrder(id: string) {
+    if (!confirm('Yakin ingin menghapus pesanan ini secara permanen?')) return
+    const { error } = await db.from('orders').delete().eq('id', id)
+    if (error) {
+      say('Gagal menghapus: ' + error.message)
+    } else {
+      setOrders(orders.filter((o) => o.id !== id))
+      say('Pesanan telah dihapus.')
+    }
+  }
+
+  const countBy = (s: string) => orders.filter((o) => o.status === s).length
+  const totalRevenue = orders
+    .filter((o) => o.status !== 'dibatalkan' && o.total != null)
+    .reduce((acc, cur) => acc + (cur.total || 0), 0)
+
+  const filteredOrders = orders.filter((o) => {
+    const matchStatus = filterStatus === 'semua' ? true : o.status === filterStatus
+    const matchSearch =
+      search === '' ||
+      o.customer.toLowerCase().includes(search.toLowerCase()) ||
+      o.package_name.toLowerCase().includes(search.toLowerCase())
+    return matchStatus && matchSearch
+  })
+
+  return (
+    <div className="space-y-6">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="glass-panel p-4 rounded-2xl border border-white/10">
+          <div className="text-xs text-slate-400">Total Masuk</div>
+          <div className="text-2xl font-black text-white mt-1">{orders.length}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl border border-blue-500/30 bg-blue-950/20">
+          <div className="text-xs text-blue-300">Pesanan Baru</div>
+          <div className="text-2xl font-black text-blue-400 mt-1">{countBy('baru')}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl border border-amber-500/30 bg-amber-950/20">
+          <div className="text-xs text-amber-300">Diproses</div>
+          <div className="text-2xl font-black text-amber-400 mt-1">{countBy('diproses')}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/20">
+          <div className="text-xs text-emerald-300">Selesai</div>
+          <div className="text-2xl font-black text-emerald-400 mt-1">{countBy('selesai')}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl border border-cyan-500/30 bg-cyan-950/20 col-span-2 lg:col-span-1">
+          <div className="text-xs text-cyan-300">Est. Omzet Aktif</div>
+          <div className="text-xl sm:text-2xl font-black text-cyan-400 mt-1">{rp(totalRevenue)}</div>
+        </div>
+      </div>
+
+      {/* Filter, Search, and Audio Controls */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <input
+            type="text"
+            className="inp text-sm pl-10"
+            placeholder="Cari nama pelanggan, nomor WA, atau paket..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <svg
+            className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {['semua', 'baru', 'diproses', 'selesai', 'dibatalkan'].map((st) => (
+            <button
+              key={st}
+              onClick={() => setFilterStatus(st)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
+                filterStatus === st
+                  ? 'bg-cyan-500 text-slate-950 font-bold'
+                  : 'bg-white/5 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+          <button
+            onClick={playChime}
+            className="ghost px-2.5 py-1.5 rounded-lg text-xs text-amber-300 hover:border-amber-400 flex items-center gap-1"
+            title="Tes Suara Notifikasi"
+          >
+            <span>🔔 Tes Bel</span>
+          </button>
+          <button onClick={load} className="ghost p-2 rounded-lg text-xs" title="Segarkan Data">
+            🔄
+          </button>
+        </div>
+      </div>
+
+      {/* Orders Table */}
+      <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden shadow-xl">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[1000px]">
+            <thead className="bg-panel border-b border-white/10 text-left text-xs uppercase text-slate-400 font-semibold tracking-wider">
+              <tr>
+                <th className="p-3.5">Tanggal</th>
+                <th className="p-3.5">Pelanggan &amp; WhatsApp</th>
+                <th className="p-3.5">Paket &amp; Add-Ons</th>
+                <th className="p-3.5">Total Biaya</th>
+                <th className="p-3.5">Bukti TF</th>
+                <th className="p-3.5">Bahan / Link</th>
+                <th className="p-3.5">Hasil / File Final</th>
+                <th className="p-3.5">Status</th>
+                {role === 'owner' && <th className="p-3.5">Aksi</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {loading ? (
+                <tr>
+                  <td colSpan={role === 'owner' ? 9 : 8} className="p-8 text-center text-slate-400">
+                    Memuat data pesanan dari database…
+                  </td>
+                </tr>
+              ) : filteredOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={role === 'owner' ? 9 : 8} className="p-8 text-center text-slate-400">
+                    Belum ada pesanan yang cocok dengan kriteria.
+                  </td>
+                </tr>
+              ) : (
+                filteredOrders.map((o) => {
+                  const meta = getOrderMeta(o)
+                  const cleanPhone = meta.phone ? cleanPhoneForWa(meta.phone) : ''
+                  return (
+                    <tr key={o.id} className="hover:bg-white/[0.02] transition-colors align-top">
+                      <td className="p-3.5 text-xs text-slate-300 whitespace-nowrap">
+                        {new Date(o.created_at).toLocaleString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </td>
+
+                      {/* Pelanggan & WA */}
+                      <td className="p-3.5 font-bold text-white">
+                        <div className="text-sm">{o.customer}</div>
+                        {meta.phone ? (
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className="font-mono text-xs text-slate-400 font-normal">
+                              {meta.phone}
+                            </span>
+                            <a
+                              href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                                `Halo Kak ${o.customer}, kami dari tim PAIIZENN terkait pesanan edit video paket *${o.package_name}*...`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/30 text-[10px] font-bold inline-flex items-center gap-1"
+                              title="Chat WhatsApp Pelanggan"
+                            >
+                              <span>💬 Chat WA</span>
+                            </a>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-slate-500 font-normal block">
+                            (No WA via form pesan)
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Paket & Add-Ons */}
+                      <td className="p-3.5 text-xs">
+                        <div className="font-semibold text-slate-200">{o.package_name}</div>
+                        <div className="text-slate-400">{o.qty}x item</div>
+                        {meta.addons.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1.5 max-w-[200px]">
+                            {meta.addons.map((ad: any, idx: number) => (
+                              <span
+                                key={idx}
+                                className="px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/30 text-[10px] text-cyan-300 font-medium"
+                              >
+                                {ad.name || ad}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Total Biaya */}
+                      <td className="p-3.5 font-bold text-cyan-400 whitespace-nowrap">
+                        {o.needs_confirmation ? (
+                          <span className="text-amber-400 text-xs">Perlu Konfirmasi</span>
+                        ) : (
+                          rp(o.total)
+                        )}
+                      </td>
+
+                      {/* Bukti TF */}
+                      <td className="p-3.5 text-xs">
+                        {getProofUrl(o) ? (
+                          <button
+                            onClick={() => setSelectedProof(getProofUrl(o))}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 font-semibold flex items-center gap-1 whitespace-nowrap text-[11px]"
+                          >
+                            <span>🧾 Lihat Bukti</span>
+                          </button>
+                        ) : (
+                          <span className="text-slate-500 text-[11px]">-</span>
+                        )}
+                      </td>
+
+                      {/* Bahan Mentah */}
+                      <td className="p-3.5 text-xs max-w-xs break-all">
+                        {o.ref_link ? (
+                          <a
+                            href={o.ref_link.startsWith('http') ? o.ref_link : `https://${o.ref_link}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-cyan-400 hover:underline flex items-center gap-1 font-semibold"
+                          >
+                            <span>📁 Buka Bahan</span>
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                          </a>
+                        ) : (
+                          <span className="text-slate-500">-</span>
+                        )}
+                      </td>
+
+                      {/* Hasil / File Final */}
+                      <td className="p-3.5 text-xs">
+                        {meta.finalFile ? (
+                          <div className="space-y-1.5">
+                            <a
+                              href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 font-semibold inline-flex items-center gap-1 text-[11px]"
+                            >
+                              <span>🎬 Unduh Final</span>
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                              </svg>
+                            </a>
+
+                            {meta.phone && (
+                              <button
+                                onClick={() => {
+                                  const cleanNum = cleanPhoneForWa(meta.phone)
+                                  const message = `Halo Kak ${o.customer}! 🎬\n\nPesanan edit video *${o.package_name}* Kakak telah SELESAI dikerjakan! 🎉\n\nLink unduhan file resolusi penuh:\n${meta.finalFile}\n\nTerima kasih banyak telah mempercayakan project Anda kepada PAIIZENN! 🙏`
+                                  window.open(`https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`, '_blank')
+                                }}
+                                className="block text-[10px] text-emerald-400 hover:underline font-bold"
+                              >
+                                🔔 Kirim Notif Selesai ke WA
+                              </button>
+                            )}
+
+                            <button
+                              onClick={() => {
+                                setEditingDelivery({
+                                  id: o.id,
+                                  customer: o.customer,
+                                  packageName: o.package_name,
+                                  phone: meta.phone,
+                                  currentLink: meta.finalFile,
+                                })
+                                setInputDeliveryLink(meta.finalFile)
+                              }}
+                              className="text-[10px] text-slate-400 hover:text-white underline block"
+                            >
+                              Ganti Link
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => {
+                              setEditingDelivery({
+                                id: o.id,
+                                customer: o.customer,
+                                packageName: o.package_name,
+                                phone: meta.phone,
+                                currentLink: '',
+                              })
+                              setInputDeliveryLink('')
+                            }}
+                            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[11px] font-medium border border-white/10 flex items-center gap-1"
+                          >
+                            <span>+ Set Link Final</span>
+                          </button>
+                        )}
+                      </td>
+
+                      {/* Status Selector */}
+                      <td className="p-3.5">
+                        <select
+                          className="inp text-xs py-1 px-2.5 min-h-[34px] w-auto font-medium"
+                          value={o.status}
+                          onChange={(e) => updateStatus(o.id, e.target.value)}
+                        >
+                          <option value="baru">⏳ Baru</option>
+                          <option value="diproses">⚙️ Diproses</option>
+                          <option value="selesai">✅ Selesai</option>
+                          <option value="dibatalkan">❌ Dibatalkan</option>
+                        </select>
+                      </td>
+
+                      {role === 'owner' && (
+                        <td className="p-3.5">
+                          <button
+                            onClick={() => deleteOrder(o.id)}
+                            className="ghost text-xs text-rose-400 hover:border-rose-400 p-1.5 min-h-[32px] rounded-lg"
+                            title="Hapus Pesanan"
+                          >
+                            Hapus
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Modal Input Link File Final */}
+      {editingDelivery && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="max-w-md w-full glass-panel p-6 rounded-3xl border border-cyan-500/40 shadow-2xl relative text-slate-200">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+              <h3 className="font-bold text-white text-base flex items-center gap-2">
+                <span>🎬 Serahkan File Video Final</span>
+              </h3>
+              <button
+                onClick={() => setEditingDelivery(null)}
+                className="text-slate-400 hover:text-white text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-300 mb-4">
+              Lampirkan link Google Drive / Dropbox hasil edit video untuk <b>{editingDelivery.customer}</b> ({editingDelivery.packageName}). Klien dapat langsung mengunduhnya di menu <b>Lacak Pesanan</b>.
+            </p>
+
+            <label className="grid gap-1.5 text-xs font-semibold text-slate-300 mb-4">
+              <span>Link File Download (Cloud / Drive):</span>
+              <input
+                className="inp text-xs"
+                placeholder="https://drive.google.com/file/d/..."
+                value={inputDeliveryLink}
+                onChange={(e) => setInputDeliveryLink(e.target.value)}
+              />
+            </label>
+
+            <div className="space-y-2 pt-2">
+              <button
+                onClick={() => saveFinalFile(false)}
+                disabled={savingDelivery}
+                className="btn w-full text-xs font-bold py-2.5 rounded-xl shadow-lg"
+              >
+                {savingDelivery ? 'Menyimpan…' : '✓ Simpan & Tandai Pesanan Selesai'}
+              </button>
+
+              {editingDelivery.phone && (
+                <button
+                  onClick={() => saveFinalFile(true)}
+                  disabled={savingDelivery}
+                  className="w-full text-xs font-bold py-2.5 rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5"
+                >
+                  <span>💬 Simpan &amp; Kirim Notif ke WhatsApp Pelanggan</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => setEditingDelivery(null)}
+                className="ghost w-full text-xs py-2 text-slate-400 hover:text-white"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Pratinjau Bukti Transfer */}
+      {selectedProof && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="max-w-lg w-full glass-panel p-6 rounded-3xl border border-cyan-500/40 shadow-2xl relative text-center">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+              <h3 className="font-bold text-white text-base flex items-center gap-2">
+                <span>🧾 Bukti Pembayaran / Transfer</span>
+              </h3>
+              <button
+                onClick={() => setSelectedProof(null)}
+                className="text-slate-400 hover:text-white text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="max-h-[65vh] overflow-auto rounded-xl border border-white/10 bg-black/60 p-2 flex items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selectedProof}
+                alt="Bukti Transfer"
+                className="max-w-full max-h-[60vh] object-contain rounded-lg"
+              />
+            </div>
+
+            <div className="flex gap-3 mt-4">
+              <a
+                href={selectedProof}
+                target="_blank"
+                rel="noreferrer"
+                className="btn flex-1 text-xs py-2 font-bold"
+              >
+                Buka Ukuran Asli ↗
+              </a>
+              <button
+                onClick={() => setSelectedProof(null)}
+                className="ghost flex-1 text-xs py-2"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// TAB 2: PACKAGES MANAGEMENT
+function PackagesTab({ say, role }: any) {
+  const [packages, setPackages] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const load = async () => {
+    setLoading(true)
+    try {
+      const { data, error } = await db.from('packages').select('*').order('sort')
+      if (!error && data) {
+        setPackages(data)
+      }
+    } catch (err: any) {
+      console.warn('Load packages error:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const updateField = (i: number, key: string, val: any) => {
+    setPackages(packages.map((item, idx) => (idx === i ? { ...item, [key]: val } : item)))
+  }
+
+  async function savePackage(x: any) {
+    const rawPrice = x.price === '' || x.price == null ? null : Number(x.price)
+    if (rawPrice !== null && (isNaN(rawPrice) || rawPrice < 0)) {
+      say('Harga harus berupa angka positif atau biarkan kosong.')
+      return
+    }
+
+    const payload = {
+      name: (x.name || '').trim(),
+      category: (x.category || 'Video').trim(),
+      description: (x.description || '').trim(),
+      price: rawPrice,
+      status: x.status || 'active',
+      sort: Number(x.sort) || 0,
+    }
+
+    if (!payload.name) {
+      say('Nama paket tidak boleh kosong.')
+      return
+    }
+
+    const { error } = x.id
+      ? await db.from('packages').update(payload).eq('id', x.id)
+      : await db.from('packages').insert(payload)
+
+    if (error) {
+      say('Gagal menyimpan: ' + error.message)
+    } else {
+      say('Paket berhasil disimpan ke database!')
+      load()
+    }
+  }
+
+  async function deletePackage(x: any) {
+    if (!confirm(`Hapus paket "${x.name}"?`)) return
+    const { error } = await db.from('packages').delete().eq('id', x.id)
+    if (error) {
+      say('Gagal: ' + error.message)
+    } else {
+      say('Paket telah dihapus.')
+      load()
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-white">Daftar Paket Layanan</h2>
+          <p className="text-xs text-slate-400">Atur paket harga yang ditampilkan pada halaman beranda.</p>
+        </div>
+        <button
+          className="btn text-xs sm:text-sm px-4 py-2"
+          onClick={() =>
+            setPackages([
+              ...packages,
+              {
+                name: '',
+                category: 'Video',
+                description: '',
+                price: '',
+                status: 'active',
+                sort: packages.length + 1,
+              },
+            ])
+          }
+        >
+          + Tambah Paket
+        </button>
+      </div>
+
+      {loading && <p className="text-slate-400 text-sm">Memuat daftar paket…</p>}
+
+      <div className="grid gap-4">
+        {packages.map((pkg, i) => (
+          <div
+            key={pkg.id || 'draft-' + i}
+            className="glass-panel p-5 rounded-2xl border border-white/10 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end"
+          >
+            <label className="grid gap-1 text-xs font-semibold text-slate-300 lg:col-span-2">
+              <span>Nama Paket</span>
+              <input
+                className="inp"
+                placeholder="Contoh: 1 Video TikTok"
+                value={pkg.name}
+                onChange={(e) => updateField(i, 'name', e.target.value)}
+              />
+            </label>
+
+            <label className="grid gap-1 text-xs font-semibold text-slate-300">
+              <span>Kategori</span>
+              <input
+                className="inp"
+                placeholder="Video / Foto / Desain"
+                value={pkg.category}
+                onChange={(e) => updateField(i, 'category', e.target.value)}
+              />
+            </label>
+
+            <label className="grid gap-1 text-xs font-semibold text-slate-300">
+              <span>Harga (Rp)</span>
+              <input
+                className="inp"
+                type="number"
+                min={0}
+                placeholder="Kosong = konfirmasi"
+                value={pkg.price ?? ''}
+                onChange={(e) => updateField(i, 'price', e.target.value)}
+              />
+            </label>
+
+            <label className="grid gap-1 text-xs font-semibold text-slate-300">
+              <span>Status</span>
+              <select
+                className="inp"
+                value={pkg.status}
+                onChange={(e) => updateField(i, 'status', e.target.value)}
+              >
+                <option value="active">Aktif</option>
+                <option value="inactive">Nonaktif</option>
+                <option value="archived">Arsip</option>
+              </select>
+            </label>
+
+            <label className="grid gap-1 text-xs font-semibold text-slate-300">
+              <span>Urutan</span>
+              <input
+                className="inp"
+                type="number"
+                value={pkg.sort}
+                onChange={(e) => updateField(i, 'sort', e.target.value)}
+              />
+            </label>
+
+            <label className="grid gap-1 text-xs font-semibold text-slate-300 sm:col-span-2 lg:col-span-4">
+              <span>Deskripsi Singkat Paket</span>
+              <input
+                className="inp"
+                placeholder="Deskripsi keunggulan paket..."
+                value={pkg.description}
+                onChange={(e) => updateField(i, 'description', e.target.value)}
+              />
+            </label>
+
+            <div className="flex gap-2 lg:col-span-2">
+              <button className="btn flex-1 text-xs py-2" onClick={() => savePackage(pkg)}>
+                Simpan
+              </button>
+              {pkg.id ? (
+                role === 'owner' && (
+                  <button
+                    className="ghost text-xs text-rose-400 hover:border-rose-400 py-2"
+                    onClick={() => deletePackage(pkg)}
+                  >
+                    Hapus
+                  </button>
+                )
+              ) : (
+                <button
+                  className="ghost text-xs text-slate-400 py-2"
+                  onClick={() => setPackages(packages.filter((_, idx) => idx !== i))}
+                >
+                  Batal
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// TAB 3: SETTINGS EDITOR
+function SettingsTab({ say }: any) {
+  const [vals, setVals] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const { data, error } = await db.from('settings').select('key,value')
+        if (!error && data && data.length > 0) {
+          setVals(Object.fromEntries(data.map((r: any) => [r.key, r.value])))
+        }
+      } catch (err: any) {
+        console.warn('Load settings error:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadSettings()
+  }, [])
+
+  async function handleSave() {
+    if (loading || saving) return
+    setSaving(true)
+    const { error } = await db
+      .from('settings')
+      .upsert(FIELDS.map(([key]) => ({ key, value: vals[key] || '' })))
+    setSaving(false)
+    say(error ? 'Gagal menyimpan: ' + error.message : 'Pengaturan website berhasil diperbarui!')
+  }
+
+  if (loading) {
+    return <p className="text-slate-400 text-sm">Memuat pengaturan…</p>
+  }
+
+  return (
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h2 className="text-xl font-bold text-white">Pengaturan Umum Website</h2>
+        <p className="text-xs text-slate-400">
+          Ubah judul hero, nomor WhatsApp tujuan, teks tombol, dan template pesan secara instan.
+        </p>
+      </div>
+
+      <div className="grid gap-4">
+        {FIELDS.map(([k, label]) => (
+          <label key={k} className="grid gap-1.5 text-xs font-semibold text-slate-300">
+            <span>{label}</span>
+            {k === 'wa_template' || k === 'hero_desc' ? (
+              <textarea
+                className="inp font-mono text-xs"
+                rows={3}
+                value={vals[k] || ''}
+                onChange={(e) => setVals({ ...vals, [k]: e.target.value })}
+              />
+            ) : (
+              <input
+                className="inp"
+                value={vals[k] || ''}
+                onChange={(e) => setVals({ ...vals, [k]: e.target.value })}
+              />
+            )}
+          </label>
+        ))}
+      </div>
+
+      <button className="btn px-6 py-3 font-bold text-sm" disabled={saving} onClick={handleSave}>
+        {saving ? 'Menyimpan Pengaturan…' : 'Simpan Perubahan'}
+      </button>
+    </div>
+  )
+}

@@ -1,0 +1,155 @@
+'use client'
+
+import { useState } from 'react'
+import { rp, CONFIRM } from '@/lib/db'
+
+export default function PackageCatalog({ packages }: { packages: any[] }) {
+  const [activeCategory, setActiveCategory] = useState('Semua')
+
+  const categories = [
+    'Semua',
+    ...Array.from(new Set(packages.map((p) => p.category || 'Video'))),
+  ]
+
+  const filteredPackages =
+    activeCategory === 'Semua'
+      ? packages
+      : packages.filter((p) => p.category === activeCategory)
+
+  const handleSelectPackage = (pkgId: string) => {
+    window.dispatchEvent(new CustomEvent('select-package', { detail: pkgId }))
+    const el = document.getElementById('pesan')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
+  // Feature bullets generator based on category/price
+  const getFeatures = (p: any) => {
+    if (p.category === 'Foto') {
+      return [
+        'Peningkatan Resolusi & Ketajaman AI',
+        'Color Correction & Lighting Refine',
+        'Pembersihan Noise & Blemish',
+        'Format PNG / JPG High-Res',
+      ]
+    }
+    if (p.category === 'Desain') {
+      return [
+        'Konsep Orisinal & Eksklusif',
+        'File Vektor Master (AI/EPS/SVG)',
+        'Versi Transparan & Resolusi Tinggi',
+        'Revisi Fleksibel sampai Cocok',
+      ]
+    }
+    // Default video
+    return [
+      'Pemotongan & Ritme Dinamis',
+      'Color Grading Sinematik',
+      'Efek Transisi & Sound FX Premium',
+      'Subtitle / Caption Animasi Modern',
+      'Export Full HD / 4K 60fps Siap Unggah',
+    ]
+  }
+
+  return (
+    <div>
+      {/* Category Tabs */}
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setActiveCategory(cat)}
+            className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+              activeCategory === cat
+                ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/25 scale-105'
+                : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white border border-white/5'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Grid of Packages */}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {filteredPackages.map((x: any, idx: number) => {
+          const isFeatured = idx === 1 || x.price >= 11000
+          return (
+            <div
+              key={x.id}
+              className={`relative rounded-2xl p-6 transition-all duration-300 flex flex-col justify-between group ${
+                isFeatured
+                  ? 'glass-panel-glow border-cyan-400/40 ring-1 ring-cyan-400/30'
+                  : 'glass-panel border-white/10 hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/10'
+              }`}
+            >
+              {isFeatured && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
+                  ⭐ Paling Populer
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-xs uppercase tracking-wider font-bold px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
+                    {x.category}
+                  </span>
+                  <span className="text-xs text-slate-400">Garansi Revisi</span>
+                </div>
+
+                <h3 className="text-xl font-extrabold text-white group-hover:text-cyan-400 transition-colors">
+                  {x.name}
+                </h3>
+                <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+                  {x.description || 'Pengerjaan profesional dengan standar industri terkini.'}
+                </p>
+
+                <div className="my-5 pt-4 border-t border-white/10">
+                  <div className="text-2xl font-black text-white" style={{ color: 'var(--accent)' }}>
+                    {x.price == null ? CONFIRM : rp(x.price)}
+                  </div>
+                  <span className="text-xs text-slate-400 mt-0.5 block">
+                    {x.price == null ? 'Konsultasikan via WhatsApp' : 'Harga per paket pengerjaan'}
+                  </span>
+                </div>
+
+                {/* Features list */}
+                <ul className="space-y-2 mb-6 text-xs text-slate-300">
+                  {getFeatures(x).map((feat, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <svg
+                        className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                onClick={() => handleSelectPackage(x.id)}
+                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
+                  isFeatured
+                    ? 'btn shadow-md shadow-cyan-500/30'
+                    : 'ghost hover:bg-cyan-500/10 hover:border-cyan-400 text-white'
+                }`}
+              >
+                <span>Pilih Paket Ini</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
