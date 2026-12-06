@@ -498,3 +498,234 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
   .admin-shell .space-y-6 > .grid.grid-cols-2 > .glass-panel { padding: 11px 9px; }
   .admin-shell .space-y-6 > .grid.grid-cols-2 > .glass-panel > div:last-child { font-size: 1.2rem; }
 }
+
+
+/* =========================================
+   PAIIZENN ADMIN — ESSENTIAL WORKSPACE V2
+   Reorganizes admin controls without changing
+   authentication, database queries or actions.
+   ========================================= */
+.admin-shell > main { max-width: 1480px; }
+.admin-shell > main > section:first-child {
+  min-height: 150px;
+  margin-bottom: 22px;
+  padding: 28px 34px;
+  border-radius: 22px !important;
+}
+.admin-shell > main > div:nth-child(2) {
+  position: sticky;
+  top: 72px;
+  z-index: 30;
+  display: flex;
+  gap: 9px;
+  padding: 12px;
+  margin: 0 0 24px;
+  border: 1px solid rgba(86,151,225,.15);
+  border-radius: 16px;
+  background: rgba(4,11,22,.92);
+  backdrop-filter: blur(16px);
+}
+.admin-shell > main > div:nth-child(2) button {
+  flex: 1;
+  min-height: 44px;
+  justify-content: center;
+  border-radius: 11px;
+  font-size: .78rem;
+}
+.admin-shell .space-y-6 { gap: 20px; }
+.admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 12px;
+}
+.admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 > .glass-panel {
+  min-width: 0;
+  min-height: 104px;
+  padding: 17px;
+  border-radius: 16px;
+}
+.admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 > .glass-panel > div:first-child {
+  font-size: .7rem;
+  line-height: 1.4;
+}
+.admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 > .glass-panel > div:last-child {
+  font-size: clamp(1.15rem,2vw,1.65rem);
+  overflow-wrap: anywhere;
+}
+.admin-shell .space-y-6 > .flex.flex-col.sm\:flex-row.items-stretch {
+  align-items: center;
+  padding: 14px;
+  border: 1px solid rgba(91,155,225,.16);
+  border-radius: 16px;
+  background: rgba(8,18,33,.76);
+}
+.admin-shell .space-y-6 > .flex.flex-col.sm\:flex-row.items-stretch .relative.flex-1 {
+  max-width: none;
+}
+.admin-shell .space-y-6 > .flex.flex-col.sm\:flex-row.items-stretch > div:last-child {
+  justify-content: flex-end;
+}
+.admin-shell .space-y-6 > .glass-panel.rounded-2xl.overflow-hidden {
+  border-radius: 18px;
+}
+.admin-shell table { min-width: 0; width: 100%; }
+.admin-shell thead th { position: sticky; top: 0; z-index: 2; }
+.admin-shell tbody tr td { vertical-align: middle; }
+.admin-shell .space-y-6 > div.grid.gap-4 > .glass-panel {
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(145deg,rgba(10,26,47,.96),rgba(5,12,23,.98));
+}
+.admin-shell .max-w-3xl.space-y-6 {
+  max-width: 100%;
+  padding: 22px;
+  border: 1px solid rgba(91,155,225,.16);
+  border-radius: 18px;
+  background: rgba(8,18,33,.65);
+}
+.admin-shell .max-w-3xl.space-y-6 > div.grid.gap-4 {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 16px;
+}
+.admin-shell .max-w-3xl.space-y-6 > div.grid.gap-4 > label {
+  padding: 14px;
+  border: 1px solid rgba(91,155,225,.13);
+  border-radius: 13px;
+  background: rgba(3,10,20,.52);
+}
+.admin-shell .max-w-3xl.space-y-6 > div.grid.gap-4 > label:has(textarea) {
+  grid-column: span 2;
+}
+.admin-shell button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 900px) {
+  .admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+@media (max-width: 760px) {
+  .admin-shell > main > div:nth-child(2) {
+    top: 62px;
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    padding: 8px;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .admin-shell > main > div:nth-child(2) button {
+    min-height: 48px;
+    padding: 7px 4px;
+    font-size: .68rem;
+    line-height: 1.25;
+  }
+  .admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+  .admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 > .glass-panel {
+    min-height: 88px;
+    padding: 13px;
+  }
+  .admin-shell .space-y-6 > .grid.grid-cols-2.lg\:grid-cols-5 > .glass-panel:last-child {
+    grid-column: span 2;
+  }
+  .admin-shell .space-y-6 > .flex.flex-col.sm\:flex-row.items-stretch {
+    align-items: stretch;
+    padding: 11px;
+    gap: 12px;
+  }
+  .admin-shell .space-y-6 > .flex.flex-col.sm\:flex-row.items-stretch > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 6px;
+  }
+  .admin-shell .space-y-6 > .flex.flex-col.sm\:flex-row.items-stretch > div:last-child button {
+    min-width: 0;
+    padding: 8px 5px;
+    font-size: .65rem;
+  }
+  .admin-shell .space-y-6 > .glass-panel.rounded-2xl.overflow-hidden {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .admin-shell .space-y-6 > .glass-panel.rounded-2xl.overflow-hidden > .overflow-x-auto {
+    overflow: visible;
+    border: 0;
+  }
+  .admin-shell table,
+  .admin-shell table tbody,
+  .admin-shell table tr,
+  .admin-shell table td { display: block; width: 100%; min-width: 0; }
+  .admin-shell table thead { display: none; }
+  .admin-shell table tbody {
+    display: grid;
+    gap: 12px;
+  }
+  .admin-shell table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 0 10px;
+    padding: 9px 12px;
+    border: 1px solid rgba(74,145,225,.2);
+    border-radius: 16px;
+    background: linear-gradient(145deg,rgba(10,25,44,.98),rgba(4,11,21,.98));
+    box-shadow: 0 10px 26px rgba(0,0,0,.16);
+  }
+  .admin-shell table tbody tr td {
+    display: block;
+    min-width: 0;
+    padding: 10px 3px;
+    border: 0;
+    border-bottom: 1px solid rgba(95,147,207,.1);
+    background: transparent !important;
+    overflow-wrap: anywhere;
+  }
+  .admin-shell table tbody tr td:nth-child(1),
+  .admin-shell table tbody tr td:nth-child(2),
+  .admin-shell table tbody tr td:nth-child(3),
+  .admin-shell table tbody tr td:nth-child(7) { grid-column: span 2; }
+  .admin-shell table tbody tr td:nth-child(1):before { content: "TANGGAL"; }
+  .admin-shell table tbody tr td:nth-child(2):before { content: "PELANGGAN"; }
+  .admin-shell table tbody tr td:nth-child(3):before { content: "PAKET"; }
+  .admin-shell table tbody tr td:nth-child(4):before { content: "TOTAL"; }
+  .admin-shell table tbody tr td:nth-child(5):before { content: "BUKTI BAYAR"; }
+  .admin-shell table tbody tr td:nth-child(6):before { content: "BAHAN"; }
+  .admin-shell table tbody tr td:nth-child(7):before { content: "HASIL EDIT"; }
+  .admin-shell table tbody tr td:nth-child(8):before { content: "STATUS PESANAN"; }
+  .admin-shell table tbody tr td:nth-child(9):before { content: "AKSI OWNER"; }
+  .admin-shell table tbody tr td:before {
+    display: block;
+    margin-bottom: 6px;
+    color: #70baff;
+    font-size: .58rem;
+    font-weight: 900;
+    letter-spacing: .12em;
+  }
+  .admin-shell table tbody tr td[colspan] {
+    grid-column: span 2;
+    text-align: center;
+  }
+  .admin-shell table tbody tr td[colspan]:before { display: none; }
+  .admin-shell table tbody tr td select { width: 100%; }
+  .admin-shell .max-w-3xl.space-y-6 {
+    padding: 13px;
+    gap: 16px;
+  }
+  .admin-shell .max-w-3xl.space-y-6 > div.grid.gap-4 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .admin-shell .max-w-3xl.space-y-6 > div.grid.gap-4 > label,
+  .admin-shell .max-w-3xl.space-y-6 > div.grid.gap-4 > label:has(textarea) {
+    grid-column: auto;
+    padding: 11px;
+  }
+  .admin-shell .space-y-6 > div.grid.gap-4 > .glass-panel {
+    padding: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .admin-shell table tbody tr { grid-template-columns: 1fr; }
+  .admin-shell table tbody tr td:nth-child(n) { grid-column: span 1; }
+}
