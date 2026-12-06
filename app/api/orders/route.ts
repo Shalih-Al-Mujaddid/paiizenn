@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     unlimited_revisions: { name: '1 Sesi Revisi Tambahan', price: 3000 },
   }
   const rawAddons = Array.isArray(b.addons) ? b.addons : []
-  const addonIds = [...new Set(rawAddons.map((a: any) => String(a?.id || '')).filter((id: string) => id in addonCatalog))]
+  const addonIds = [...new Set(rawAddons.map((a: any) => String(a?.id || '')).filter((id: string) => Object.prototype.hasOwnProperty.call(addonCatalog, id)))]
   const addons = addonIds.map((id) => ({ id, ...addonCatalog[id] }))
 
   if (!customer) {
