@@ -14,21 +14,21 @@ export interface AddOnItem {
 export const AVAILABLE_ADDONS: AddOnItem[] = [
   {
     id: 'express_rush',
-    name: 'Pengerjaan Kilat Express (<12 Jam)',
+    name: 'Prioritas Antrean',
     desc: 'Masuk antrean prioritas; estimasi pengerjaan dikonfirmasi admin.',
     price: 5000,
     icon: '⚡',
   },
   {
     id: 'custom_thumbnail',
-    name: 'Desain Cover / Thumbnail CTR Tinggi',
+    name: 'Desain Cover / Thumbnail',
     desc: 'Thumbnail YouTube / Cover Reels menarik & memikat penonton',
     price: 3000,
     icon: '🎨',
   },
   {
     id: 'project_source',
-    name: 'Sertakan File Mentahan Project (.prproj / CapCut)',
+    name: 'File Mentahan Project',
     desc: 'Dapatkan file editable master untuk arsip jangka panjang Anda',
     price: 5000,
     icon: '📂',
@@ -70,7 +70,6 @@ export default function OrderForm({
 
   const [orderSuccess, setOrderSuccess] = useState<{
     url: string
-    orderId: string
     customer: string
     customerPhone: string
     packageName: string
@@ -147,16 +146,14 @@ upload handlers  async function go(e: React.FormEvent) {
       if (!r.ok) throw new Error(d.error || 'Gagal menyimpan pesanan')
 
       if (d.url) {
-        const orderCode = 'PZ-' + Math.floor(100000 + Math.random() * 900000)
         setOrderSuccess({
           url: d.url,
-          orderId: orderCode,
           customer: f.customer,
           customerPhone: f.customerPhone,
           packageName: p?.name || 'Paket Layanan',
           total: d.order?.total ?? total,
           qty: Number(f.qty) || 1,
-          addons: selectedAddons,
+          addons: d.order?.addons || selectedAddons,
           createdAt: new Date().toLocaleString('id-ID', {
             dateStyle: 'medium',
             timeStyle: 'short',
@@ -307,14 +304,15 @@ upload handlers  async function go(e: React.FormEvent) {
             {AVAILABLE_ADDONS.map((addon) => {
               const isChecked = selectedAddonIds.includes(addon.id)
               return (
-                <div
+                <button
                   key={addon.id}
                   onClick={() => toggleAddon(addon.id)}
-                  className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 select-none ${
+                  className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 select-none text-left w-full ${
                     isChecked
                       ? 'border-cyan-400 bg-cyan-950/40 shadow-sm shadow-cyan-500/20'
                       : 'border-white/10 bg-panel/60 hover:border-white/20'
                   }`}
+                type="button"
                 >
                   <div
                     className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border text-xs font-bold transition-colors ${
@@ -338,7 +336,7 @@ upload handlers  async function go(e: React.FormEvent) {
                       {addon.desc}
                     </p>
                   </div>
-                </div>
+                </button>
               )
             })}
           </div>
@@ -524,7 +522,7 @@ upload handlers  async function go(e: React.FormEvent) {
               </div>
               <div className="text-right">
                 <span className="font-mono font-bold text-cyan-400 text-xs block">
-                  {orderSuccess.orderId}
+                  PAIIZENN ORDER
                 </span>
                 <span className="text-[10px] text-slate-400">{orderSuccess.createdAt}</span>
               </div>
