@@ -98,8 +98,12 @@ export default function OrderForm({
       }
     }
     window.addEventListener('select-package', handleSelectPackage)
+    const selectedFromUrl = new URLSearchParams(window.location.search).get('paket')
+    if (selectedFromUrl && packages.some((item) => item.id === selectedFromUrl)) {
+      setF((prev) => ({ ...prev, packageId: selectedFromUrl }))
+    }
     return () => window.removeEventListener('select-package', handleSelectPackage)
-  }, [])
+  }, [packages])
 
   const activePackageId = f.packageId || packages[0]?.id || ''
   const p = packages.find((x) => x.id === activePackageId) || packages[0]
@@ -264,6 +268,7 @@ export default function OrderForm({
               className="inp"
               required
               maxLength={100}
+              autoComplete="name"
               placeholder="Contoh: Reza Pratama"
               value={f.customer}
               onChange={set('customer')}
@@ -278,6 +283,7 @@ export default function OrderForm({
             <input
               className="inp"
               type="tel"
+              autoComplete="tel"
               maxLength={25}
               placeholder="08xxxxxxxxxx"
               value={f.customerPhone}
