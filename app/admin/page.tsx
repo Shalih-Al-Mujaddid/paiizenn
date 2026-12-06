@@ -356,7 +356,7 @@ export default function Admin() {
           </div>
         </section>
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 items-center mb-8 border-b border-white/10 pb-4">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 items-center mb-8 border-b border-white/10 pb-4">
           {[
             ['orders', '📦 Riwayat Pesanan'],
             ['packages', '🏷️ Kelola Paket Layanan'],
@@ -364,7 +364,7 @@ export default function Admin() {
           ].map(([k, label]) => (
             <button
               key={k}
-              className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 ${
+              className={`w-full sm:w-auto justify-center px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 ${
                 tab === k
                   ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/20'
                   : 'ghost text-slate-300'
