@@ -37,9 +37,7 @@ export default function AIChatAssistant() {
   }
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom()
-    }
+    if (isOpen) scrollToBottom()
   }, [messages, isOpen])
 
   async function handleSend(textToSend?: string) {
@@ -70,24 +68,19 @@ export default function AIChatAssistant() {
       const data = await res.json()
       const botReply = data.reply || 'Maaf, terjadi kendala teknis. Silakan tanyakan kembali atau hubungi admin via WhatsApp.'
 
-      const botMsg: Message = {
+      setMessages((prev) => [...prev, {
         id: 'bot-' + Date.now(),
         role: 'assistant',
         text: botReply,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-      }
-
-      setMessages((prev) => [...prev, botMsg])
+      }])
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: 'bot-err-' + Date.now(),
-          role: 'assistant',
-          text: 'Maaf kak, koneksi sedang tidak stabil. Silakan klik WhatsApp untuk tanya langsung ke tim admin kami ya!',
-          time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        },
-      ])
+      setMessages((prev) => [...prev, {
+        id: 'bot-err-' + Date.now(),
+        role: 'assistant',
+        text: 'Maaf kak, koneksi sedang tidak stabil. Silakan klik WhatsApp untuk tanya langsung ke tim admin kami ya!',
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      }])
     } finally {
       setLoading(false)
     }
@@ -95,10 +88,8 @@ export default function AIChatAssistant() {
 
   return (
     <div className="fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-50">
-      {/* Chat Window */}
       {isOpen && (
         <div className="mb-3 w-[min(92vw,24rem)] max-w-[calc(100vw-24px)] max-h-[min(560px,calc(100dvh-112px))] h-[min(520px,calc(100dvh-112px))] rounded-3xl glass-panel border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
-          {/* Header */}
           <div className="p-4 bg-gradient-to-r from-cyan-950/90 via-panel to-indigo-950/90 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-600 flex items-center justify-center text-lg shadow-md shadow-cyan-500/30">
@@ -107,7 +98,7 @@ export default function AIChatAssistant() {
               <div>
                 <h3 className="font-extrabold text-sm text-white flex items-center gap-1.5">
                   <span>PAIIZENN AI Assistant</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40">
                     Jasdit AI
                   </span>
                 </h3>
@@ -117,40 +108,22 @@ export default function AIChatAssistant() {
                 </p>
               </div>
             </div>
-
-            <button
-              onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-white w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors"
-            >
+            <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors" aria-label="Tutup AI">
               ✕
             </button>
           </div>
 
-          {/* Messages Container */}
           <div className="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs">
             {messages.map((m) => (
-              <div
-                key={m.id}
-                className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
+              <div key={m.id} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 {m.role === 'assistant' && (
                   <div className="w-7 h-7 rounded-lg bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-xs shrink-0 mt-0.5">
                     🤖
                   </div>
                 )}
-                <div
-                  className={`max-w-[80%] rounded-2xl p-3.5 leading-relaxed whitespace-pre-wrap ${
-                    m.role === 'user'
-                      ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-medium shadow-md shadow-cyan-500/20'
-                      : 'bg-white/[0.05] border border-white/10 text-slate-200'
-                  }`}
-                >
+                <div className={`max-w-[80%] rounded-2xl p-3.5 leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-medium shadow-md shadow-cyan-500/20' : 'bg-white/[0.05] border border-white/10 text-slate-200'}`}>
                   <div>{m.text}</div>
-                  <div
-                    className={`text-[9px] mt-1.5 text-right ${
-                      m.role === 'user' ? 'text-white/70' : 'text-slate-400'
-                    }`}
-                  >
+                  <div className={`text-[9px] mt-1.5 text-right ${m.role === 'user' ? 'text-white/70' : 'text-slate-400'}`}>
                     {m.time}
                   </div>
                 </div>
@@ -159,9 +132,7 @@ export default function AIChatAssistant() {
 
             {loading && (
               <div className="flex gap-2.5 items-center text-slate-400 text-xs">
-                <div className="w-7 h-7 rounded-lg bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-xs">
-                  🤖
-                </div>
+                <div className="w-7 h-7 rounded-lg bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-xs">🤖</div>
                 <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce" />
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.2s]" />
@@ -170,68 +141,40 @@ export default function AIChatAssistant() {
                 </div>
               </div>
             )}
-
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Prompts Suggestions */}
           {messages.length <= 2 && (
             <div className="px-3 pb-2 flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar">
               {quickPrompts.map((p, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSend(p)}
-                  className="whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 hover:text-white transition-all shrink-0"
-                >
+                <button key={idx} onClick={() => handleSend(p)} className="whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 hover:text-white transition-all shrink-0">
                   {p}
                 </button>
               ))}
             </div>
           )}
 
-          {/* Footer Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleSend()
-            }}
-            className="p-3 bg-panel/90 border-t border-white/10 flex items-center gap-2"
-          >
-            <input
-              type="text"
-              placeholder="Tanya harga, gaya edit, revisi..."
-              className="inp text-xs py-2 px-3 min-h-[38px] flex-1 rounded-xl"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="btn text-xs px-3.5 py-2 min-h-[38px] rounded-xl font-bold flex items-center justify-center"
-              title="Kirim pesan"
-            >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-              </svg>
+          <form onSubmit={(e) => { e.preventDefault(); handleSend() }} className="p-3 bg-panel/90 border-t border-white/10 flex items-center gap-2">
+            <input type="text" placeholder="Tanya harga, gaya edit, revisi..." className="inp text-xs py-2 px-3 min-h-[38px] flex-1 rounded-xl" value={input} onChange={(e) => setInput(e.target.value)} />
+            <button type="submit" disabled={loading || !input.trim()} className="btn text-xs px-3.5 py-2 min-h-[38px] rounded-xl font-bold flex items-center justify-center" title="Kirim pesan">
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
             </button>
           </form>
         </div>
       )}
 
-      {/* Floating Launcher Button */}
+      {/* launcher AI: logo only, tanpa tulisan */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="px-4 py-3 rounded-full bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-600 text-slate-950 font-extrabold text-xs shadow-xl shadow-cyan-500/30 flex items-center gap-2 hover:scale-105 transition-all duration-300 group border border-cyan-300/40"
+        aria-label={isOpen ? 'Tutup PAIIZENN AI' : 'Buka PAIIZENN AI'}
+        aria-expanded={isOpen}
+        className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 text-white shadow-xl shadow-cyan-500/30 flex items-center justify-center hover:scale-105 transition-all duration-300 border border-cyan-200/50"
       >
-        <span className="w-6 h-6 rounded-full bg-slate-950 text-cyan-300 flex items-center justify-center text-xs group-hover:rotate-12 transition-transform">
-          ✨
-        </span>
-        <span className="text-white drop-shadow font-black tracking-wide">
-          {isOpen ? 'Tutup AI' : 'Tanya AI Jasdit'}
-        </span>
-        <span className="w-2 h-2 rounded-full bg-cyan-300 animate-ping" />
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5l2.45 6.1L20.5 11l-6.05 2.4L12 19.5l-2.45-6.1L3.5 11l6.05-2.4L12 2.5Z" fill="currentColor" />
+          <path d="m19 15 .95 2.05L22 18l-2.05.95L19 21l-.95-2.05L16 18l2.05-.95L19 15Z" fill="currentColor" opacity=".8" />
+        </svg>
       </button>
     </div>
   )
 }
-
