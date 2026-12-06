@@ -27,18 +27,22 @@ export async function POST(req: Request) {
   const packageId = String(b.packageId || '').trim()
   const qty = Number(b.qty)
 
-  // Array of addons: [{ id: 'express_rush', name: '...', price: 5000 }]
+  // Harga add-on ditentukan di server agar tidak bisa diubah dari browser.
+  const addonCatalog: Record<string, { name: string; price: number }> = {
+    express_rush: { name: 'Prioritas antrean', price: 5000 },
+    custom_thumbnail: { name: 'Desain cover / thumbnail', price: 3000 },
+    project_source: { name: 'File mentahan project', price: 5000 },
+    unlimited_revisions: { name: '1 Sesi Revisi Tambahan', price: 3000 },
+  }
   const rawAddons = Array.isArray(b.addons) ? b.addons : []
-  const addons = rawAddons
-    .filter((a: any) => a && typeof a === 'object' && a.name)
-    .map((a: any) => ({
-      id: String(a.id || ''),
-      name: String(a.name || '').slice(0, 80),
-      price: Number(a.price) || 0,
-    }))
+  const addonIds = [...new Set(rawAddons.map((a: any) => String(a?.id || '')).filter((id: string) => id in addonCatalog))]
+  const addons = addonIds.map((id) => ({ id, ...addonCatalog[id] }))
 
   if (!customer) {
     return NextResponse.json({ error: 'Nama wajib diisi' }, { status: 400 })
+  }
+  if (!customerPhone || customerPhone.replace(/\\D/g, '').length < 8) {
+    return NextResponse.json({ error: 'Nomor WhatsApp aktif wajib diisi (minimal 8 angka)' }, { status: 400 })
   }
   if (!packageId) {
     return NextResponse.json({ error: 'Paket wajib dipilih' }, { status: 400 })
