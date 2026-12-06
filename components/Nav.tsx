@@ -20,10 +20,10 @@ export default function Nav({ brand }: { brand: string }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <a href="#" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-black text-white shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-sky-500 to-blue-800 flex items-center justify-center font-black text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
             P
           </div>
-          <span className="font-extrabold text-xl tracking-wider text-white group-hover:text-cyan-400 transition-colors">
+          <span className="font-extrabold text-xl tracking-wider text-white group-hover:text-sky-300 transition-colors">
             {brand || 'PAIIZENN'}
           </span>
         </a>
@@ -34,7 +34,7 @@ export default function Nav({ brand }: { brand: string }) {
             <a
               key={href}
               href={href}
-              className="text-sm font-medium text-slate-300 hover:text-white hover:text-cyan-400 transition-colors"
+              className="text-sm font-medium text-slate-300 hover:text-white hover:text-sky-400 transition-colors"
             >
               {label}
             </a>
@@ -46,7 +46,7 @@ export default function Nav({ brand }: { brand: string }) {
           {/* Admin Page Link */}
           <Link
             href="/admin"
-            className="ghost text-xs px-3 py-2 min-h-[38px] text-slate-300 hover:text-cyan-300 border-white/10 hover:border-cyan-500/40 rounded-lg flex items-center gap-1.5"
+            className="ghost text-xs px-3 py-2 min-h-[38px] text-slate-300 hover:text-cyan-300 border-white/10 hover:border-blue-500/50 rounded-lg flex items-center gap-1.5"
             title="Buka Halaman Admin"
           >
             <svg
