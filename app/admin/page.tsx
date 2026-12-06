@@ -196,7 +196,7 @@ export default function Admin() {
               href="/"
               className="text-xs text-slate-400 hover:text-cyan-400 flex items-center gap-1.5"
             >
-              <span className="hidden sm:inline"><span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr;</span></span><span className="sm:hidden">&larr;</span>
+              <span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr; Beranda</span>
             </Link>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
               🔒 Portal Terproteksi
@@ -317,7 +317,7 @@ export default function Admin() {
               href="/"
               className="shrink-0 text-xs text-slate-400 hover:text-white flex items-center gap-1.5 px-2 sm:px-2.5 py-2 rounded-lg border border-white/10 hover:border-sky-400/40"
             >
-              &larr; Beranda Web
+              <span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr; Beranda</span>
             </Link>
             <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center font-bold text-white text-sm shadow-md">
               P
