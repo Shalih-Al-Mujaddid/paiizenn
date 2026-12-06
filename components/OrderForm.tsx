@@ -65,6 +65,7 @@ export default function OrderForm({
   })
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState(0)
   const [err, setErr] = useState('')
   const [highlighted, setHighlighted] = useState(false)
 
@@ -185,264 +186,112 @@ export default function OrderForm({
     >
       <form onSubmit={go} className="grid gap-5">
         <div className="border-b border-white/10 pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <h3 className="text-xl sm:text-2xl font-bold text-white">Formulir Pemesanan</h3>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              ⚡ Konfirmasi Cepat
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Isi data singkat, kirim pesanan, lalu lanjutkan konfirmasi melalui WhatsApp admin.
-          </p>
-        </div>
-
-        {/* Input Nama & Nomor WhatsApp */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
-            <span>
-              Nama Lengkap <span className="text-rose-400">*</span>
-            </span>
-            <input
-              className="inp"
-              required
-              maxLength={100}
-              autoComplete="name"
-              placeholder="Contoh: Reza Pratama"
-              value={f.customer}
-              onChange={set('customer')}
-            />
-          </label>
-
-          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
-            <div className="flex items-center justify-between">
-              <span>Nomor WhatsApp Aktif <span className="text-rose-400">*</span></span>
-              <span className="text-xs text-cyan-400">Untuk konfirmasi</span>
-            </div>
-            <input
-              className="inp"
-              type="tel"
-              required
-              autoComplete="tel"
-              inputMode="tel"
-              maxLength={25}
-              placeholder="08xxxxxxxxxx"
-              value={f.customerPhone}
-              onChange={set('customerPhone')}
-            />
-          </label>
-        </div>
-
-        {/* Pilihan Paket */}
-        <label className="grid gap-1.5 text-sm font-medium text-slate-300">
-          <span>
-            Pilihan Paket Layanan <span className="text-rose-400">*</span>
-          </span>
-          <select
-            className="inp"
-            value={activePackageId}
-            onChange={set('packageId')}
-          >
-            {packages.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name} ({x.category}) — {x.price == null ? CONFIRM : rp(x.price)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {/* Jumlah Video dengan Stepper Button */}
-        <div className="grid gap-1.5 text-sm font-medium text-slate-300">
-          <span>
-            Jumlah Item <span className="text-rose-400">*</span>
-          </span>
-          <p className="text-xs text-slate-400">biarkan 1 jika hanya memesan satu item.</p>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="ghost w-12 h-11 text-lg font-bold rounded-xl flex items-center justify-center border-white/15"
-              onClick={() => updateQty(-1)}
-              disabled={Number(f.qty) <= 1}
-            >
-              -
-            </button>
-            <input
-              className="inp text-center font-bold text-lg"
-              type="number"
-              min={1}
-              max={100}
-              required
-              value={f.qty}
-              onChange={set('qty')}
-            />
-            <button
-              type="button"
-              className="ghost w-12 h-11 text-lg font-bold rounded-xl flex items-center justify-center border-white/15"
-              onClick={() => updateQty(1)}
-              disabled={Number(f.qty) >= 100}
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        {/* SECTION LAYANAN TAMBAHAN (ADD-ONS UPSELLING) */}
-        <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
-          <summary className="flex items-center justify-between mb-3 cursor-pointer list-none">
-            <span className="text-sm font-bold text-white flex items-center gap-2">
-              <span>✨ Tambahan Opsional</span>
-              <span className="text-[11px] font-normal text-slate-400">(Opsional)</span>
-            </span>
-            <span className="text-[10px] text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded-full border border-cyan-500/30">
-              Upgrade Hasil
-            </span>
-          </summary>
-          <p className="text-xs text-slate-400 mb-3">
-            Pilih tambahan jika memang dibutuhkan. Harga ditampilkan sebelum pesanan dikirim.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {AVAILABLE_ADDONS.map((addon) => {
-              const isChecked = selectedAddonIds.includes(addon.id)
-              return (
-                <button
-                  key={addon.id}
-                  onClick={() => toggleAddon(addon.id)}
-                  className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 select-none text-left w-full ${
-                    isChecked
-                      ? 'border-cyan-400 bg-cyan-950/40 shadow-sm shadow-cyan-500/20'
-                      : 'border-white/10 bg-panel/60 hover:border-white/20'
-                  }`}
-                  type="button"
-                >
-                  <div
-                    className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border text-xs font-bold transition-colors ${
-                      isChecked
-                        ? 'bg-cyan-500 border-cyan-400 text-slate-950'
-                        : 'border-white/20 bg-white/5'
-                    }`}
-                  >
-                    {isChecked ? '✓' : ''}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-white truncate">
-                        {addon.icon} {addon.name}
-                      </span>
-                      <span className="text-xs font-bold text-cyan-400 whitespace-nowrap">
-                        +{rp(addon.price)}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5 leading-snug line-clamp-2">
-                      {addon.desc}
-                    </p>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </details>
-
-        {/* Link File Mentahan / Referensi */}
-        <label className="grid gap-1.5 text-sm font-medium text-slate-300">
-          <div className="flex items-center justify-between">
-            <span>Link Bahan / Mentahan / Referensi</span>
-            <span className="text-xs text-slate-400">(Opsional)</span>
-          </div>
-          <input
-            className="inp"
-            type="url"
-            placeholder="https://drive.google.com/... atau Dropbox"
-            value={f.link}
-            onChange={set('link')}
-          />
-          <span className="text-[11px] text-slate-500">
-            Akses link cloud disarankan disetel ke &quot;Siapa saja yang memiliki link&quot;.
-          </span>
-        </label>
-
-        {/* Catatan Khusus */}
-        <label className="grid gap-1.5 text-sm font-medium text-slate-300">
-          <div className="flex items-center justify-between">
-            <span>Catatan / Instruksi Pengeditan</span>
-            <span className="text-xs text-slate-400">(Opsional)</span>
-          </div>
-          <textarea
-            className="inp"
-            rows={3}
-            maxLength={1000}
-            placeholder="Contoh: Beat-sync jedag-jedug, subtitle warna kuning animasi, dan sound effects transisi dramatis."
-            value={f.notes}
-            onChange={set('notes')}
-          />
-        </label>
-
-        {/* Live Summary Card */}
-        <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 p-4 sm:p-5 mt-2 space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm text-slate-300 border-b border-white/10 pb-2">
-            <span>Paket Layanan:</span>
-            <span className="font-semibold text-white text-left sm:text-right break-words">
-              {p?.name} × {f.qty || 1}
-            </span>
-          </div>
-
-          {selectedAddons.length > 0 && (
-            <div className="border-b border-white/10 pb-2 text-xs space-y-1">
-              <span className="text-slate-400 block font-medium">Add-Ons Terpilih:</span>
-              {selectedAddons.map((ad) => (
-                <div key={ad.id} className="flex justify-between text-cyan-300">
-                  <span>• {ad.name}</span>
-                  <span className="font-mono">+{rp(ad.price)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <span className="text-sm font-medium text-slate-300 block">Total Pembayaran:</span>
-              <span className="text-xs text-slate-400">Admin mengonfirmasi detail dan total sebelum pengerjaan.</span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white">Formulir Pemesanan</h3>
+              <p className="text-xs sm:text-sm text-slate-400 mt-1">Cuma beberapa langkah singkat. data lainnya bisa dikonfirmasi lewat WhatsApp.</p>
             </div>
-            <span className="text-xl sm:text-2xl font-black text-cyan-400 self-start sm:self-auto">
-              {total == null ? CONFIRM : rp(total)}
-            </span>
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">Langkah {step+1}/4</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5 mt-4" aria-label="Progres formulir">
+            {['Data','Layanan','Detail','Selesai'].map((label,i)=>(
+              <div key={label} className="min-w-0">
+                <div className={`h-1.5 rounded-full ${i<=step?'bg-cyan-400':'bg-white/10'}`} />
+                <span className={`block text-[10px] mt-1.5 ${i===step?'text-cyan-300 font-bold':'text-slate-500'}`}>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {err && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-sm flex items-center gap-2"
-          >
-            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{err}</span>
+        {step===0 && <section className="grid gap-4">
+          <div><h4 className="text-lg font-bold text-white">Kenalan dulu, yuk</h4><p className="text-xs text-slate-400 mt-1">supaya admin tahu harus menghubungi siapa.</p></div>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
+            <span>Nama <span className="text-rose-400">*</span></span>
+            <input className="inp" required maxLength={100} autoComplete="name" placeholder="Nama kamu" value={f.customer} onChange={set('customer')} />
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
+            <span>Nomor WhatsApp aktif <span className="text-rose-400">*</span></span>
+            <input className="inp" type="tel" required autoComplete="tel" inputMode="tel" maxLength={25} placeholder="08xxxxxxxxxx" value={f.customerPhone} onChange={set('customerPhone')} />
+            <span className="text-[11px] text-slate-500">admin akan mengirim konfirmasi ke nomor ini.</span>
+          </label>
+        </section>}
+
+        {step===1 && <section className="grid gap-4">
+          <div><h4 className="text-lg font-bold text-white">Mau pesan layanan apa?</h4><p className="text-xs text-slate-400 mt-1">pilih layanan yang kamu butuhkan.</p></div>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
+            <span>Paket layanan <span className="text-rose-400">*</span></span>
+            <select className="inp" value={activePackageId} onChange={set('packageId')}>
+              {packages.map((x)=><option key={x.id} value={x.id}>{x.name} ({x.category}) — {x.price==null?CONFIRM:rp(x.price)}</option>)}
+            </select>
+          </label>
+          <div className="grid gap-2 text-sm font-medium text-slate-300">
+            <span>Jumlah item</span>
+            <p className="text-xs text-slate-400">kalau cuma satu, biarkan angka 1.</p>
+            <div className="flex items-center gap-3">
+              <button type="button" className="ghost w-12 h-11 text-lg font-bold rounded-xl flex items-center justify-center border-white/15" onClick={()=>updateQty(-1)} disabled={Number(f.qty)<=1}>−</button>
+              <input className="inp text-center font-bold text-lg" type="number" min={1} max={100} required value={f.qty} onChange={set('qty')} />
+              <button type="button" className="ghost w-12 h-11 text-lg font-bold rounded-xl flex items-center justify-center border-white/15" onClick={()=>updateQty(1)} disabled={Number(f.qty)>=100}>+</button>
+            </div>
           </div>
-        )}
+          <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/20 p-3 text-xs text-slate-300">
+            <span className="text-slate-400">Pilihan kamu:</span> <b className="text-white">{p?.name}</b> · {f.qty||1} item
+          </div>
+        </section>}
 
-        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-xs text-slate-300">
-          <p className="font-semibold text-emerald-300 mb-1">Setelah pesanan dikirim</p>
-          <p>admin akan menghubungi WhatsApp kamu untuk memastikan brief, total akhir, dan metode pembayaran. pengerjaan dimulai setelah pembayaran dikonfirmasi.</p>
+        {step===2 && <section className="grid gap-4">
+          <div><h4 className="text-lg font-bold text-white">Ada bahan atau arahan?</h4><p className="text-xs text-slate-400 mt-1">bagian ini boleh dilewati dan dikirim belakangan lewat WhatsApp.</p></div>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
+            <span>Link bahan / referensi <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
+            <input className="inp" type="url" placeholder="Link Google Drive / Dropbox" value={f.link} onChange={set('link')} />
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
+            <span>Catatan singkat <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
+            <textarea className="inp" rows={3} maxLength={1000} placeholder="Tulis gaya edit atau arahan khusus jika ada..." value={f.notes} onChange={set('notes')} />
+          </label>
+          <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <summary className="cursor-pointer list-none flex items-center justify-between gap-2">
+              <span className="text-sm font-bold text-white">✨ Tambahan opsional</span><span className="text-[11px] text-cyan-300">Buka jika perlu</span>
+            </summary>
+            <p className="text-xs text-slate-400 my-3">nggak wajib dipilih. harga tambahan terlihat sebelum dikirim.</p>
+            <div className="grid gap-2">
+              {AVAILABLE_ADDONS.map((addon)=>{
+                const checked=selectedAddonIds.includes(addon.id)
+                return <button key={addon.id} type="button" onClick={()=>toggleAddon(addon.id)} className={`p-3 rounded-xl border flex items-start gap-3 text-left ${checked?'border-cyan-400 bg-cyan-950/40':'border-white/10 bg-panel/60'}`}>
+                  <span className={`w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${checked?'bg-cyan-500 text-slate-950 border-cyan-400':'border-white/20'}`}>{checked?'✓':''}</span>
+                  <span className="flex-1 min-w-0"><span className="flex justify-between gap-2 text-xs font-bold text-white"><span>{addon.icon} {addon.name}</span><span className="text-cyan-400 whitespace-nowrap">+{rp(addon.price)}</span></span><span className="block text-[11px] text-slate-400 mt-1">{addon.desc}</span></span>
+                </button>
+              })}
+            </div>
+          </details>
+        </section>}
+
+        {step===3 && <section className="grid gap-4">
+          <div><h4 className="text-lg font-bold text-white">Cek pesananmu</h4><p className="text-xs text-slate-400 mt-1">pastikan data utama sudah benar sebelum dikirim.</p></div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 grid gap-3 text-sm">
+            <div className="flex justify-between gap-3"><span className="text-slate-400">Nama</span><b className="text-white text-right">{f.customer}</b></div>
+            <div className="flex justify-between gap-3"><span className="text-slate-400">WhatsApp</span><b className="text-white text-right">{f.customerPhone}</b></div>
+            <div className="flex justify-between gap-3"><span className="text-slate-400">Layanan</span><b className="text-white text-right">{p?.name}</b></div>
+            <div className="flex justify-between gap-3"><span className="text-slate-400">Jumlah</span><b className="text-white">{f.qty} item</b></div>
+            {f.link&&<div className="flex justify-between gap-3"><span className="text-slate-400">Link bahan</span><span className="text-cyan-300 text-right break-all max-w-[65%]">{f.link}</span></div>}
+            {f.notes&&<div className="grid gap-1"><span className="text-slate-400">Catatan</span><span className="text-white whitespace-pre-wrap">{f.notes}</span></div>}
+            {selectedAddons.length>0&&<div className="border-t border-white/10 pt-2"><span className="text-slate-400 block mb-1">Tambahan</span>{selectedAddons.map(a=><div key={a.id} className="flex justify-between gap-2 text-cyan-300 text-xs"><span>{a.name}</span><span>+{rp(a.price)}</span></div>)}</div>}
+            <div className="border-t border-white/10 pt-3 flex justify-between items-center gap-3"><span className="text-slate-300 font-semibold">Perkiraan total</span><b className="text-xl text-cyan-400">{total==null?CONFIRM:rp(total)}</b></div>
+          </div>
+          <p className="text-xs text-slate-400">belum perlu bayar sekarang. admin akan mengonfirmasi harga akhir dan metode pembayaran lewat WhatsApp.</p>
+        </section>}
+
+        {err&&<div role="alert" className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-sm">{err}</div>}
+        <div className="flex gap-2 pt-2">
+          {step>0&&<button type="button" onClick={()=>{setErr('');setStep(s=>s-1)}} className="ghost flex-1 py-3 rounded-xl font-semibold">Kembali</button>}
+          {step<3?<button type="button" onClick={()=>{
+            setErr('')
+            if(step===0&&(!f.customer.trim()||!f.customerPhone.trim())){setErr('isi nama dan nomor WhatsApp dulu, ya.');return}
+            if(step===1&&!activePackageId){setErr('pilih salah satu layanan dulu, ya.');return}
+            setStep(s=>s+1)
+          }} className="btn flex-[2] py-3 rounded-xl font-bold">Lanjutkan <span aria-hidden="true">→</span></button>:
+          <button type="submit" className="btn flex-1 py-3 rounded-xl font-bold shadow-lg" disabled={busy}>{busy?'Menyimpan pesanan…':(cta||'Kirim Pesanan')}</button>}
         </div>
-
-        <button className="btn w-full text-base py-3.5 rounded-xl mt-2 font-bold shadow-lg" disabled={busy}>
-          {busy ? (
-            <span className="flex items-center gap-2">
-              <svg className="animate-spin h-5 w-5 text-slate-900" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
-              Menyimpan Pesanan…
-            </span>
-          ) : (
-            <span className="flex items-center gap-2">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
-              </svg>
-              {cta || 'Kirim Pesanan via WhatsApp'}
-            </span>
-          )}
-        </button>
+        <p className="text-center text-[11px] text-slate-500">data penting saja · tanpa pembayaran di awal · konfirmasi via WhatsApp</p>
       </form>
 
       {/* Modal Sukses Order */}
