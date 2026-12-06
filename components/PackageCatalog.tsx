@@ -17,11 +17,13 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
       : packages.filter((p) => p.category === activeCategory)
 
   const handleSelectPackage = (pkgId: string) => {
-    window.dispatchEvent(new CustomEvent('select-package', { detail: pkgId }))
-    const el = document.getElementById('pesan')
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' })
+    const formOnPage = document.getElementById('pesan')
+    if (formOnPage) {
+      window.dispatchEvent(new CustomEvent('select-package', { detail: pkgId }))
+      formOnPage.scrollIntoView({ behavior: 'smooth' })
+      return
     }
+    window.location.href = `/pesan?paket=${encodeURIComponent(pkgId)}`
   }
 
   // Feature bullets generator based on category/price
