@@ -254,7 +254,7 @@ export default function OrderForm({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Data pesanan akan disimpan ke database dan langsung diteruskan ke WhatsApp Admin.
+            Isi data utama saja. Detail pembayaran bisa dilengkapi setelah admin mengonfirmasi pesanan.
           </p>
         </div>
 
@@ -277,14 +277,18 @@ export default function OrderForm({
 
           <label className="grid gap-1.5 text-sm font-medium text-slate-300">
             <div className="flex items-center justify-between">
-              <span>Nomor WhatsApp Aktif</span>
-              <span className="text-xs text-cyan-400">Penting</span>
+              <span>Nomor WhatsApp Aktif <span className="text-rose-400">*</span></span>
+              <span className="text-xs text-cyan-400">Wajib</span>
             </div>
             <input
               className="inp"
               type="tel"
               autoComplete="tel"
-              maxLength={25}
+              required
+              inputMode="tel"
+              maxLength={20}
+              pattern="[0-9+()\\- ]{8,20}"
+              title="Masukkan nomor WhatsApp yang aktif"
               placeholder="08xxxxxxxxxx"
               value={f.customerPhone}
               onChange={set('customerPhone')}
@@ -434,8 +438,14 @@ export default function OrderForm({
           />
         </label>
 
-        {/* SECTION PEMBAYARAN & UNGGAH BUKTI TRANSFER */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 space-y-4">
+        {/* Pembayaran dibuat opsional agar customer dapat mengirim pesanan lebih dulu. */}
+        <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+          <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-bold text-white">
+            <span>💳 Info pembayaran & unggah bukti <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
+            <span className="text-cyan-300 text-xs">Buka +</span>
+          </summary>
+          <p className="text-xs text-slate-400 mt-2 mb-4">Kamu bisa kirim pesanan dulu dan menyelesaikan pembayaran setelah admin mengonfirmasi detailnya.</p>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-white flex items-center gap-2">
               <span>💳 Bukti Pembayaran / Transfer</span>
@@ -525,7 +535,8 @@ export default function OrderForm({
               </div>
             )}
           </div>
-        </div>
+          </div>
+        </details>
 
         {/* Live Summary Card */}
         <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 p-4 sm:p-5 mt-2 space-y-2">
