@@ -184,3 +184,16 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
   .sonic-stat { padding: 11px 12px; }
   #layanan,#portofolio,#pesan,#lacak,#faq,#cara-kerja { padding-top: 4rem; padding-bottom: 4rem; }
 }
+
+
+.sonic-mascot {
+  position: absolute; z-index: 2; width: min(39vw,430px); aspect-ratio: 1;
+  right: 2.5%; top: 50%; transform: translateY(-48%);
+  filter: drop-shadow(0 24px 42px rgba(0,87,220,.2));
+}
+.sonic-mascot img { animation: mascot-hover 5.5s ease-in-out infinite; }
+@keyframes mascot-hover { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+@media (max-width: 760px) {
+  .sonic-mascot { width: 205px; right: -18px; top: 78%; opacity: .76; }
+  .sonic-orbit { opacity: .18; }
+}
