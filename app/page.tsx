@@ -136,14 +136,14 @@ export default async function Home() {
             <div className="sonic-streak pointer-events-none" aria-hidden="true" />
             <div className="relative z-10 max-w-2xl">
               <span className="sonic-kicker">PAIIZENN CREATIVE STUDIO</span>
-              <h1 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white">
-                Bikin visualmu <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-400 to-cyan-300">lebih ngebut.</span>
+              <h1 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-blue-400">
+                {c.hero_title || 'Bikin visualmu lebih ngebut.'}
               </h1>
               <p className="mt-5 max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-300">
                 {c.hero_desc || 'Jasa edit video, foto HD, dan desain dengan sentuhan kreatif, detail rapi, dan karakter visual yang kuat.'}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#layanan" className="btn px-6 py-3">Jelajahi Layanan <span aria-hidden="true">↗</span></a>
+                <a href="#layanan" className="btn px-6 py-3">{c.cta || 'Jelajahi Layanan'} <span aria-hidden="true">↗</span></a>
                 <a href="#pesan" className="ghost px-6 py-3">Mulai Pesanan</a>
               </div>
               <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl">
