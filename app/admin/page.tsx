@@ -196,7 +196,7 @@ export default function Admin() {
               href="/"
               className="text-xs text-slate-400 hover:text-cyan-400 flex items-center gap-1.5"
             >
-              <span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr;</span>
+              <span className="hidden sm:inline"><span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr;</span></span><span className="sm:hidden">&larr;</span>
             </Link>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
               🔒 Portal Terproteksi
@@ -312,7 +312,7 @@ export default function Admin() {
       {/* Top Navbar */}
       <header className="glass-panel border-b border-white/10 sticky top-0 z-40 bg-[#040816]/90 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/"
               className="shrink-0 text-xs text-slate-400 hover:text-white flex items-center gap-1.5 px-2 sm:px-2.5 py-2 rounded-lg border border-white/10 hover:border-sky-400/40"
@@ -333,7 +333,7 @@ export default function Admin() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleLogout}
               className="ghost text-[11px] sm:text-xs px-2 sm:px-3 py-2 min-h-[40px] text-rose-300 hover:border-rose-400 font-bold whitespace-nowrap"
