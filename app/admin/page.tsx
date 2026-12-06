@@ -174,7 +174,7 @@ export default function Admin() {
   // Layar Pengecekan Awal Cepat
   if (checkingAuth) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-slate-400 p-4">
+      <div className="admin-shell min-h-screen flex flex-col items-center justify-center text-slate-400 p-4">
         <div className="flex items-center gap-3">
           <svg className="animate-spin h-6 w-6 text-cyan-400" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
@@ -189,8 +189,8 @@ export default function Admin() {
   // HALAMAN LOGIN & KEAMANAN (JIKA BELUM LOGIN)
   if (!role || role === 'unauthorized') {
     return (
-      <div className="min-h-screen flex flex-col justify-center items-center p-4 bg-[#040816]">
-        <div className="w-full max-w-md p-8 glass-panel rounded-3xl border border-white/10 shadow-2xl relative">
+      <div className="admin-shell min-h-screen flex flex-col justify-center items-center p-4 bg-[#040816]">
+        <div className="w-full max-w-md p-8 glass-panel rounded-[28px] border border-blue-400/20 shadow-2xl relative">
           <div className="flex items-center justify-between mb-6">
             <Link
               href="/"
