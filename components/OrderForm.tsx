@@ -286,8 +286,8 @@ upload handlers  async function go(e: React.FormEvent) {
         </div>
 
         {/* SECTION LAYANAN TAMBAHAN (ADD-ONS UPSELLING) */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
-          <div className="flex items-center justify-between mb-3">
+        <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+          <summary className="flex items-center justify-between mb-3 cursor-pointer list-none">
             <span className="text-sm font-bold text-white flex items-center gap-2">
               <span>✨ Tambahan Opsional</span>
               <span className="text-[11px] font-normal text-slate-400">(Opsional)</span>
@@ -295,7 +295,7 @@ upload handlers  async function go(e: React.FormEvent) {
             <span className="text-[10px] text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded-full border border-cyan-500/30">
               Upgrade Hasil
             </span>
-          </div>
+          </summary>
           <p className="text-xs text-slate-400 mb-3">
             Pilih tambahan jika memang dibutuhkan. Harga ditampilkan sebelum pesanan dikirim.
           </p>
@@ -312,7 +312,7 @@ upload handlers  async function go(e: React.FormEvent) {
                       ? 'border-cyan-400 bg-cyan-950/40 shadow-sm shadow-cyan-500/20'
                       : 'border-white/10 bg-panel/60 hover:border-white/20'
                   }`}
-                type="button"
+                  type="button"
                 >
                   <div
                     className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border text-xs font-bold transition-colors ${
@@ -340,7 +340,7 @@ upload handlers  async function go(e: React.FormEvent) {
               )
             })}
           </div>
-        </div>
+        </details>
 
         {/* Link File Mentahan / Referensi */}
         <label className="grid gap-1.5 text-sm font-medium text-slate-300">
@@ -419,6 +419,11 @@ upload handlers  async function go(e: React.FormEvent) {
             <span>{err}</span>
           </div>
         )}
+
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-xs text-slate-300">
+          <p className="font-semibold text-emerald-300 mb-1">Setelah pesanan dikirim</p>
+          <p>admin akan menghubungi WhatsApp kamu untuk memastikan brief, total akhir, dan metode pembayaran. pengerjaan dimulai setelah pembayaran dikonfirmasi.</p>
+        </div>
 
         <button className="btn w-full text-base py-3.5 rounded-xl mt-2 font-bold shadow-lg" disabled={busy}>
           {busy ? (
