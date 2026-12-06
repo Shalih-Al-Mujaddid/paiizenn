@@ -523,7 +523,7 @@ export default function OrderForm({
 
         {/* Live Summary Card */}
         <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 p-4 sm:p-5 mt-2 space-y-2">
-          <div className="flex items-center justify-between text-sm text-slate-300 border-b border-white/10 pb-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm text-slate-300 border-b border-white/10 pb-2">
             <span>Paket Layanan:</span>
             <span className="font-semibold text-white">
               {p?.name} × {f.qty || 1}
@@ -542,12 +542,12 @@ export default function OrderForm({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
             <div>
               <span className="text-sm font-medium text-slate-300 block">Total Pembayaran:</span>
               <span className="text-xs text-slate-400">Garansi revisi 2x & hasil berkualitas</span>
             </div>
-            <span className="text-xl sm:text-2xl font-black text-cyan-400">
+            <span className="text-xl sm:text-2xl font-black text-cyan-400 self-start sm:self-auto">
               {total == null ? CONFIRM : rp(total)}
             </span>
           </div>
