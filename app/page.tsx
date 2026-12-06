@@ -131,6 +131,10 @@ export default async function Home() {
             <div className="sonic-orbit pointer-events-none" aria-hidden="true">
               <div className="sonic-core" />
             </div>
+            <div className="sonic-mascot pointer-events-none" aria-hidden="true">
+              {/* Custom blue speed-hedgehog mascot artwork */}
+              <img src="/sonic-blue-mascot.svg" alt="" className="h-full w-full object-contain drop-shadow-[0_22px_45px_rgba(0,110,255,.38)]" />
+            </div>
             <div className="sonic-streak pointer-events-none" aria-hidden="true" />
             <div className="sonic-streak pointer-events-none" aria-hidden="true" />
             <div className="sonic-streak pointer-events-none" aria-hidden="true" />
