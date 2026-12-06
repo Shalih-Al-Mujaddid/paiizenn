@@ -243,7 +243,7 @@ export default function OrderForm({
     >
       <form onSubmit={go} className="grid gap-5">
         <div className="border-b border-white/10 pb-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <h3 className="text-xl sm:text-2xl font-bold text-white">Formulir Pemesanan</h3>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
               ⚡ Konfirmasi Cepat
