@@ -131,3 +131,56 @@ footer { background: #03060c !important; border-color: rgba(76, 139, 213, .16) !
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* PAIIZENN visual system refresh — Sonic black/blue */
+:root { --brand-blue: #087cff; --brand-cyan: #31c5ff; --brand-ice: #b8e6ff; --surface: #0a1220; }
+body {
+  background-color: #03060c;
+  background-image: radial-gradient(ellipse at 50% -12%, rgba(0,102,255,.18), transparent 42%), radial-gradient(ellipse at 100% 44%, rgba(0,174,255,.055), transparent 28%), linear-gradient(180deg,#03060c 0%,#07101d 48%,#03060c 100%);
+}
+main { position: relative; }
+main:before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .16;
+  background-image: linear-gradient(rgba(62,145,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(62,145,255,.08) 1px,transparent 1px);
+  background-size: 54px 54px; mask-image: linear-gradient(to bottom,black,transparent 78%);
+}
+header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(74,154,255,.08); }
+.sonic-hero {
+  min-height: 530px; border-color: rgba(63,157,255,.34);
+  background: radial-gradient(ellipse at 82% 48%,rgba(0,116,255,.28),transparent 36%),radial-gradient(ellipse at 100% 100%,rgba(0,194,255,.12),transparent 34%),linear-gradient(115deg,#050a13 0%,#071326 58%,#061b35 100%);
+}
+.sonic-hero:after {
+  content: "SONIC\\A SPEED • STYLE • QUALITY"; white-space: pre; position: absolute; right: 5%; bottom: 8%; z-index: 0;
+  color: rgba(135,197,255,.14); font-size: clamp(22px,4vw,48px); line-height: 1.2; font-weight: 1000; letter-spacing: .1em; text-align: right; transform: skewX(-10deg);
+}
+.sonic-orbit { right: 5%; width: min(38vw,410px); }
+.sonic-core {
+  background: radial-gradient(circle at 34% 25%,#7bdcff 0%,#168bff 24%,#0750b5 54%,#06152d 78%);
+  box-shadow: 0 0 70px rgba(0,132,255,.5),inset -20px -24px 35px rgba(0,0,0,.64),inset 10px 10px 22px rgba(255,255,255,.2);
+}
+.sonic-stat { background: linear-gradient(145deg,rgba(12,34,62,.8),rgba(4,12,24,.82)); border-color: rgba(68,157,255,.22); }
+.sonic-stat strong { color: #8bd2ff; }
+.glass-panel,.glass-panel-glow { border-radius: 20px; box-shadow: 0 18px 55px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035); }
+.glass-panel-glow { background: linear-gradient(145deg,rgba(7,36,75,.94),rgba(5,12,25,.97)); border-color: rgba(41,153,255,.62); }
+.btn { background: linear-gradient(110deg,#075ee0,#079cf4 58%,#22c5ff); }
+.btn:focus-visible,.ghost:focus-visible,button:focus-visible,a:focus-visible { outline: 2px solid #72caff; outline-offset: 3px; }
+#layanan,#portofolio,#pesan,#lacak,#faq,#cara-kerja { padding-top: 5.5rem; padding-bottom: 5.5rem; }
+#layanan > div:first-child h2,#portofolio h2,#pesan h2,#cara-kerja h2,#faq h2 { letter-spacing: -.035em; text-wrap: balance; }
+.admin-shell {
+  background: radial-gradient(ellipse at 85% 0%,rgba(0,105,220,.18),transparent 32%),radial-gradient(ellipse at 0% 60%,rgba(0,174,255,.055),transparent 30%),#03060c !important;
+}
+.admin-shell main > section:first-child {
+  background: linear-gradient(110deg,rgba(5,29,64,.92),rgba(5,12,24,.94) 68%,rgba(4,22,43,.9)) !important;
+  border-color: rgba(61,155,255,.34) !important; box-shadow: 0 20px 60px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.04);
+}
+.admin-shell button,.admin-shell input,.admin-shell select,.admin-shell textarea { transition: border-color .18s,background .18s,box-shadow .18s; }
+.admin-shell input:focus,.admin-shell select:focus,.admin-shell textarea:focus { outline: none; border-color: rgba(55,165,255,.75); box-shadow: 0 0 0 3px rgba(0,126,255,.12); }
+.admin-shell table { overflow: hidden; border-radius: 14px; }
+@media (max-width:760px) {
+  .sonic-hero { min-height: 570px; padding: 1.5rem; }
+  .sonic-hero:after { right: 1.25rem; bottom: 1.5rem; font-size: 19px; }
+  .sonic-orbit { width: 190px; right: -28px; top: 82%; opacity: .5; }
+  .sonic-stat { padding: 11px 12px; }
+  #layanan,#portofolio,#pesan,#lacak,#faq,#cara-kerja { padding-top: 4rem; padding-bottom: 4rem; }
+}
