@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   if (!customer) {
     return NextResponse.json({ error: 'Nama wajib diisi' }, { status: 400 })
   }
-  if (!customerPhone || customerPhone.replace(/\\D/g, '').length < 8) {
+  if (!customerPhone || customerPhone.replace(/\D/g, '').length < 8) {
     return NextResponse.json({ error: 'Nomor WhatsApp aktif wajib diisi (minimal 8 angka)' }, { status: 400 })
   }
   if (!packageId) {
