@@ -308,7 +308,7 @@ export default function Admin() {
 
   // TAMPILAN DASHBOARD ADMIN (HANYA MUNCUL JIKA SUDAH LOGIN SEBAGAI OWNER/EDITOR)
   return (
-    <div className="min-h-screen flex flex-col bg-[#040816]">
+    <div className="admin-shell min-h-screen flex flex-col bg-[#040816]">
       {/* Top Navbar */}
       <header className="glass-panel border-b border-white/10 sticky top-0 z-40 bg-[#040816]/90 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -347,6 +347,14 @@ export default function Admin() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
+        <section className="mb-8 rounded-3xl border border-blue-400/20 bg-gradient-to-r from-blue-950/50 via-slate-950/70 to-slate-950/30 p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full border border-blue-400/15 shadow-[0_0_70px_rgba(0,119,255,0.12)]" />
+          <div className="relative z-10">
+            <span className="text-[10px] font-black tracking-[.24em] text-sky-300">PAIIZENN / CONTROL CENTER</span>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">Dashboard <span className="text-sky-400">Admin</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-slate-400">Kelola pesanan, paket layanan, dan identitas website dari satu tempat.</p>
+          </div>
+        </section>
         {/* Navigation Tabs */}
         <div className="flex flex-wrap gap-2 items-center mb-8 border-b border-white/10 pb-4">
           {[
