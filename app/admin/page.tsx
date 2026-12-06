@@ -1015,16 +1015,20 @@ function OrdersTab({ say, role }: any) {
 function PackagesTab({ say, role }: any) {
   const [packages, setPackages] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [page, setPage] = useState(1)
+  const pageSize = 8
 
   const load = async () => {
     setLoading(true)
     try {
-      const { data, error } = await db.from('packages').select('*').order('sort')
-      if (!error && data) {
-        setPackages(data)
-      }
+      const { data, error } = await db.from('packages').select('*').order('sort').order('name')
+      if (!error && data) setPackages(data)
+      else if (error) say('Gagal memuat paket: ' + error.message)
     } catch (err: any) {
       console.warn('Load packages error:', err)
+      say('Gagal memuat daftar paket.')
     } finally {
       setLoading(false)
     }
@@ -1034,8 +1038,12 @@ function PackagesTab({ say, role }: any) {
     load()
   }, [])
 
-  const updateField = (i: number, key: string, val: any) => {
-    setPackages(packages.map((item, idx) => (idx === i ? { ...item, [key]: val } : item)))
+  const updateField = (id: string | undefined, draftKey: string | undefined, key: string, val: any) => {
+    setPackages((current) =>
+      current.map((item) =>
+        (id ? item.id === id : item._draftKey === draftKey) ? { ...item, [key]: val } : item
+      )
+    )
   }
 
   async function savePackage(x: any) {
@@ -1067,145 +1075,164 @@ function PackagesTab({ say, role }: any) {
       say('Gagal menyimpan: ' + error.message)
     } else {
       say('Paket berhasil disimpan ke database!')
-      load()
+      await load()
     }
   }
 
   async function deletePackage(x: any) {
-    if (!confirm(`Hapus paket "${x.name}"?`)) return
+    if (!confirm('Hapus paket "' + x.name + '"?')) return
     const { error } = await db.from('packages').delete().eq('id', x.id)
     if (error) {
       say('Gagal: ' + error.message)
     } else {
       say('Paket telah dihapus.')
-      load()
+      await load()
     }
   }
 
+  const filteredPackages = packages.filter((pkg) => {
+    const query = search.trim().toLowerCase()
+    const matchesSearch = !query || [pkg.name, pkg.category, pkg.description].some((v) => String(v || '').toLowerCase().includes(query))
+    const matchesStatus = statusFilter === 'all' || pkg.status === statusFilter
+    return matchesSearch && matchesStatus
+  })
+  const totalPages = Math.max(1, Math.ceil(filteredPackages.length / pageSize))
+  const visiblePackages = filteredPackages.slice((page - 1) * pageSize, page * pageSize)
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages)
+  }, [page, totalPages])
+
+  function addPackage() {
+    const draftKey = 'draft-' + Date.now()
+    const draft = {
+      _draftKey: draftKey,
+      name: '',
+      category: 'Video',
+      description: '',
+      price: '',
+      status: 'active',
+      sort: packages.length + 1,
+    }
+    setPackages((current) => [draft, ...current])
+    setSearch('')
+    setStatusFilter('all')
+    setPage(1)
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Daftar Paket Layanan</h2>
-          <p className="text-xs text-slate-400">Atur paket harga yang ditampilkan pada halaman beranda.</p>
+          <h2 className="text-xl font-bold text-white">Kelola Paket Layanan</h2>
+          <p className="text-xs text-slate-400 mt-1">Semua paket dirapikan dalam satu tabel. Edit langsung pada baris paket.</p>
         </div>
-        <button
-          className="btn text-xs sm:text-sm px-4 py-2"
-          onClick={() =>
-            setPackages([
-              ...packages,
-              {
-                name: '',
-                category: 'Video',
-                description: '',
-                price: '',
-                status: 'active',
-                sort: packages.length + 1,
-              },
-            ])
-          }
-        >
+        <button className="btn text-xs sm:text-sm px-4 py-2 shrink-0" onClick={addPackage}>
           + Tambah Paket
         </button>
       </div>
 
-      {loading && <p className="text-slate-400 text-sm">Memuat daftar paket…</p>}
+      <div className="glass-panel rounded-2xl border border-white/10 p-3 sm:p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
+        <input
+          className="inp text-sm flex-1"
+          placeholder="Cari nama, kategori, atau deskripsi paket..."
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+        />
+        <select
+          className="inp text-sm sm:w-44"
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
+        >
+          <option value="all">Semua status</option>
+          <option value="active">Aktif</option>
+          <option value="inactive">Nonaktif</option>
+          <option value="archived">Arsip</option>
+        </select>
+        <div className="text-xs text-slate-400 whitespace-nowrap">
+          {filteredPackages.length} dari {packages.length} paket
+        </div>
+      </div>
 
-      <div className="grid gap-4">
-        {packages.map((pkg, i) => (
-          <div
-            key={pkg.id || 'draft-' + i}
-            className="glass-panel p-5 rounded-2xl border border-white/10 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end"
-          >
-            <label className="grid gap-1 text-xs font-semibold text-slate-300 lg:col-span-2">
-              <span>Nama Paket</span>
-              <input
-                className="inp"
-                placeholder="Contoh: 1 Video TikTok"
-                value={pkg.name}
-                onChange={(e) => updateField(i, 'name', e.target.value)}
-              />
-            </label>
-
-            <label className="grid gap-1 text-xs font-semibold text-slate-300">
-              <span>Kategori</span>
-              <input
-                className="inp"
-                placeholder="Video / Foto / Desain"
-                value={pkg.category}
-                onChange={(e) => updateField(i, 'category', e.target.value)}
-              />
-            </label>
-
-            <label className="grid gap-1 text-xs font-semibold text-slate-300">
-              <span>Harga (Rp)</span>
-              <input
-                className="inp"
-                type="number"
-                min={0}
-                placeholder="Kosong = konfirmasi"
-                value={pkg.price ?? ''}
-                onChange={(e) => updateField(i, 'price', e.target.value)}
-              />
-            </label>
-
-            <label className="grid gap-1 text-xs font-semibold text-slate-300">
-              <span>Status</span>
-              <select
-                className="inp"
-                value={pkg.status}
-                onChange={(e) => updateField(i, 'status', e.target.value)}
-              >
-                <option value="active">Aktif</option>
-                <option value="inactive">Nonaktif</option>
-                <option value="archived">Arsip</option>
-              </select>
-            </label>
-
-            <label className="grid gap-1 text-xs font-semibold text-slate-300">
-              <span>Urutan</span>
-              <input
-                className="inp"
-                type="number"
-                value={pkg.sort}
-                onChange={(e) => updateField(i, 'sort', e.target.value)}
-              />
-            </label>
-
-            <label className="grid gap-1 text-xs font-semibold text-slate-300 sm:col-span-2 lg:col-span-4">
-              <span>Deskripsi Singkat Paket</span>
-              <input
-                className="inp"
-                placeholder="Deskripsi keunggulan paket..."
-                value={pkg.description}
-                onChange={(e) => updateField(i, 'description', e.target.value)}
-              />
-            </label>
-
-            <div className="flex gap-2 lg:col-span-2">
-              <button className="btn flex-1 text-xs py-2" onClick={() => savePackage(pkg)}>
-                Simpan
-              </button>
-              {pkg.id ? (
-                role === 'owner' && (
-                  <button
-                    className="ghost text-xs text-rose-400 hover:border-rose-400 py-2"
-                    onClick={() => deletePackage(pkg)}
-                  >
-                    Hapus
-                  </button>
-                )
-              ) : (
-                <button
-                  className="ghost text-xs text-slate-400 py-2"
-                  onClick={() => setPackages(packages.filter((_, idx) => idx !== i))}
-                >
-                  Batal
-                </button>
-              )}
-            </div>
+      <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+        {loading ? (
+          <p className="p-8 text-center text-slate-400 text-sm">Memuat daftar paket…</p>
+        ) : filteredPackages.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-sm font-semibold text-white">Belum ada paket yang cocok</p>
+            <p className="text-xs text-slate-400 mt-1">Coba ubah pencarian atau tambahkan paket baru.</p>
           </div>
-        ))}
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1050px] text-left">
+              <thead className="bg-white/[0.04] text-[11px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th className="px-3 py-3 w-16">Urutan</th>
+                  <th className="px-3 py-3 min-w-[190px]">Nama Paket</th>
+                  <th className="px-3 py-3 w-36">Kategori</th>
+                  <th className="px-3 py-3 w-36">Harga (Rp)</th>
+                  <th className="px-3 py-3 w-32">Status</th>
+                  <th className="px-3 py-3 min-w-[220px]">Deskripsi</th>
+                  <th className="px-3 py-3 w-36">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.07]">
+                {visiblePackages.map((pkg) => (
+                  <tr key={pkg.id || pkg._draftKey} className="align-middle hover:bg-white/[0.025]">
+                    <td className="px-3 py-3">
+                      <input className="inp text-xs w-16" type="number" value={pkg.sort ?? 0}
+                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'sort', e.target.value)} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <input className="inp text-xs min-w-[180px]" placeholder="Nama paket" value={pkg.name || ''}
+                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'name', e.target.value)} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <input className="inp text-xs min-w-[120px]" placeholder="Video / Foto" value={pkg.category || ''}
+                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'category', e.target.value)} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <input className="inp text-xs min-w-[120px]" type="number" min={0} placeholder="Kosong = tanya"
+                        value={pkg.price ?? ''} onChange={(e) => updateField(pkg.id, pkg._draftKey, 'price', e.target.value)} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <select className="inp text-xs min-w-[110px]" value={pkg.status || 'active'}
+                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'status', e.target.value)}>
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Nonaktif</option>
+                        <option value="archived">Arsip</option>
+                      </select>
+                    </td>
+                    <td className="px-3 py-3">
+                      <input className="inp text-xs min-w-[210px]" placeholder="Deskripsi singkat paket" value={pkg.description || ''}
+                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'description', e.target.value)} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex items-center gap-2">
+                        <button className="btn text-xs px-3 py-2" onClick={() => savePackage(pkg)}>Simpan</button>
+                        {pkg.id && role === 'owner' ? (
+                          <button className="ghost text-xs text-rose-400 px-2 py-2" onClick={() => deletePackage(pkg)}>Hapus</button>
+                        ) : !pkg.id ? (
+                          <button className="ghost text-xs text-slate-400 px-2 py-2"
+                            onClick={() => setPackages((current) => current.filter((item) => item._draftKey !== pkg._draftKey))}>Batal</button>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-slate-400">Menampilkan {filteredPackages.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredPackages.length)} dari {filteredPackages.length} paket</p>
+        <div className="flex items-center gap-2">
+          <button className="ghost text-xs px-3 py-2" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Sebelumnya</button>
+          <span className="text-xs text-slate-300 tabular-nums">Halaman {page} / {totalPages}</span>
+          <button className="ghost text-xs px-3 py-2" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Berikutnya</button>
+        </div>
       </div>
     </div>
   )
