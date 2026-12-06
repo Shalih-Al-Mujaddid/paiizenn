@@ -64,6 +64,7 @@ export default function OrderForm({
     notes: '',
   })
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([])
+  const [step, setStep] = useState(1)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [highlighted, setHighlighted] = useState(false)
@@ -258,6 +259,14 @@ export default function OrderForm({
           </p>
         </div>
 
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-slate-400"><span>Langkah {step} dari 3</span><span>{step === 1 ? 'Data pemesan' : step === 2 ? 'Detail pesanan' : 'Ringkasan & kirim'}</span></div>
+          <div className="grid grid-cols-3 gap-2" aria-label="Progres formulir">
+            {[1, 2, 3].map((n) => <div key={n} className={'h-1.5 rounded-full transition-colors ' + (n <= step ? 'bg-cyan-400' : 'bg-white/10')} />)}
+          </div>
+        </div>
+
+        {step === 1 && <div className="grid gap-5">
         {/* Input Nama & Nomor WhatsApp */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="grid gap-1.5 text-sm font-medium text-slate-300">
@@ -348,6 +357,9 @@ export default function OrderForm({
           </div>
         </div>
 
+        </div>}
+
+        {step === 2 && <div className="grid gap-5">
         {/* SECTION LAYANAN TAMBAHAN (ADD-ONS UPSELLING) */}
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
@@ -438,6 +450,9 @@ export default function OrderForm({
           />
         </label>
 
+        </div>}
+
+        {step === 3 && <div className="grid gap-5">
         {/* Pembayaran dibuat opsional agar customer dapat mengirim pesanan lebih dulu. */}
         <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
           <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-bold text-white">
@@ -600,6 +615,18 @@ export default function OrderForm({
             </span>
           )}
         </button>
+        </div>}
+
+        <div className="flex items-center gap-3 pt-1">
+          {step > 1 && <button type="button" className="ghost flex-1 py-3 rounded-xl" onClick={() => { setErr(''); setStep((v) => v - 1) }}>← Kembali</button>}
+          {step < 3 && <button type="button" className="btn flex-1 py-3 rounded-xl font-bold" onClick={() => {
+            setErr('')
+            if (step === 1 && (!f.customer.trim() || !f.customerPhone.trim())) { setErr('Nama dan nomor WhatsApp wajib diisi dulu.'); return }
+            if (step === 1 && f.customerPhone.replace(/[^0-9]/g, '').length < 9) { setErr('Periksa kembali nomor WhatsApp kamu.'); return }
+            if (step === 1 && !activePackageId) { setErr('Pilih paket layanan terlebih dahulu.'); return }
+            setStep((v) => v + 1)
+          }}>Lanjut →</button>}
+        </div>
       </form>
 
       {/* Modal Sukses Order */}
