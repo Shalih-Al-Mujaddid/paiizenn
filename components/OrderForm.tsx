@@ -266,6 +266,18 @@ export default function OrderForm({
           </div>
         </div>
 
+        {err && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-sm flex items-center gap-2"
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{err}</span>
+          </div>
+        )}
+
         {step === 1 && <div className="grid gap-5">
         {/* Input Nama & Nomor WhatsApp */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -584,18 +596,6 @@ export default function OrderForm({
             </span>
           </div>
         </div>
-
-        {err && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-sm flex items-center gap-2"
-          >
-            <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{err}</span>
-          </div>
-        )}
 
         <button className="btn w-full text-base py-3.5 rounded-xl mt-2 font-bold shadow-lg" disabled={busy || uploadingProof}>
           {busy ? (
