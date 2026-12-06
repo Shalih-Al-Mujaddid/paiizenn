@@ -125,56 +125,37 @@ export default async function Home() {
       <Nav brand={c.brand || 'PAIIZENN'} />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 w-full">
-        {/* HERO SECTION */}
-        <section className="py-20 md:py-32 relative text-center flex flex-col items-center">
-          {/* Glowing background aura */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs sm:text-sm font-semibold mb-6">
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-            <span>{c.tagline || 'Jasa Edit Kreatif & Visual'}</span>
-          </div>
-
-          {/* Hero Title */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-tight max-w-4xl text-white">
-            {c.hero_title}
-          </h1>
-
-          {/* Hero Description */}
-          <p className="mt-6 text-slate-300 text-base sm:text-xl max-w-2xl leading-relaxed">
-            {c.hero_desc}
-          </p>
-
-          {/* Hero CTA buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-10">
-            <a href="#pesan" className="btn px-8 py-3.5 text-base font-extrabold rounded-xl shadow-lg">
-              <span>{c.cta || 'Pesan Sekarang'}</span>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </a>
-            <a href="#layanan" className="ghost px-7 py-3.5 text-base font-semibold rounded-xl">
-              Lihat Layanan &amp; Harga
-            </a>
-          </div>
-
-          {/* Trust stats badge */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 max-w-4xl w-full">
-            {[
-              ['500+', 'Video Selesai Dikerjakan'],
-              ['4.9 / 5.0', 'Rating Kepuasan Klien'],
-              ['1–2 Hari', 'Pengerjaan Cepat & Rapi'],
-              ['2x Free', 'Garansi Revisi Fleksibel'],
-            ].map(([stat, label], i) => (
-              <div
-                key={i}
-                className="p-4 rounded-xl border border-white/5 bg-white/[0.02] backdrop-blur-sm text-center"
-              >
-                <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400">{stat}</div>
-                <div className="text-xs text-slate-400 mt-1">{label}</div>
+        {/* SONIC BLUE HERO */}
+        <section className="py-10 md:py-16">
+          <div className="sonic-hero relative min-h-[490px] md:min-h-[540px] p-7 sm:p-10 md:p-14 flex items-center">
+            <div className="sonic-orbit pointer-events-none" aria-hidden="true">
+              <div className="sonic-core" />
+            </div>
+            <div className="sonic-streak pointer-events-none" aria-hidden="true" />
+            <div className="sonic-streak pointer-events-none" aria-hidden="true" />
+            <div className="sonic-streak pointer-events-none" aria-hidden="true" />
+            <div className="relative z-10 max-w-2xl">
+              <span className="sonic-kicker">PAIIZENN CREATIVE STUDIO</span>
+              <h1 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white">
+                Bikin visualmu <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-400 to-cyan-300">lebih ngebut.</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-300">
+                {c.hero_desc || 'Jasa edit video, foto HD, dan desain dengan sentuhan kreatif, detail rapi, dan karakter visual yang kuat.'}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#layanan" className="btn px-6 py-3">Jelajahi Layanan <span aria-hidden="true">↗</span></a>
+                <a href="#pesan" className="ghost px-6 py-3">Mulai Pesanan</a>
               </div>
-            ))}
+              <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl">
+                <div className="sonic-stat"><strong>VIDEO EDIT</strong><span>Shorts • Reels • TikTok</span></div>
+                <div className="sonic-stat"><strong>HD PHOTO</strong><span>Detail lebih tajam</span></div>
+                <div className="sonic-stat col-span-2 sm:col-span-1"><strong>LOGO DESIGN</strong><span>Identitas visualmu</span></div>
+              </div>
+            </div>
+            <div className="absolute bottom-5 right-7 hidden md:block text-[10px] font-black tracking-[.35em] text-blue-200/40">SPEED • STYLE • QUALITY</div>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-[11px] sm:text-xs font-semibold tracking-wide text-slate-500">
+            <span>✦ DESAIN RESPONSIF</span><span>✦ ORDER ONLINE</span><span>✦ UPDATE STATUS PESANAN</span><span>✦ CUSTOMER SUPPORT</span>
           </div>
         </section>
 
