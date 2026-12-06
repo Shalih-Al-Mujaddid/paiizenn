@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { rp, CONFIRM } from '@/lib/db'
 
 export interface AddOnItem {
@@ -15,7 +15,7 @@ export const AVAILABLE_ADDONS: AddOnItem[] = [
   {
     id: 'express_rush',
     name: 'Pengerjaan Kilat Express (<12 Jam)',
-    desc: 'Prioritas antrean teratas, video siap tayang dalam hitungan jam',
+    desc: 'Masuk antrean prioritas; estimasi pengerjaan dikonfirmasi admin.',
     price: 5000,
     icon: '⚡',
   },
@@ -35,8 +35,8 @@ export const AVAILABLE_ADDONS: AddOnItem[] = [
   },
   {
     id: 'unlimited_revisions',
-    name: 'Paket Revisi Tanpa Batas (Unlimited Revisions)',
-    desc: 'Bebas revisi minor berkali-kali hingga video benar-benar memuaskan',
+    name: '1 Sesi Revisi Tambahan',
+    desc: 'Tambahan satu kali revisi di luar revisi yang termasuk dalam paket.',
     price: 3000,
     icon: '🔄',
   },
@@ -67,9 +67,6 @@ export default function OrderForm({
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [highlighted, setHighlighted] = useState(false)
-  const [paymentProofUrl, setPaymentProofUrl] = useState('')
-  const [uploadingProof, setUploadingProof] = useState(false)
-  const [proofPreview, setProofPreview] = useState<string | null>(null)
 
   const [orderSuccess, setOrderSuccess] = useState<{
     url: string
@@ -80,13 +77,10 @@ export default function OrderForm({
     total: number | null
     qty: number
     addons: AddOnItem[]
-    paymentProof?: string
     createdAt: string
   } | null>(null)
 
   const [showInvoiceModal, setShowInvoiceModal] = useState(false)
-
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Tangkap event pemilihan paket dari kartu paket di atas
   useEffect(() => {
@@ -126,64 +120,13 @@ export default function OrderForm({
     )
   }
 
-  // Upload Bukti Transfer ke Supabase Storage
-  async function handleFileUpload(file: File) {
-    if (!file) return
-    setUploadingProof(true)
-    setErr('')
-
-    const localUrl = URL.createObjectURL(file)
-    setProofPreview(localUrl)
-
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Gagal mengunggah bukti transfer.')
-
-      setPaymentProofUrl(data.url)
-    } catch (uploadError: any) {
-      setErr(uploadError.message || 'Gagal mengunggah file bukti transfer.')
-      setProofPreview(null)
-      setPaymentProofUrl('')
-    } finally {
-      setUploadingProof(false)
-    }
-  }
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (file) {
-      handleFileUpload(file)
-    }
-  }
-
-  function removeProof() {
-    setProofPreview(null)
-    setPaymentProofUrl('')
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
-    }
-  }
-
-  async function go(e: React.FormEvent) {
+upload handlers  async function go(e: React.FormEvent) {
     e.preventDefault()
     setErr('')
 
     const selectedPkgId = f.packageId || packages[0]?.id
     if (!selectedPkgId) {
       setErr('Silakan pilih salah satu paket terlebih dahulu.')
-      return
-    }
-
-    if (uploadingProof) {
-      setErr('Mohon tunggu hingga proses unggah bukti transfer selesai.')
       return
     }
 
@@ -198,7 +141,6 @@ export default function OrderForm({
           packageId: selectedPkgId,
           qty: Number(f.qty),
           addons: selectedAddons,
-          paymentProof: paymentProofUrl || null,
         }),
       })
       const d = await r.json()
@@ -212,10 +154,9 @@ export default function OrderForm({
           customer: f.customer,
           customerPhone: f.customerPhone,
           packageName: p?.name || 'Paket Layanan',
-          total,
+          total: d.order?.total ?? total,
           qty: Number(f.qty) || 1,
           addons: selectedAddons,
-          paymentProof: paymentProofUrl,
           createdAt: new Date().toLocaleString('id-ID', {
             dateStyle: 'medium',
             timeStyle: 'short',
@@ -254,7 +195,7 @@ export default function OrderForm({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Data pesanan akan disimpan ke database dan langsung diteruskan ke WhatsApp Admin.
+            Isi data singkat, kirim pesanan, lalu lanjutkan konfirmasi melalui WhatsApp admin.
           </p>
         </div>
 
@@ -277,13 +218,15 @@ export default function OrderForm({
 
           <label className="grid gap-1.5 text-sm font-medium text-slate-300">
             <div className="flex items-center justify-between">
-              <span>Nomor WhatsApp Aktif</span>
-              <span className="text-xs text-cyan-400">Penting</span>
+              <span>Nomor WhatsApp Aktif <span className="text-rose-400">*</span></span>
+              <span className="text-xs text-cyan-400">Untuk konfirmasi</span>
             </div>
             <input
               className="inp"
               type="tel"
+              required
               autoComplete="tel"
+              inputMode="tel"
               maxLength={25}
               placeholder="08xxxxxxxxxx"
               value={f.customerPhone}
@@ -313,8 +256,9 @@ export default function OrderForm({
         {/* Jumlah Video dengan Stepper Button */}
         <div className="grid gap-1.5 text-sm font-medium text-slate-300">
           <span>
-            Jumlah Video / Item <span className="text-rose-400">*</span>
+            Jumlah Item <span className="text-rose-400">*</span>
           </span>
+          <p className="text-xs text-slate-400">biarkan 1 jika hanya memesan satu item.</p>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -348,7 +292,7 @@ export default function OrderForm({
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-bold text-white flex items-center gap-2">
-              <span>🚀 Layanan Tambahan (Add-Ons)</span>
+              <span>✨ Tambahan Opsional</span>
               <span className="text-[11px] font-normal text-slate-400">(Opsional)</span>
             </span>
             <span className="text-[10px] text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded-full border border-cyan-500/30">
@@ -356,7 +300,7 @@ export default function OrderForm({
             </span>
           </div>
           <p className="text-xs text-slate-400 mb-3">
-            Tingkatkan kualitas karya Anda dengan opsi tambahan di bawah:
+            Pilih tambahan jika memang dibutuhkan. Harga ditampilkan sebelum pesanan dikirim.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -434,99 +378,6 @@ export default function OrderForm({
           />
         </label>
 
-        {/* SECTION PEMBAYARAN & UNGGAH BUKTI TRANSFER */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-white flex items-center gap-2">
-              <span>💳 Bukti Pembayaran / Transfer</span>
-              <span className="text-[11px] font-normal text-slate-400">(Opsional)</span>
-            </span>
-            <span className="text-[10px] text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
-              BCA / QRIS / E-Wallet
-            </span>
-          </div>
-
-          {/* Info Rekening Dinamis */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-panel/70 p-3.5 rounded-xl border border-white/5">
-            <div>
-              <span className="text-slate-400 block text-[11px]">Transfer Bank BCA:</span>
-              <span className="font-mono font-bold text-white">
-                {bankBca || '1234-5678-90 a.n PAIIZENN Creative'}
-              </span>
-            </div>
-            <div>
-              <span className="text-slate-400 block text-[11px]">QRIS / E-Wallet (DANA/GoPay):</span>
-              <span className="font-mono font-bold text-emerald-400">
-                {bankDana || '0882-4231-1963 a.n PAIIZENN'}
-              </span>
-            </div>
-          </div>
-          {qrisNote && (
-            <p className="text-[11px] text-slate-400 italic bg-white/[0.02] p-2 rounded-lg border border-white/5">
-              💡 {qrisNote}
-            </p>
-          )}
-
-          {/* Tempat Upload Bukti Transfer */}
-          <div>
-            <input
-              type="file"
-              ref={fileInputRef}
-              accept="image/*,application/pdf"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-
-            {!proofPreview ? (
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-white/15 hover:border-cyan-400/50 rounded-2xl p-6 text-center cursor-pointer transition-all hover:bg-white/[0.02] group"
-              >
-                <div className="w-12 h-12 rounded-full bg-cyan-950/70 border border-cyan-500/30 text-cyan-300 flex items-center justify-center mx-auto mb-2 text-xl group-hover:scale-110 transition-transform">
-                  🧾
-                </div>
-                <p className="text-xs font-semibold text-white group-hover:text-cyan-300 transition-colors">
-                  Klik untuk unggah Bukti Transfer / Screenshot m-Banking
-                </p>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Mendukung format JPG, PNG, WebP (Maks. 5MB)
-                </p>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-cyan-950/30 border border-cyan-500/40">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-black/60 border border-white/10 shrink-0 flex items-center justify-center">
-                    {proofPreview.startsWith('blob:') ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={proofPreview} alt="Bukti Transfer" className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-lg">📄</span>
-                    )}
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-white block">Bukti Transfer Terpilih</span>
-                    <span className="text-[11px] text-emerald-400 flex items-center gap-1">
-                      {uploadingProof ? (
-                        <span className="text-amber-400 animate-pulse">⏳ Sedang mengunggah…</span>
-                      ) : (
-                        <span>✓ Siap dikirim ke database</span>
-                      )}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={removeProof}
-                  className="ghost text-xs text-rose-300 hover:border-rose-400 px-3 py-1.5 rounded-lg"
-                >
-                  Hapus
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
         {/* Live Summary Card */}
         <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 p-4 sm:p-5 mt-2 space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm text-slate-300 border-b border-white/10 pb-2">
@@ -551,7 +402,7 @@ export default function OrderForm({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
             <div>
               <span className="text-sm font-medium text-slate-300 block">Total Pembayaran:</span>
-              <span className="text-xs text-slate-400">Garansi revisi 2x & hasil berkualitas</span>
+              <span className="text-xs text-slate-400">Admin mengonfirmasi detail dan total sebelum pengerjaan.</span>
             </div>
             <span className="text-xl sm:text-2xl font-black text-cyan-400 self-start sm:self-auto">
               {total == null ? CONFIRM : rp(total)}
@@ -571,7 +422,7 @@ export default function OrderForm({
           </div>
         )}
 
-        <button className="btn w-full text-base py-3.5 rounded-xl mt-2 font-bold shadow-lg" disabled={busy || uploadingProof}>
+        <button className="btn w-full text-base py-3.5 rounded-xl mt-2 font-bold shadow-lg" disabled={busy}>
           {busy ? (
             <span className="flex items-center gap-2">
               <svg className="animate-spin h-5 w-5 text-slate-900" viewBox="0 0 24 24">
@@ -598,9 +449,9 @@ export default function OrderForm({
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 text-3xl flex items-center justify-center mx-auto mb-4 border border-emerald-500/40">
               ✓
             </div>
-            <h3 className="text-2xl font-black text-white">Pesanan Disimpan!</h3>
+            <h3 className="text-2xl font-black text-white">Pesanan Tercatat!</h3>
             <p className="text-xs text-slate-300 mt-2">
-              Halo <span className="font-bold text-white">{orderSuccess.customer}</span>, pesanan Anda dengan kode <span className="font-mono text-cyan-400 font-bold">{orderSuccess.orderId}</span> telah tercatat.
+              Halo <span className="font-bold text-white">{orderSuccess.customer}</span>, detail pesanan Anda sudah tercatat. Lanjutkan ke WhatsApp untuk konfirmasi harga dan pengerjaan.
             </p>
 
             <div className="my-5 p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-left text-xs space-y-2">
@@ -629,12 +480,6 @@ export default function OrderForm({
                   {orderSuccess.total == null ? CONFIRM : rp(orderSuccess.total)}
                 </span>
               </div>
-              {orderSuccess.paymentProof && (
-                <div className="pt-2 border-t border-white/5 flex items-center justify-between text-emerald-400 font-semibold">
-                  <span>Bukti Transfer:</span>
-                  <span>Telah Terlampir ✓</span>
-                </div>
-              )}
             </div>
 
             <div className="flex flex-col gap-2.5">
@@ -697,10 +542,8 @@ export default function OrderForm({
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-400">Status Pembayaran:</span>
-                <span className="text-emerald-400 font-semibold">
-                  {orderSuccess.paymentProof ? 'Bukti TF Dilampirkan' : 'Menunggu Konfirmasi'}
-                </span>
+                <span className="text-slate-400">Status:</span>
+                <span className="text-amber-300 font-semibold">Menunggu konfirmasi admin</span>
               </div>
             </div>
 
