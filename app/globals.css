@@ -197,3 +197,40 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
   .sonic-mascot { width: 205px; right: -18px; top: 78%; opacity: .76; }
   .sonic-orbit { opacity: .18; }
 }
+
+
+/* Mobile and tablet quality pass */
+.sonic-hero > .relative.z-10 { max-width: min(62%, 42rem); }
+.sonic-orbit,.sonic-mascot { z-index: 0; }
+.sonic-mascot { pointer-events: none; }
+.admin-shell .overflow-x-auto { max-width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.admin-shell main { min-width: 0; }
+.admin-shell main > * { min-width: 0; }
+.admin-shell button { min-height: 42px; }
+.glass-panel,.glass-panel-glow { min-width: 0; }
+.btn,.ghost { min-width: 0; max-width: 100%; }
+.inp { min-width: 0; }
+@media (max-width: 760px) {
+  html { scroll-padding-top: 76px; }
+  body { background-attachment: scroll; }
+  .sonic-hero { min-height: 0; padding: 1.35rem 1.15rem 1.5rem; border-radius: 20px; }
+  .sonic-hero > .relative.z-10 { max-width: 100%; width: 100%; }
+  .sonic-hero:before { width: 220px; height: 220px; right: -115px; top: 18%; opacity: .65; }
+  .sonic-hero:after { display: none; }
+  .sonic-orbit { width: 150px; right: -55px; top: auto; bottom: -36px; opacity: .12; }
+  .sonic-mascot { width: 148px; right: -25px; top: auto; bottom: -24px; opacity: .28; }
+  .sonic-stat { padding: 10px 11px; }
+  .sonic-stat strong { font-size: .86rem; }
+  .sonic-stat span { font-size: .66rem; }
+  #layanan,#portofolio,#pesan,#lacak,#faq,#cara-kerja { padding-top: 3rem; padding-bottom: 3rem; }
+  .inp { font-size: 16px; }
+  .admin-shell main { padding-top: 1.25rem; padding-bottom: 2rem; }
+  .admin-shell table { border-radius: 12px; }
+}
+@media (max-width: 380px) {
+  .sonic-kicker { font-size: .61rem; letter-spacing: .1em; padding: .42rem .62rem; }
+  .sonic-hero h1 { font-size: 2.15rem; line-height: 1.04; }
+  .sonic-stat { padding: 9px; }
+  .sonic-stat strong { font-size: .78rem; }
+  .sonic-stat span { font-size: .62rem; }
+}
