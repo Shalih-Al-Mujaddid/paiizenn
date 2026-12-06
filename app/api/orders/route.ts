@@ -7,6 +7,13 @@ if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
   globalThis.WebSocket = class WebSocket {}
 }
 
+const TRUSTED_ADDONS: Record<string, { name: string; price: number }> = {
+  express_rush: { name: 'Pengerjaan Kilat Express (<12 Jam)', price: 5000 },
+  custom_thumbnail: { name: 'Desain Cover / Thumbnail', price: 3000 },
+  project_source: { name: 'File Mentahan Project', price: 5000 },
+  unlimited_revisions: { name: 'Paket Revisi Tanpa Batas', price: 3000 },
+}
+
 const DEFAULT_WA_NUMBER = '6288242311963'
 const DEFAULT_WA_TEMPLATE =
   'Halo admin paiizenn, saya {nama} ingin memesan {paket} x{jumlah}. Total: {total}. Link/referensi: {link}. Catatan: {catatan}'
@@ -30,15 +37,19 @@ export async function POST(req: Request) {
   // Array of addons: [{ id: 'express_rush', name: '...', price: 5000 }]
   const rawAddons = Array.isArray(b.addons) ? b.addons : []
   const addons = rawAddons
-    .filter((a: any) => a && typeof a === 'object' && a.name)
-    .map((a: any) => ({
-      id: String(a.id || ''),
-      name: String(a.name || '').slice(0, 80),
-      price: Number(a.price) || 0,
-    }))
+    .filter((a: any) => a && typeof a === 'object')
+    .map((a: any) => {
+      const trusted = TRUSTED_ADDONS[String(a.id || '')]
+      return trusted ? { id: String(a.id), name: trusted.name, price: trusted.price } : null
+    })
+    .filter(Boolean) as Array<{ id: string; name: string; price: number }>
 
   if (!customer) {
     return NextResponse.json({ error: 'Nama wajib diisi' }, { status: 400 })
+  }
+  const normalizedPhone = customerPhone.replace(/[^0-9]/g, '')
+  if (normalizedPhone.length < 9 || normalizedPhone.length > 15) {
+    return NextResponse.json({ error: 'Nomor WhatsApp aktif wajib diisi (9–15 digit)' }, { status: 400 })
   }
   if (!packageId) {
     return NextResponse.json({ error: 'Paket wajib dipilih' }, { status: 400 })
