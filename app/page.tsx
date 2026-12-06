@@ -127,7 +127,7 @@ export default async function Home() {
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 w-full">
         {/* SONIC BLUE HERO */}
         <section className="py-10 md:py-16">
-          <div className="sonic-hero relative min-h-[490px] md:min-h-[540px] p-7 sm:p-10 md:p-14 flex items-center">
+          <div className="sonic-hero relative min-h-[490px] md:min-h-[540px] p-5 sm:p-10 md:p-14 flex items-center">
             <div className="sonic-orbit pointer-events-none" aria-hidden="true">
               <div className="sonic-core" />
             </div>
@@ -146,9 +146,9 @@ export default async function Home() {
               <p className="mt-5 max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-300">
                 {c.hero_desc || 'Jasa edit video, foto HD, dan desain dengan sentuhan kreatif, detail rapi, dan karakter visual yang kuat.'}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#layanan" className="btn px-6 py-3">{c.cta || 'Jelajahi Layanan'} <span aria-hidden="true">↗</span></a>
-                <a href="#pesan" className="ghost px-6 py-3">Mulai Pesanan</a>
+              <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3 max-w-sm">
+                <a href="#layanan" className="btn w-full sm:w-auto px-6 py-3 justify-center">{c.cta || 'Jelajahi Layanan'} <span aria-hidden="true">↗</span></a>
+                <a href="#pesan" className="ghost w-full sm:w-auto px-6 py-3 justify-center">Mulai Pesanan</a>
               </div>
               <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-xl">
                 <div className="sonic-stat"><strong>VIDEO EDIT</strong><span>Shorts • Reels • TikTok</span></div>
