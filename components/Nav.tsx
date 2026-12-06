@@ -17,13 +17,13 @@ export default function Nav({ brand }: { brand: string }) {
 
   return (
     <header className="sticky top-0 z-50 glass-panel border-b border-white/10 bg-[#040816]/80 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-2.5 group">
+        <a href="#" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-sky-500 to-blue-800 flex items-center justify-center font-black text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
             P
           </div>
-          <span className="font-black text-lg sm:text-xl tracking-[.12em] text-white group-hover:text-sky-300 transition-colors">
+          <span className="font-black text-base sm:text-xl tracking-[.08em] sm:tracking-[.12em] text-white group-hover:text-sky-300 transition-colors truncate">
             {brand || 'PAIIZENN'}
           </span>
         </a>
@@ -42,7 +42,7 @@ export default function Nav({ brand }: { brand: string }) {
         </nav>
 
         {/* Action Buttons */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           {/* Admin Page Link */}
           <Link
             href="/admin"
@@ -75,16 +75,9 @@ export default function Nav({ brand }: { brand: string }) {
         </div>
 
         {/* Mobile Hamburger Button */}
-        <div className="flex sm:hidden items-center gap-2">
-          <Link
-            href="/admin"
-            className="ghost text-xs px-2.5 py-1.5 min-h-[36px] text-cyan-400 border-cyan-500/30 rounded-lg"
-            title="Admin"
-          >
-            Admin
-          </Link>
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           <button
-            className="ghost px-2.5 py-1.5 min-h-[36px] rounded-lg text-slate-300 hover:text-white"
+            className="ghost w-11 h-11 min-h-[44px] px-0 rounded-xl text-slate-300 hover:text-white"
             aria-expanded={isOpen}
             aria-label="Toggle menu navigasi"
             onClick={() => setIsOpen(!isOpen)}
@@ -104,13 +97,13 @@ export default function Nav({ brand }: { brand: string }) {
 
       {/* Mobile Drawer */}
       {isOpen && (
-        <div className="lg:hidden px-4 pt-2 pb-5 border-t border-white/10 bg-[#070e24] shadow-2xl space-y-1">
+        <div className="lg:hidden px-3 sm:px-4 pt-2 pb-5 border-t border-white/10 bg-[#070e24] shadow-2xl space-y-1">
           {navLinks.map(([href, label]) => (
             <a
               key={href}
               href={href}
               onClick={() => setIsOpen(false)}
-              className="block py-2.5 px-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-cyan-400 font-medium transition-colors"
+              className="block min-h-11 py-3 px-3 rounded-lg text-slate-200 hover:bg-white/5 hover:text-sky-300 font-medium transition-colors"
             >
               {label}
             </a>
