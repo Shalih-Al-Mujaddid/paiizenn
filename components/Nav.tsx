@@ -23,18 +23,18 @@ export default function Nav({ brand }: { brand: string }) {
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-sky-500 to-blue-800 flex items-center justify-center font-black text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
             P
           </div>
-          <span className="font-extrabold text-xl tracking-wider text-white group-hover:text-sky-300 transition-colors">
+          <span className="font-black text-lg sm:text-xl tracking-[.12em] text-white group-hover:text-sky-300 transition-colors">
             {brand || 'PAIIZENN'}
           </span>
         </a>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-7">
+        <nav className="hidden lg:flex items-center gap-6">
           {navLinks.map(([href, label]) => (
             <a
               key={href}
               href={href}
-              className="text-sm font-medium text-slate-300 hover:text-white hover:text-sky-400 transition-colors"
+              className="text-[13px] font-semibold tracking-wide text-slate-300 hover:text-sky-300 transition-colors"
             >
               {label}
             </a>
