@@ -525,7 +525,7 @@ export default function OrderForm({
         <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 p-4 sm:p-5 mt-2 space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm text-slate-300 border-b border-white/10 pb-2">
             <span>Paket Layanan:</span>
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-white text-left sm:text-right break-words">
               {p?.name} × {f.qty || 1}
             </span>
           </div>
