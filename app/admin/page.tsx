@@ -174,7 +174,7 @@ export default function Admin() {
   // Layar Pengecekan Awal Cepat
   if (checkingAuth) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-slate-400 p-4">
+      <div className="admin-shell min-h-screen flex flex-col items-center justify-center text-slate-400 p-4">
         <div className="flex items-center gap-3">
           <svg className="animate-spin h-6 w-6 text-cyan-400" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
@@ -189,14 +189,14 @@ export default function Admin() {
   // HALAMAN LOGIN & KEAMANAN (JIKA BELUM LOGIN)
   if (!role || role === 'unauthorized') {
     return (
-      <div className="min-h-screen flex flex-col justify-center items-center p-4 bg-[#040816]">
-        <div className="w-full max-w-md p-8 glass-panel rounded-3xl border border-white/10 shadow-2xl relative">
+      <div className="admin-shell min-h-screen flex flex-col justify-center items-center p-4 bg-[#040816]">
+        <div className="w-full max-w-md p-8 glass-panel rounded-[28px] border border-blue-400/20 shadow-2xl relative">
           <div className="flex items-center justify-between mb-6">
             <Link
               href="/"
               className="text-xs text-slate-400 hover:text-cyan-400 flex items-center gap-1.5"
             >
-              &larr; Beranda Web
+              <span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr; Beranda</span>
             </Link>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
               🔒 Portal Terproteksi
@@ -308,38 +308,38 @@ export default function Admin() {
 
   // TAMPILAN DASHBOARD ADMIN (HANYA MUNCUL JIKA SUDAH LOGIN SEBAGAI OWNER/EDITOR)
   return (
-    <div className="min-h-screen flex flex-col bg-[#040816]">
+    <div className="admin-shell min-h-screen flex flex-col bg-[#040816]">
       {/* Top Navbar */}
       <header className="glass-panel border-b border-white/10 sticky top-0 z-40 bg-[#040816]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/"
-              className="text-xs text-slate-400 hover:text-white flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 hover:border-cyan-400/40"
+              className="shrink-0 text-xs text-slate-400 hover:text-white flex items-center gap-1.5 px-2 sm:px-2.5 py-2 rounded-lg border border-white/10 hover:border-sky-400/40"
             >
-              &larr; Beranda Web
+              <span className="hidden sm:inline">&larr; Beranda Web</span><span className="sm:hidden">&larr; Beranda</span>
             </Link>
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-md">
+            <div className="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center font-bold text-white text-sm shadow-md">
               P
             </div>
             <div>
-              <span className="font-extrabold text-white text-sm sm:text-base tracking-wide block">
+              <span className="font-extrabold text-white text-xs sm:text-base tracking-wide block truncate">
                 PAIIZENN Admin Panel
               </span>
-              <span className="text-[11px] text-cyan-400 flex items-center gap-1 font-medium">
+              <span className="hidden sm:flex text-[11px] text-sky-400 items-center gap-1 font-medium truncate">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {userEmail} <span className="uppercase text-[10px] px-1.5 py-0.2 rounded bg-cyan-950 border border-cyan-500/30 text-cyan-300">({role})</span>
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleLogout}
-              className="ghost text-xs px-3 py-1.5 min-h-[36px] text-rose-300 hover:border-rose-400 font-bold"
+              className="ghost text-[11px] sm:text-xs px-2 sm:px-3 py-2 min-h-[40px] text-rose-300 hover:border-rose-400 font-bold whitespace-nowrap"
               title="Keluar dari sesi admin"
             >
-              🚪 Keluar (Logout)
+              🚪 <span className="hidden sm:inline">Keluar (Logout)</span><span className="sm:hidden">Keluar</span>
             </button>
           </div>
         </div>
@@ -347,8 +347,16 @@ export default function Admin() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
+        <section className="mb-8 rounded-3xl border border-blue-400/20 bg-gradient-to-r from-blue-950/50 via-slate-950/70 to-slate-950/30 p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full border border-blue-400/15 shadow-[0_0_70px_rgba(0,119,255,0.12)]" />
+          <div className="relative z-10">
+            <span className="text-[10px] font-black tracking-[.24em] text-sky-300">PAIIZENN / CONTROL CENTER</span>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">Dashboard <span className="text-sky-400">Admin</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-slate-400">Kelola pesanan, paket layanan, dan identitas website dari satu tempat.</p>
+          </div>
+        </section>
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 items-center mb-8 border-b border-white/10 pb-4">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 items-center mb-8 border-b border-white/10 pb-4">
           {[
             ['orders', '📦 Riwayat Pesanan'],
             ['packages', '🏷️ Kelola Paket Layanan'],
@@ -356,7 +364,7 @@ export default function Admin() {
           ].map(([k, label]) => (
             <button
               key={k}
-              className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 ${
+              className={`w-full sm:w-auto justify-center px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 ${
                 tab === k
                   ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/20'
                   : 'ghost text-slate-300'

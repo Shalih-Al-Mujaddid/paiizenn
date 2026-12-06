@@ -17,11 +17,13 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
       : packages.filter((p) => p.category === activeCategory)
 
   const handleSelectPackage = (pkgId: string) => {
-    window.dispatchEvent(new CustomEvent('select-package', { detail: pkgId }))
-    const el = document.getElementById('pesan')
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' })
+    const formOnPage = document.getElementById('pesan')
+    if (formOnPage) {
+      window.dispatchEvent(new CustomEvent('select-package', { detail: pkgId }))
+      formOnPage.scrollIntoView({ behavior: 'smooth' })
+      return
     }
+    window.location.href = `/pesan?paket=${encodeURIComponent(pkgId)}`
   }
 
   // Feature bullets generator based on category/price
@@ -62,7 +64,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
             onClick={() => setActiveCategory(cat)}
             className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
               activeCategory === cat
-                ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/25 scale-105'
+                ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-lg shadow-blue-500/25 scale-105'
                 : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white border border-white/5'
             }`}
           >
@@ -72,16 +74,16 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
       </div>
 
       {/* Grid of Packages */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filteredPackages.map((x: any, idx: number) => {
           const isFeatured = idx === 1 || x.price >= 11000
           return (
             <div
               key={x.id}
-              className={`relative rounded-2xl p-6 transition-all duration-300 flex flex-col justify-between group ${
+              className={`relative rounded-[22px] p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 ${
                 isFeatured
-                  ? 'glass-panel-glow border-cyan-400/40 ring-1 ring-cyan-400/30'
-                  : 'glass-panel border-white/10 hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/10'
+                  ? 'glass-panel-glow border-sky-400/50 ring-1 ring-sky-400/20'
+                  : 'glass-panel border-white/10 hover:border-sky-400/50 hover:shadow-xl hover:shadow-blue-500/10'
               }`}
             >
               {isFeatured && (
@@ -98,7 +100,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                   <span className="text-xs text-slate-400">Garansi Revisi</span>
                 </div>
 
-                <h3 className="text-xl font-extrabold text-white group-hover:text-cyan-400 transition-colors">
+                <h3 className="text-xl font-extrabold text-white group-hover:text-sky-300 transition-colors">
                   {x.name}
                 </h3>
                 <p className="text-sm text-slate-300 mt-2 leading-relaxed">
@@ -119,7 +121,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                   {getFeatures(x).map((feat, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <svg
-                        className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"
+                        className="w-4 h-4 text-sky-400 shrink-0 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"

@@ -7,7 +7,7 @@ export default function FloatingWhatsApp({ whatsapp }: { whatsapp: string }) {
   const waNum = (whatsapp || '6288242311963').replace(/\D/g, '')
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
       {/* Popover Bubble */}
       {isOpen && (
         <div className="mb-3 w-72 sm:w-80 rounded-2xl p-4 glass-panel border border-cyan-500/30 shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200">

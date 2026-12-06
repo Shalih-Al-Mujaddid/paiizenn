@@ -94,10 +94,10 @@ export default function AIChatAssistant() {
   }
 
   return (
-    <div className="fixed bottom-6 left-6 z-50">
+    <div className="fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-50">
       {/* Chat Window */}
       {isOpen && (
-        <div className="mb-3 w-[92vw] sm:w-96 max-h-[560px] h-[520px] rounded-3xl glass-panel border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="mb-3 w-[min(92vw,24rem)] max-w-[calc(100vw-24px)] max-h-[min(560px,calc(100dvh-112px))] h-[min(520px,calc(100dvh-112px))] rounded-3xl glass-panel border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
           {/* Header */}
           <div className="p-4 bg-gradient-to-r from-cyan-950/90 via-panel to-indigo-950/90 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">

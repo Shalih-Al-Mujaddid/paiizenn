@@ -98,8 +98,12 @@ export default function OrderForm({
       }
     }
     window.addEventListener('select-package', handleSelectPackage)
+    const selectedFromUrl = new URLSearchParams(window.location.search).get('paket')
+    if (selectedFromUrl && packages.some((item) => item.id === selectedFromUrl)) {
+      setF((prev) => ({ ...prev, packageId: selectedFromUrl }))
+    }
     return () => window.removeEventListener('select-package', handleSelectPackage)
-  }, [])
+  }, [packages])
 
   const activePackageId = f.packageId || packages[0]?.id || ''
   const p = packages.find((x) => x.id === activePackageId) || packages[0]
@@ -243,7 +247,7 @@ export default function OrderForm({
     >
       <form onSubmit={go} className="grid gap-5">
         <div className="border-b border-white/10 pb-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <h3 className="text-xl sm:text-2xl font-bold text-white">Formulir Pemesanan</h3>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
               ⚡ Konfirmasi Cepat
@@ -264,6 +268,7 @@ export default function OrderForm({
               className="inp"
               required
               maxLength={100}
+              autoComplete="name"
               placeholder="Contoh: Reza Pratama"
               value={f.customer}
               onChange={set('customer')}
@@ -278,6 +283,7 @@ export default function OrderForm({
             <input
               className="inp"
               type="tel"
+              autoComplete="tel"
               maxLength={25}
               placeholder="08xxxxxxxxxx"
               value={f.customerPhone}
@@ -523,9 +529,9 @@ export default function OrderForm({
 
         {/* Live Summary Card */}
         <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 to-indigo-950/40 p-4 sm:p-5 mt-2 space-y-2">
-          <div className="flex items-center justify-between text-sm text-slate-300 border-b border-white/10 pb-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-sm text-slate-300 border-b border-white/10 pb-2">
             <span>Paket Layanan:</span>
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-white text-left sm:text-right break-words">
               {p?.name} × {f.qty || 1}
             </span>
           </div>
@@ -542,12 +548,12 @@ export default function OrderForm({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
             <div>
               <span className="text-sm font-medium text-slate-300 block">Total Pembayaran:</span>
               <span className="text-xs text-slate-400">Garansi revisi 2x & hasil berkualitas</span>
             </div>
-            <span className="text-xl sm:text-2xl font-black text-cyan-400">
+            <span className="text-xl sm:text-2xl font-black text-cyan-400 self-start sm:self-auto">
               {total == null ? CONFIRM : rp(total)}
             </span>
           </div>
