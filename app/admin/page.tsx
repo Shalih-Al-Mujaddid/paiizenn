@@ -1188,7 +1188,7 @@ function PackagesTab({ say, role }: any) {
                       {pkg.price == null ? 'Konfirmasi' : rp(pkg.price)}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={\`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold \${pkg.status === 'active' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-500/15 text-slate-300'}\`}>
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${pkg.status === 'active' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-500/15 text-slate-300'}`}>
                         {pkg.status === 'active' ? 'Aktif' : pkg.status === 'archived' ? 'Arsip' : 'Nonaktif'}
                       </span>
                     </td>
@@ -1210,7 +1210,7 @@ function PackagesTab({ say, role }: any) {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <p className="text-xs text-slate-400">
-          {filteredPackages.length === 0 ? '0 paket' : \`Menampilkan \${(page - 1) * pageSize + 1}–\${Math.min(page * pageSize, filteredPackages.length)} dari \${filteredPackages.length} paket\`}
+          {filteredPackages.length === 0 ? '0 paket' : `Menampilkan ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filteredPackages.length)} dari ${filteredPackages.length} paket`}
         </p>
         <div className="flex items-center gap-2">
           <button className="ghost text-xs px-3 py-2" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Sebelumnya</button>
