@@ -292,8 +292,8 @@ export default function OrderTracker() {
               <p className="mt-2 text-sm text-slate-300">Yeay, {celebrationOrder.customer}! Video finalmu sudah siap diunduh. Terima kasih sudah memilih PAIIZENN!</p>
               <div className="relative mx-auto mt-3 flex h-56 max-w-sm items-center justify-center">
                 <div className="absolute h-40 w-64 rounded-full bg-blue-500/20 blur-2xl" />
-                <img src="/sonic-blue-mascot.svg" alt="Maskot Sonic biru PAIIZENN" className="mascot-thanks mascot-thanks-blue relative z-10 w-44 sm:w-52 drop-shadow-[0_0_24px_rgba(0,153,255,.45)]" />
-                <img src="/sonic-shadow-mascot.svg" alt="Maskot Shadow hitam PAIIZENN" className="mascot-thanks mascot-thanks-shadow relative z-10 -ml-10 w-40 sm:w-48 drop-shadow-[0_0_24px_rgba(0,100,255,.35)]" />
+                <img src="https://i.pinimg.com/736x/5c/87/35/5c8735d2d51d6c4db02b9751dfbdc352.jpg" alt="Sonic biru pilihan PAIIZENN" className="mascot-thanks mascot-thanks-blue relative z-10 w-44 sm:w-52 drop-shadow-[0_0_24px_rgba(0,153,255,.45)]" />
+                <img src="https://i.pinimg.com/736x/d9/a8/0b/d9a80bff2ae6e5fe1c7f0ee2ed71c1b7.jpg" alt="Shadow hitam pilihan PAIIZENN" className="mascot-thanks mascot-thanks-shadow relative z-10 -ml-10 w-40 sm:w-48 drop-shadow-[0_0_24px_rgba(0,100,255,.35)]" />
               </div>
               <p className="text-sm font-semibold text-cyan-100">Klik tombol di bawah untuk melanjutkan unduhan video finalmu! ⚡</p>
               <div className="mt-5 flex flex-col sm:flex-row justify-center gap-2">
