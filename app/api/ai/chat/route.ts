@@ -59,7 +59,7 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
   if (/^(bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye)[!. ]*$/i.test(m)) {
     return 'Sampai jumpa, Kak! Semoga harinya menyenangkan. 👋'
   }
-  if (/^(svg|\?|hmm|h?|test|tes)$/i.test(m)) {
+  if (/^(svg|\?|hmm|test|tes)$/i.test(m)) {
     return lastUserMessage
       ? 'Maksudnya yang tadi ingin Kakak tanyakan atau kirim, ya? Boleh jelaskan sedikit supaya ZEN nggak salah paham 😄'
       : 'Hehe, ada yang ingin Kakak tanyakan? 😄'
