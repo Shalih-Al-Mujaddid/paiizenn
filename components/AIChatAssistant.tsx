@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import ZenAvatar from '@/components/ZenAvatar'
 
 interface Message {
   id: string
@@ -9,36 +10,88 @@ interface Message {
   time: string
 }
 
+function cleanForSpeech(text: string) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/https?:\/\/\S+/g, 'tautan')
+    .replace(/[📹🎨✨🚀🛡️✓•]/g, '')
+    .replace(/\n+/g, '. ')
+    .trim()
+}
+
 export default function AIChatAssistant() {
   const [isOpen, setIsOpen] = useState(false)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [voiceEnabled, setVoiceEnabled] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const [notice, setNotice] = useState('')
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Halo Kak! 👋 Saya **PAIIZENN AI**, konsultan jasdit virtual. Butuh rekomendasi paket video, cek pricelist, atau mau tanya alur pengiriman bahan mentah? Silakan tanyakan di sini ya!',
+      text: 'Halo! Aku ZEN, asisten virtual PAIIZENN. Mau tanya harga, layanan edit, atau cara memesan? Aku siap bantu.',
       time: 'Baru saja',
     },
   ])
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const quickPrompts = [
-    '💰 Berapa harga edit video TikTok/Reels?',
-    '👥 Harga kolaborasi 2 atau 3 orang?',
-    '⏱️ Berapa lama pengerjaan videonya?',
-    '📁 Bagaimana cara kirim video mentahan?',
-    '🛡️ Apakah ada garansi revisi gratis?',
+    'Berapa harga edit video?',
+    'Ada layanan edit foto HD?',
+    'Bagaimana cara memesan?',
+    'Berapa lama pengerjaannya?',
   ]
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
+  useEffect(() => {
+    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, isOpen, loading])
 
   useEffect(() => {
-    if (isOpen) scrollToBottom()
-  }, [messages, isOpen])
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
+
+  function speak(text: string) {
+    if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text))
+    utterance.lang = 'id-ID'
+    utterance.rate = 1
+    utterance.pitch = 0.92
+    utterance.volume = 1
+    const voices = window.speechSynthesis.getVoices()
+    const indonesianVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith('id'))
+    if (indonesianVoice) utterance.voice = indonesianVoice
+    utterance.onstart = () => setSpeaking(true)
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    window.speechSynthesis.speak(utterance)
+  }
+
+  function toggleVoice() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setNotice('Browser ini belum mendukung fitur suara. Coba gunakan Chrome atau Edge terbaru.')
+      return
+    }
+    if (voiceEnabled) {
+      window.speechSynthesis.cancel()
+      setVoiceEnabled(false)
+      setSpeaking(false)
+      setNotice('Suara ZEN dimatikan.')
+    } else {
+      setVoiceEnabled(true)
+      setNotice('Suara ZEN aktif. Jawaban berikutnya akan dibacakan.')
+      window.speechSynthesis.getVoices()
+      inputRef.current?.focus()
+    }
+  }
 
   async function handleSend(textToSend?: string) {
     const text = (textToSend || input).trim()
@@ -54,6 +107,7 @@ export default function AIChatAssistant() {
     setMessages((prev) => [...prev, userMsg])
     if (!textToSend) setInput('')
     setLoading(true)
+    setNotice('')
 
     try {
       const res = await fetch('/api/ai/chat', {
@@ -61,120 +115,114 @@ export default function AIChatAssistant() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: text,
-          history: messages.map((m) => ({ role: m.role, content: m.text })),
+          history: messages.map((message) => ({ role: message.role, content: message.text })),
         }),
       })
-
       const data = await res.json()
-      const botReply = data.reply || 'Maaf, terjadi kendala teknis. Silakan tanyakan kembali atau hubungi admin via WhatsApp.'
-
+      if (!res.ok) throw new Error(data.error || 'Permintaan belum berhasil')
+      const botReply = data.reply || 'Maaf, aku belum bisa menjawab. Coba tanyakan lagi atau hubungi admin PAIIZENN.'
       setMessages((prev) => [...prev, {
         id: 'bot-' + Date.now(),
         role: 'assistant',
         text: botReply,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       }])
+      speak(botReply)
     } catch {
+      const errorReply = 'Koneksi sedang bermasalah. Silakan coba lagi atau hubungi admin PAIIZENN melalui WhatsApp.'
       setMessages((prev) => [...prev, {
         id: 'bot-err-' + Date.now(),
         role: 'assistant',
-        text: 'Maaf kak, koneksi sedang tidak stabil. Silakan klik WhatsApp untuk tanya langsung ke tim admin kami ya!',
+        text: errorReply,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       }])
+      speak(errorReply)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-50">
+    <div className="fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-[60] flex flex-col items-start">
       {isOpen && (
-        <div className="mb-3 w-[min(92vw,24rem)] max-w-[calc(100vw-24px)] max-h-[min(560px,calc(100dvh-112px))] h-[min(520px,calc(100dvh-112px))] rounded-3xl glass-panel border border-cyan-500/40 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <div className="p-4 bg-gradient-to-r from-cyan-950/90 via-panel to-indigo-950/90 border-b border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-indigo-600 flex items-center justify-center text-lg shadow-md shadow-cyan-500/30">
-                ✨
-              </div>
+        <section className="mb-3 w-[min(92vw,25rem)] max-w-[calc(100vw-24px)] h-[min(590px,calc(100dvh-112px))] rounded-[1.7rem] glass-panel border border-cyan-400/30 shadow-[0_25px_80px_rgba(2,132,199,.22)] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200" aria-label="Chat asisten virtual ZEN">
+          <header className="px-4 py-3 bg-gradient-to-r from-slate-950 via-blue-950 to-cyan-950 border-b border-cyan-300/15 flex items-center gap-3">
+            <ZenAvatar compact speaking={speaking} />
+            <div className="min-w-0 flex-1">
+              <h3 className="font-extrabold text-sm text-white">ZEN <span className="text-cyan-300">/ PAIIZENN AI</span></h3>
+              <p className="text-[11px] text-cyan-200/80 flex items-center gap-1.5">
+                <span className={`h-1.5 w-1.5 rounded-full ${speaking ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400'}`} />
+                {speaking ? 'Sedang berbicara…' : loading ? 'Sedang berpikir…' : 'Asisten virtual siap membantu'}
+              </p>
+            </div>
+            <button type="button" onClick={toggleVoice} className={`rounded-xl border px-2.5 py-2 text-[11px] font-bold transition ${voiceEnabled ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'}`} aria-pressed={voiceEnabled}>
+              {voiceEnabled ? '🔊 Suara ON' : '🔈 Aktifkan suara'}
+            </button>
+            <button type="button" onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors" aria-label="Tutup ZEN">✕</button>
+          </header>
+
+          <div className="flex-1 min-h-0 p-4 overflow-y-auto space-y-3.5 text-xs">
+            <div className="flex items-center gap-3 rounded-2xl border border-cyan-400/15 bg-cyan-950/20 p-3">
+              <ZenAvatar speaking={speaking} />
               <div>
-                <h3 className="font-extrabold text-sm text-white flex items-center gap-1.5">
-                  <span>PAIIZENN AI Assistant</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40">
-                    Jasdit AI
-                  </span>
-                </h3>
-                <p className="text-[11px] text-cyan-400 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Siap Menjawab 24/7
-                </p>
+                <p className="font-bold text-cyan-100">Halo, aku ZEN!</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">Tanyakan layanan, harga, atau cara memesan. Aku akan bantu dari sini.</p>
+                <p className="mt-2 text-[9px] uppercase tracking-[.18em] text-cyan-400">Virtual assistant · v1</p>
               </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors" aria-label="Tutup AI">
-              ✕
-            </button>
-          </div>
 
-          <div className="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs">
-            {messages.map((m) => (
-              <div key={m.id} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                {m.role === 'assistant' && (
-                  <div className="w-7 h-7 rounded-lg bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-xs shrink-0 mt-0.5">
-                    🤖
-                  </div>
-                )}
-                <div className={`max-w-[80%] rounded-2xl p-3.5 leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-medium shadow-md shadow-cyan-500/20' : 'bg-white/[0.05] border border-white/10 text-slate-200'}`}>
-                  <div>{m.text}</div>
-                  <div className={`text-[9px] mt-1.5 text-right ${m.role === 'user' ? 'text-white/70' : 'text-slate-400'}`}>
-                    {m.time}
-                  </div>
+            {messages.map((message) => (
+              <div key={message.id} className={`flex gap-2.5 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                {message.role === 'assistant' && <div className="mt-0.5"><ZenAvatar compact speaking={speaking} /></div>}
+                <div className={`max-w-[82%] rounded-2xl px-3.5 py-3 leading-relaxed whitespace-pre-wrap ${message.role === 'user' ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-md shadow-cyan-950/30' : 'bg-white/[0.05] border border-white/10 text-slate-200'}`}>
+                  <div>{message.text}</div>
+                  <div className={`text-[9px] mt-1.5 text-right ${message.role === 'user' ? 'text-white/65' : 'text-slate-500'}`}>{message.time}</div>
                 </div>
               </div>
             ))}
 
             {loading && (
-              <div className="flex gap-2.5 items-center text-slate-400 text-xs">
-                <div className="w-7 h-7 rounded-lg bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-xs">🤖</div>
-                <div className="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.2s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.4s]" />
-                  <span className="text-[11px] text-cyan-300 ml-1">AI sedang menganalisis…</span>
-                </div>
+              <div className="flex items-center gap-2 text-cyan-200 text-xs">
+                <ZenAvatar compact />
+                <div className="rounded-2xl border border-cyan-400/15 bg-cyan-950/30 px-3 py-2.5">ZEN sedang menyusun jawaban…</div>
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
           {messages.length <= 2 && (
-            <div className="px-3 pb-2 flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar">
-              {quickPrompts.map((p, idx) => (
-                <button key={idx} onClick={() => handleSend(p)} className="whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 hover:text-white transition-all shrink-0">
-                  {p}
-                </button>
+            <div className="px-3 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+              {quickPrompts.map((prompt) => (
+                <button key={prompt} type="button" onClick={() => handleSend(prompt)} disabled={loading} className="whitespace-nowrap rounded-full border border-cyan-400/20 bg-cyan-950/50 px-2.5 py-1.5 text-[10px] text-cyan-100 hover:bg-cyan-500/20 disabled:opacity-50">{prompt}</button>
               ))}
             </div>
           )}
 
-          <form onSubmit={(e) => { e.preventDefault(); handleSend() }} className="p-3 bg-panel/90 border-t border-white/10 flex items-center gap-2">
-            <input type="text" placeholder="Tanya harga, gaya edit, revisi..." className="inp text-xs py-2 px-3 min-h-[38px] flex-1 rounded-xl" value={input} onChange={(e) => setInput(e.target.value)} />
-            <button type="submit" disabled={loading || !input.trim()} className="btn text-xs px-3.5 py-2 min-h-[38px] rounded-xl font-bold flex items-center justify-center" title="Kirim pesan">
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
-            </button>
+          {notice && <p role="status" className="px-4 pb-2 text-[10px] text-cyan-200/80">{notice}</p>}
+
+          <form onSubmit={(event) => { event.preventDefault(); handleSend() }} className="p-3 bg-slate-950/80 border-t border-white/10 flex items-center gap-2">
+            <input ref={inputRef} type="text" placeholder="Tanya sesuatu ke ZEN…" className="inp text-xs py-2.5 px-3 min-h-[40px] flex-1 rounded-xl" value={input} onChange={(event) => setInput(event.target.value)} aria-label="Pesan untuk ZEN" />
+            <button type="submit" disabled={loading || !input.trim()} className="btn text-xs px-3.5 py-2.5 min-h-[40px] rounded-xl font-bold disabled:opacity-50" aria-label="Kirim pesan">➤</button>
           </form>
-        </div>
+        </section>
       )}
 
-      {/* launcher AI: logo only, tanpa tulisan */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? 'Tutup PAIIZENN AI' : 'Buka PAIIZENN AI'}
-        aria-expanded={isOpen}
-        className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 text-white shadow-xl shadow-cyan-500/30 flex items-center justify-center hover:scale-105 transition-all duration-300 border border-cyan-200/50"
-      >
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2.5l2.45 6.1L20.5 11l-6.05 2.4L12 19.5l-2.45-6.1L3.5 11l6.05-2.4L12 2.5Z" fill="currentColor" />
-          <path d="m19 15 .95 2.05L22 18l-2.05.95L19 21l-.95-2.05L16 18l2.05-.95L19 15Z" fill="currentColor" opacity=".8" />
-        </svg>
-      </button>
+      <div className="flex items-end gap-2">
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          aria-label={isOpen ? 'Tutup asisten ZEN' : 'Buka asisten ZEN'}
+          aria-expanded={isOpen}
+          className="group relative flex items-center gap-2 rounded-2xl border border-cyan-300/30 bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-950 px-2.5 py-2 shadow-[0_12px_40px_rgba(8,145,178,.25)] transition duration-300 hover:-translate-y-1 hover:border-cyan-200/60"
+        >
+          <ZenAvatar compact speaking={speaking} />
+          <span className="pr-2 text-left">
+            <span className="block text-xs font-black tracking-wide text-white">ZEN</span>
+            <span className="block text-[9px] text-cyan-200/80">{isOpen ? 'Tutup asisten' : 'Temui asisten AI'}</span>
+          </span>
+          <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-slate-950 bg-emerald-400" />
+        </button>
+      </div>
     </div>
   )
 }
