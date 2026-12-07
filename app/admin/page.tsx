@@ -1015,20 +1015,22 @@ function OrdersTab({ say, role }: any) {
 function PackagesTab({ say, role }: any) {
   const [packages, setPackages] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [page, setPage] = useState(1)
+  const [editingPackage, setEditingPackage] = useState<any | null>(null)
   const pageSize = 8
 
   const load = async () => {
     setLoading(true)
     try {
       const { data, error } = await db.from('packages').select('*').order('sort').order('name')
-      if (!error && data) setPackages(data)
-      else if (error) say('Gagal memuat paket: ' + error.message)
+      if (error) throw error
+      setPackages(data || [])
     } catch (err: any) {
       console.warn('Load packages error:', err)
-      say('Gagal memuat daftar paket.')
+      say('Gagal memuat paket: ' + (err.message || 'Periksa koneksi database.'))
     } finally {
       setLoading(false)
     }
@@ -1038,64 +1040,13 @@ function PackagesTab({ say, role }: any) {
     load()
   }, [])
 
-  const updateField = (id: string | undefined, draftKey: string | undefined, key: string, val: any) => {
-    setPackages((current) =>
-      current.map((item) =>
-        (id ? item.id === id : item._draftKey === draftKey) ? { ...item, [key]: val } : item
-      )
-    )
-  }
-
-  async function savePackage(x: any) {
-    const rawPrice = x.price === '' || x.price == null ? null : Number(x.price)
-    if (rawPrice !== null && (isNaN(rawPrice) || rawPrice < 0)) {
-      say('Harga harus berupa angka positif atau biarkan kosong.')
-      return
-    }
-
-    const payload = {
-      name: (x.name || '').trim(),
-      category: (x.category || 'Video').trim(),
-      description: (x.description || '').trim(),
-      price: rawPrice,
-      status: x.status || 'active',
-      sort: Number(x.sort) || 0,
-    }
-
-    if (!payload.name) {
-      say('Nama paket tidak boleh kosong.')
-      return
-    }
-
-    const { error } = x.id
-      ? await db.from('packages').update(payload).eq('id', x.id)
-      : await db.from('packages').insert(payload)
-
-    if (error) {
-      say('Gagal menyimpan: ' + error.message)
-    } else {
-      say('Paket berhasil disimpan ke database!')
-      await load()
-    }
-  }
-
-  async function deletePackage(x: any) {
-    if (!confirm('Hapus paket "' + x.name + '"?')) return
-    const { error } = await db.from('packages').delete().eq('id', x.id)
-    if (error) {
-      say('Gagal: ' + error.message)
-    } else {
-      say('Paket telah dihapus.')
-      await load()
-    }
-  }
-
   const filteredPackages = packages.filter((pkg) => {
     const query = search.trim().toLowerCase()
-    const matchesSearch = !query || [pkg.name, pkg.category, pkg.description].some((v) => String(v || '').toLowerCase().includes(query))
-    const matchesStatus = statusFilter === 'all' || pkg.status === statusFilter
-    return matchesSearch && matchesStatus
+    const matchesSearch = !query || [pkg.name, pkg.category, pkg.description]
+      .some((value) => String(value || '').toLowerCase().includes(query))
+    return matchesSearch && (statusFilter === 'all' || pkg.status === statusFilter)
   })
+
   const totalPages = Math.max(1, Math.ceil(filteredPackages.length / pageSize))
   const visiblePackages = filteredPackages.slice((page - 1) * pageSize, page * pageSize)
 
@@ -1103,44 +1054,98 @@ function PackagesTab({ say, role }: any) {
     if (page > totalPages) setPage(totalPages)
   }, [page, totalPages])
 
-  function addPackage() {
-    const draftKey = 'draft-' + Date.now()
-    const draft = {
-      _draftKey: draftKey,
+  function openNewPackage() {
+    setEditingPackage({
       name: '',
       category: 'Video',
       description: '',
       price: '',
       status: 'active',
       sort: packages.length + 1,
+    })
+  }
+
+  function openEditPackage(pkg: any) {
+    setEditingPackage({ ...pkg, price: pkg.price ?? '' })
+  }
+
+  async function savePackage(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editingPackage || saving) return
+
+    const name = String(editingPackage.name || '').trim()
+    const price = editingPackage.price === '' || editingPackage.price == null
+      ? null
+      : Number(editingPackage.price)
+
+    if (!name) {
+      say('Nama paket wajib diisi.')
+      return
     }
-    setPackages((current) => [draft, ...current])
-    setSearch('')
-    setStatusFilter('all')
-    setPage(1)
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      say('Harga harus berupa angka nol atau lebih.')
+      return
+    }
+
+    const payload = {
+      name,
+      category: String(editingPackage.category || 'Video').trim() || 'Video',
+      description: String(editingPackage.description || '').trim(),
+      price,
+      status: editingPackage.status || 'active',
+      sort: Number(editingPackage.sort) || 0,
+    }
+
+    setSaving(true)
+    try {
+      const result = editingPackage.id
+        ? await db.from('packages').update(payload).eq('id', editingPackage.id)
+        : await db.from('packages').insert(payload)
+
+      if (result.error) throw result.error
+      say(editingPackage.id ? 'Paket berhasil diperbarui.' : 'Paket baru berhasil ditambahkan.')
+      setEditingPackage(null)
+      await load()
+    } catch (err: any) {
+      say('Gagal menyimpan paket: ' + (err.message || 'Terjadi kesalahan.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function deletePackage(pkg: any) {
+    if (role !== 'owner') return
+    if (!confirm('Hapus paket "' + pkg.name + '"? Tindakan ini tidak dapat dibatalkan.')) return
+
+    try {
+      const { error } = await db.from('packages').delete().eq('id', pkg.id)
+      if (error) throw error
+      say('Paket berhasil dihapus.')
+      await load()
+    } catch (err: any) {
+      say('Gagal menghapus paket: ' + (err.message || 'Terjadi kesalahan.'))
+    }
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Kelola Paket Layanan</h2>
-          <p className="text-xs text-slate-400 mt-1">Semua paket dirapikan dalam satu tabel. Edit langsung pada baris paket.</p>
+          <h2 className="text-xl font-bold text-white">Paket Layanan</h2>
+          <p className="text-xs text-slate-400 mt-1">Tambah, ubah, atau nonaktifkan paket dari satu tempat.</p>
         </div>
-        <button className="btn text-xs sm:text-sm px-4 py-2 shrink-0" onClick={addPackage}>
-          + Tambah Paket
-        </button>
+        <button className="btn text-sm px-4 py-2.5" onClick={openNewPackage}>+ Tambah Paket</button>
       </div>
 
-      <div className="glass-panel rounded-2xl border border-white/10 p-3 sm:p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
+      <div className="glass-panel rounded-2xl border border-white/10 p-3 flex flex-col sm:flex-row gap-2">
         <input
           className="inp text-sm flex-1"
-          placeholder="Cari nama, kategori, atau deskripsi paket..."
+          placeholder="Cari nama atau kategori paket…"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1) }}
         />
         <select
-          className="inp text-sm sm:w-44"
+          className="inp text-sm sm:w-40"
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
         >
@@ -1149,73 +1154,50 @@ function PackagesTab({ say, role }: any) {
           <option value="inactive">Nonaktif</option>
           <option value="archived">Arsip</option>
         </select>
-        <div className="text-xs text-slate-400 whitespace-nowrap">
-          {filteredPackages.length} dari {packages.length} paket
-        </div>
       </div>
 
       <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden">
         {loading ? (
-          <p className="p-8 text-center text-slate-400 text-sm">Memuat daftar paket…</p>
-        ) : filteredPackages.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm font-semibold text-white">Belum ada paket yang cocok</p>
-            <p className="text-xs text-slate-400 mt-1">Coba ubah pencarian atau tambahkan paket baru.</p>
+          <p className="p-8 text-center text-sm text-slate-400">Memuat paket…</p>
+        ) : visiblePackages.length === 0 ? (
+          <div className="p-8 text-center">
+            <p className="text-sm font-semibold text-white">Paket tidak ditemukan</p>
+            <p className="text-xs text-slate-400 mt-1">Ubah pencarian atau tambahkan paket baru.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] text-left">
-              <thead className="bg-white/[0.04] text-[11px] uppercase tracking-wider text-slate-400">
+            <table className="w-full min-w-[620px] text-left">
+              <thead className="bg-white/[0.04] text-[11px] uppercase tracking-wide text-slate-400">
                 <tr>
-                  <th className="px-3 py-3 w-16">Urutan</th>
-                  <th className="px-3 py-3 min-w-[190px]">Nama Paket</th>
-                  <th className="px-3 py-3 w-36">Kategori</th>
-                  <th className="px-3 py-3 w-36">Harga (Rp)</th>
-                  <th className="px-3 py-3 w-32">Status</th>
-                  <th className="px-3 py-3 min-w-[220px]">Deskripsi</th>
-                  <th className="px-3 py-3 w-36">Aksi</th>
+                  <th className="px-4 py-3">Nama Paket</th>
+                  <th className="px-4 py-3">Kategori</th>
+                  <th className="px-4 py-3">Harga</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.07]">
                 {visiblePackages.map((pkg) => (
-                  <tr key={pkg.id || pkg._draftKey} className="align-middle hover:bg-white/[0.025]">
-                    <td className="px-3 py-3">
-                      <input className="inp text-xs w-16" type="number" value={pkg.sort ?? 0}
-                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'sort', e.target.value)} />
+                  <tr key={pkg.id} className="hover:bg-white/[0.025]">
+                    <td className="px-4 py-3">
+                      <div className="text-sm font-semibold text-white">{pkg.name}</div>
+                      {pkg.description ? <div className="text-xs text-slate-500 mt-0.5 max-w-xs truncate">{pkg.description}</div> : null}
                     </td>
-                    <td className="px-3 py-3">
-                      <input className="inp text-xs min-w-[180px]" placeholder="Nama paket" value={pkg.name || ''}
-                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'name', e.target.value)} />
+                    <td className="px-4 py-3 text-xs text-slate-300">{pkg.category || '—'}</td>
+                    <td className="px-4 py-3 text-sm font-semibold text-cyan-300 whitespace-nowrap">
+                      {pkg.price == null ? 'Konfirmasi' : rp(pkg.price)}
                     </td>
-                    <td className="px-3 py-3">
-                      <input className="inp text-xs min-w-[120px]" placeholder="Video / Foto" value={pkg.category || ''}
-                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'category', e.target.value)} />
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${pkg.status === 'active' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-500/15 text-slate-300'}`}>
+                        {pkg.status === 'active' ? 'Aktif' : pkg.status === 'archived' ? 'Arsip' : 'Nonaktif'}
+                      </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <input className="inp text-xs min-w-[120px]" type="number" min={0} placeholder="Kosong = tanya"
-                        value={pkg.price ?? ''} onChange={(e) => updateField(pkg.id, pkg._draftKey, 'price', e.target.value)} />
-                    </td>
-                    <td className="px-3 py-3">
-                      <select className="inp text-xs min-w-[110px]" value={pkg.status || 'active'}
-                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'status', e.target.value)}>
-                        <option value="active">Aktif</option>
-                        <option value="inactive">Nonaktif</option>
-                        <option value="archived">Arsip</option>
-                      </select>
-                    </td>
-                    <td className="px-3 py-3">
-                      <input className="inp text-xs min-w-[210px]" placeholder="Deskripsi singkat paket" value={pkg.description || ''}
-                        onChange={(e) => updateField(pkg.id, pkg._draftKey, 'description', e.target.value)} />
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex items-center gap-2">
-                        <button className="btn text-xs px-3 py-2" onClick={() => savePackage(pkg)}>Simpan</button>
-                        {pkg.id && role === 'owner' ? (
-                          <button className="ghost text-xs text-rose-400 px-2 py-2" onClick={() => deletePackage(pkg)}>Hapus</button>
-                        ) : !pkg.id ? (
-                          <button className="ghost text-xs text-slate-400 px-2 py-2"
-                            onClick={() => setPackages((current) => current.filter((item) => item._draftKey !== pkg._draftKey))}>Batal</button>
-                        ) : null}
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button className="ghost text-xs px-3 py-2" onClick={() => openEditPackage(pkg)}>Edit</button>
+                        {role === 'owner' && (
+                          <button className="ghost text-xs px-3 py-2 text-rose-300" onClick={() => deletePackage(pkg)}>Hapus</button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -1226,14 +1208,67 @@ function PackagesTab({ say, role }: any) {
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-xs text-slate-400">Menampilkan {filteredPackages.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredPackages.length)} dari {filteredPackages.length} paket</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p className="text-xs text-slate-400">
+          {filteredPackages.length === 0 ? '0 paket' : `Menampilkan ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filteredPackages.length)} dari ${filteredPackages.length} paket`}
+        </p>
         <div className="flex items-center gap-2">
-          <button className="ghost text-xs px-3 py-2" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Sebelumnya</button>
-          <span className="text-xs text-slate-300 tabular-nums">Halaman {page} / {totalPages}</span>
-          <button className="ghost text-xs px-3 py-2" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Berikutnya</button>
+          <button className="ghost text-xs px-3 py-2" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Sebelumnya</button>
+          <span className="text-xs text-slate-300">Halaman {page}/{totalPages}</span>
+          <button className="ghost text-xs px-3 py-2" disabled={page >= totalPages} onClick={() => setPage((value) => Math.min(totalPages, value + 1))}>Berikutnya</button>
         </div>
       </div>
+
+      {editingPackage && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <form onSubmit={savePackage} className="glass-panel w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-cyan-400/30 p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-white">{editingPackage.id ? 'Edit Paket' : 'Tambah Paket Baru'}</h3>
+                <p className="text-xs text-slate-400 mt-1">Isi informasi paket, lalu simpan.</p>
+              </div>
+              <button type="button" className="ghost px-3 py-2 text-sm" onClick={() => setEditingPackage(null)}>✕</button>
+            </div>
+
+            <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+              Nama Paket *
+              <input autoFocus required className="inp w-full" value={editingPackage.name || ''} onChange={(e) => setEditingPackage((current: any) => ({ ...current, name: e.target.value }))} placeholder="Contoh: Edit Video Premium" />
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+                Kategori
+                <input className="inp w-full" value={editingPackage.category || ''} onChange={(e) => setEditingPackage((current: any) => ({ ...current, category: e.target.value }))} placeholder="Video / Foto / Logo" />
+              </label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+                Harga (Rp)
+                <input className="inp w-full" type="number" min="0" step="1" value={editingPackage.price} onChange={(e) => setEditingPackage((current: any) => ({ ...current, price: e.target.value }))} placeholder="Kosongkan jika perlu konfirmasi" />
+              </label>
+            </div>
+            <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+              Deskripsi
+              <textarea className="inp w-full" rows={3} value={editingPackage.description || ''} onChange={(e) => setEditingPackage((current: any) => ({ ...current, description: e.target.value }))} placeholder="Keterangan singkat paket (opsional)" />
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+                Status
+                <select className="inp w-full" value={editingPackage.status || 'active'} onChange={(e) => setEditingPackage((current: any) => ({ ...current, status: e.target.value }))}>
+                  <option value="active">Aktif</option>
+                  <option value="inactive">Nonaktif</option>
+                  <option value="archived">Arsip</option>
+                </select>
+              </label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+                Urutan Tampil
+                <input className="inp w-full" type="number" value={editingPackage.sort ?? 0} onChange={(e) => setEditingPackage((current: any) => ({ ...current, sort: e.target.value }))} />
+              </label>
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row gap-2 pt-2">
+              <button type="button" className="ghost flex-1 py-2.5 text-sm" onClick={() => setEditingPackage(null)}>Batal</button>
+              <button type="submit" className="btn flex-1 py-2.5 text-sm font-bold" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Paket'}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   )
 }
