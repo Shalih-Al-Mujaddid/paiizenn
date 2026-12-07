@@ -9,6 +9,8 @@ export default function OrderTracker() {
   const [results, setResults] = useState<any[] | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [activeInvoice, setActiveInvoice] = useState<any | null>(null)
+  const [celebrationOrder, setCelebrationOrder] = useState<any | null>(null)
+  const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault()
@@ -31,6 +33,41 @@ export default function OrderTracker() {
     } finally {
       setLoading(false)
     }
+  }
+
+  async function confirmReceived(item: any) {
+    if (!item.receiptToken || confirmingOrderId) return
+    setConfirmingOrderId(item.id)
+    try {
+      const res = await fetch('/api/orders/received', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, token: item.receiptToken }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Gagal mengonfirmasi penerimaan.')
+      setResults((current) => (current || []).map((order) =>
+        order.id === item.id ? { ...order, customer_received: true, receiptToken: null } : order
+      ))
+      setCelebrationOrder(item)
+      speakThanks()
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Terjadi kesalahan saat mengonfirmasi pesanan.')
+    } finally {
+      setConfirmingOrderId(null)
+    }
+  }
+
+  function speakThanks() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    const message = new SpeechSynthesisUtterance(
+      'Yeay! Pesananmu sudah diterima. Terima kasih sudah mempercayakan editanmu kepada Paiizenn. Sampai jumpa di pesanan berikutnya!'
+    )
+    message.lang = 'id-ID'
+    message.rate = 0.94
+    message.pitch = 1.08
+    window.speechSynthesis.speak(message)
   }
 
   const getEstimatedCompletion = (item: any) => {
@@ -208,6 +245,21 @@ export default function OrderTracker() {
                       <span>🧾 Tanda Terima</span>
                     </button>
 
+                    {item.status === 'selesai' && item.final_file_link && !item.customer_received && item.receiptToken && (
+                      <button
+                        type="button"
+                        onClick={() => confirmReceived(item)}
+                        disabled={confirmingOrderId === item.id}
+                        className="text-xs px-3.5 py-1.5 rounded-lg font-bold border border-cyan-400/40 text-cyan-200 hover:bg-cyan-400/10 disabled:opacity-50"
+                      >
+                        {confirmingOrderId === item.id ? 'Menyimpan…' : '✓ Pesanan Sudah Diterima'}
+                      </button>
+                    )}
+                    {item.customer_received && (
+                      <span className="text-xs px-3 py-1.5 rounded-lg border border-emerald-400/30 text-emerald-300">
+                        ✓ Sudah dikonfirmasi diterima
+                      </span>
+                    )}
                     {/* Tombol Unduh File Final jika pesanan selesai dan link tersedia */}
                     {item.status === 'selesai' && item.final_file_link && (
                       <a
@@ -227,6 +279,30 @@ export default function OrderTracker() {
               </div>
             ))
           )}
+        </div>
+      )}
+
+      {celebrationOrder && (
+        <div className="fixed inset-0 z-[70] bg-[#020817]/95 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-cyan-400/30 bg-gradient-to-br from-[#071a3c] via-[#081127] to-[#030712] p-6 sm:p-8 text-center shadow-[0_0_90px_rgba(0,153,255,0.22)]">
+            <div className="absolute -top-24 -left-16 h-56 w-56 rounded-full bg-blue-500/15 blur-3xl" />
+            <div className="absolute -bottom-24 -right-16 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl" />
+            <div className="relative z-10">
+              <span className="inline-flex rounded-full border border-cyan-300/30 bg-cyan-950/70 px-4 py-1.5 text-[10px] font-black tracking-[.25em] text-cyan-200">PAIIZENN • THANK YOU</span>
+              <h3 className="mt-4 text-2xl sm:text-3xl font-black text-white">YEAY! PESANAN DITERIMA! 💙</h3>
+              <p className="mt-2 text-sm text-slate-300">Terima kasih, {celebrationOrder.customer}, sudah mempercayakan editanmu kepada PAIIZENN!</p>
+              <div className="relative mx-auto mt-3 flex h-56 max-w-sm items-center justify-center">
+                <div className="absolute h-40 w-64 rounded-full bg-blue-500/20 blur-2xl" />
+                <img src="/sonic-blue-mascot.svg" alt="Maskot Sonic biru PAIIZENN" className="mascot-thanks mascot-thanks-blue relative z-10 w-44 sm:w-52 drop-shadow-[0_0_24px_rgba(0,153,255,.45)]" />
+                <img src="/sonic-shadow-mascot.svg" alt="Maskot Shadow hitam PAIIZENN" className="mascot-thanks mascot-thanks-shadow relative z-10 -ml-10 w-40 sm:w-48 drop-shadow-[0_0_24px_rgba(0,100,255,.35)]" />
+              </div>
+              <p className="text-sm font-semibold text-cyan-100">Sampai jumpa di pesanan berikutnya! ⚡</p>
+              <div className="mt-5 flex flex-col sm:flex-row justify-center gap-2">
+                <button type="button" onClick={speakThanks} className="btn px-5 py-3 text-sm font-bold">🔊 Dengarkan ucapan</button>
+                <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
