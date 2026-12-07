@@ -337,7 +337,7 @@ export default function OrderTracker() {
               <a href={celebrationOrder.final_file_link.startsWith('http') ? celebrationOrder.final_file_link : `https://${celebrationOrder.final_file_link}`} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Lanjut unduh video final</a>
               <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
             </div>
-            <style jsx>{`@keyframes thankyou-bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-9px) rotate(2deg) } }`}</style>
+            <style jsx global>{`@keyframes thankyou-bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-9px) rotate(2deg) } }`}</style>
           </div>
         </div>
       )}
