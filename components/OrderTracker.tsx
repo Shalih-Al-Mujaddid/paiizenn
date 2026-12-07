@@ -282,10 +282,10 @@ export default function OrderTracker() {
       )}
 
       {celebrationOrder && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none">
-          <div className="w-full max-w-2xl text-center pointer-events-auto">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 overflow-hidden pointer-events-auto bg-gradient-to-br from-[#061746] via-[#0753a6] to-[#020b2d]">
+          <div className="absolute inset-0 pointer-events-none opacity-70" aria-hidden="true"><div className="absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" /><div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-blue-300/20 blur-3xl" /></div><div className="relative z-10 w-full max-w-2xl text-center">
             <div className="flex items-end justify-center gap-2 sm:gap-8" aria-label="Sonic biru dan Shadow hitam sedang melambaikan tangan">
-              <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak biru sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible animate-[thankyou-bob_1.8s_ease-in-out_infinite]">
+              <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak biru sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible mascot-sonic">
                 <defs>
                   <linearGradient id="blueFur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#55d9ff"/><stop offset="1" stopColor="#0756d9"/></linearGradient>
                   <linearGradient id="shoeBlue" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff514f"/><stop offset="1" stopColor="#a90025"/></linearGradient>
@@ -308,7 +308,7 @@ export default function OrderTracker() {
                 <path d="M121 204 Q143 202 151 218 L153 229 105 229 101 218 Q105 207 121 204Z" fill="url(#shoeBlue)" stroke="#7d0d28" strokeWidth="3"/>
                 <path d="M57 218 H111 M105 218 H151" stroke="white" strokeWidth="6"/>
               </svg>
-              <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak hitam dan merah sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible animate-[thankyou-bob_1.8s_ease-in-out_.25s_infinite]">
+              <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak hitam dan merah sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible mascot-shadow">
                 <defs>
                   <linearGradient id="shadowFur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#59616d"/><stop offset=".55" stopColor="#171b25"/><stop offset="1" stopColor="#05070c"/></linearGradient>
                 </defs>
@@ -337,7 +337,7 @@ export default function OrderTracker() {
               <a href={celebrationOrder.final_file_link.startsWith('http') ? celebrationOrder.final_file_link : `https://${celebrationOrder.final_file_link}`} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Lanjut unduh video final</a>
               <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
             </div>
-            <style jsx global>{`@keyframes thankyou-bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-9px) rotate(2deg) } }`}</style>
+            <style jsx global>{`@keyframes sonic-roam { 0%,100% { transform: translate3d(0,0,0) rotate(-3deg) scale(1) } 22% { transform: translate3d(-9px,-13px,0) rotate(2deg) scale(1.025) } 48% { transform: translate3d(5px,-5px,0) rotate(-2deg) scale(1) } 72% { transform: translate3d(10px,-16px,0) rotate(3deg) scale(1.03) } } @keyframes shadow-roam { 0%,100% { transform: translate3d(0,-3px,0) rotate(3deg) scale(1) } 26% { transform: translate3d(10px,-17px,0) rotate(-3deg) scale(1.03) } 52% { transform: translate3d(-5px,-7px,0) rotate(2deg) scale(1) } 78% { transform: translate3d(-11px,-14px,0) rotate(-2deg) scale(1.025) } } .mascot-sonic { animation: sonic-roam 3.8s ease-in-out infinite; transform-origin: 50% 85%; } .mascot-shadow { animation: shadow-roam 4.3s ease-in-out infinite; transform-origin: 50% 85%; } @media (prefers-reduced-motion: reduce) { .mascot-sonic,.mascot-shadow { animation: none; } }`}</style>
           </div>
         </div>
       )}
