@@ -101,6 +101,10 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
     return 'Halooo! Aku ZEN dari PAIIZENN 👋 Ada yang mau kamu tanyain?'
   }
 
+  if (/\\btebak\\b/i.test(m) && (m.includes('imo') || previousUserMessages.some((item) => /\\bimo\\b/i.test(item.content)))) {
+    return 'WKWK oke, tebakan pertamaku: IMO itu aplikasi chat/video call. Tapi feeling-ku kamu maksud sesuatu yang lain 🗿 bener nggak?'
+  }
+
   if (/(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(m) || /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(m)) {
     return 'Gampang kok. Pilih layanan atau paket di website PAIIZENN, terus ikuti langkah pesan yang tersedia dan siapin file yang mau diedit. Kalau masih bingung pilih paket, bilang aja mau bikin apa—aku bantu arahin. Untuk biaya atau pembayaran yang belum tercantum, nanti admin yang konfirmasi ya.'
   }
