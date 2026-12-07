@@ -21,6 +21,7 @@ export default async function Home() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/sonic-blue-mascot.svg" alt="" className="h-full w-full object-contain drop-shadow-[0_22px_45px_rgba(0,110,255,.38)]" />
       </div>
+      <div className="shadow-mascot pointer-events-none" aria-hidden="true"><img src="/sonic-shadow-mascot.svg" alt="" /></div>
       <div className="relative z-10 max-w-2xl">
         <span className="sonic-kicker">PAIIZENN CREATIVE SERVICE</span>
         <h1 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white">{settings.hero_title || 'Jasa editing simpel, hasil maksimal.'}</h1>

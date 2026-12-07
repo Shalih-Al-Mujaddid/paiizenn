@@ -347,7 +347,8 @@ export default function Admin() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
-        <section className="mb-8 rounded-3xl border border-blue-400/20 bg-gradient-to-r from-blue-950/50 via-slate-950/70 to-slate-950/30 p-6 sm:p-8 relative overflow-hidden">
+        <section className="admin-sonic-banner mb-6 rounded-3xl border border-blue-400/20 bg-gradient-to-r from-blue-950/50 via-slate-950/70 to-slate-950/30 p-5 sm:p-7 relative overflow-hidden">
+          <div className="admin-sonic-art" aria-hidden="true"><img src="/sonic-blue-mascot.svg" alt="" /><img src="/sonic-shadow-mascot.svg" alt="" /></div>
           <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full border border-blue-400/15 shadow-[0_0_70px_rgba(0,119,255,0.12)]" />
           <div className="relative z-10">
             <span className="text-[10px] font-black tracking-[.24em] text-sky-300">PAIIZENN / CONTROL CENTER</span>
