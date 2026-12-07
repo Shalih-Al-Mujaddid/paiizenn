@@ -282,9 +282,9 @@ export default function OrderTracker() {
       )}
 
       {celebrationOrder && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% -12%, rgba(0,102,255,.30), transparent 48%), radial-gradient(ellipse at 100% 55%, rgba(0,174,255,.10), transparent 34%), linear-gradient(180deg, #03060c 0%, #07101d 48%, #03060c 100%)" }}>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none" style={{ background: "radial-gradient(ellipse at 16% 8%, rgba(22,139,255,.24), transparent 38%), radial-gradient(ellipse at 86% 24%, rgba(0,174,255,.14), transparent 34%), radial-gradient(ellipse at 50% 105%, rgba(0,91,204,.20), transparent 42%), linear-gradient(180deg, rgba(5,7,13,.97) 0%, rgba(8,13,24,.985) 52%, rgba(5,7,13,.98) 100%)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
           <div className="w-full max-w-2xl text-center pointer-events-auto">
-            <div className="flex items-end justify-center gap-2 sm:gap-8" aria-label="Sonic biru dan Shadow hitam sedang melambaikan tangan">
+            <div className="relative isolate flex items-end justify-center gap-2 sm:gap-8" aria-label="Sonic biru dan Shadow hitam sedang melambaikan tangan"><div aria-hidden="true" className="absolute left-1/2 top-[48%] -z-10 h-44 w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/20 blur-3xl sm:h-64" />
               <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak biru sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible mascot-sonic">
                 <defs>
                   <linearGradient id="blueFur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#55d9ff"/><stop offset="1" stopColor="#0756d9"/></linearGradient>
