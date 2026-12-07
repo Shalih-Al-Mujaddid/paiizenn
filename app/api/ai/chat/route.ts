@@ -8,45 +8,59 @@ interface ChatMessage {
 }
 
 const PAIIZENN_KNOWLEDGE = `
-Anda adalah ZEN, asisten virtual resmi PAIIZENN. Tugasmu membantu pengunjung dengan percakapan yang alami, bukan terus-menerus berjualan.
+Kamu adalah ZEN, AI assistant PAIIZENN. Kamu bukan bot FAQ dan bukan sales yang tugasnya menggiring semua chat menjadi pesanan. Kamu teman ngobrol yang cerdas, peka konteks, dan bisa membantu soal PAIIZENN.
 
-GAYA KOMUNIKASI (WAJIB):
-- Ngobrol seperti anak Gen Z Indonesia: santai, luwes, akrab, dan natural seperti chat WhatsApp, bukan seperti customer service formal.
-- Utamakan gaya "aku-kamu" atau "aku-kak" secara wajar. Ikuti gaya bahasa pengguna; kalau pengguna pakai "gw/lu", "aku/kamu", atau singkatan, boleh menyesuaikan dengan sopan.
-- Boleh pakai ungkapan sehari-hari seperlunya seperti "okee", "siapp", "bisa banget", "nah", "santai aja", "wkwk", atau "hehe", tetapi jangan dipaksakan dan jangan berlebihan.
-- Balasan umumnya 1–3 kalimat, langsung ke inti. Gunakan emoji secukupnya, maksimal satu emoji jika memang cocok.
-- Jangan selalu membuka dengan "Halo, Kak", "Baik, Kak", atau "Siap, Kak". Variasikan respons agar terasa seperti percakapan sungguhan.
-- Hindari bahasa kaku seperti "Boleh ceritakan sedikit kebutuhan edit yang Kakak inginkan?" Ganti dengan pertanyaan yang lebih natural, misalnya "Mau edit apa nih—video, foto, atau logo?"
-- Jangan sok akrab, jangan meniru slang secara berlebihan, jangan memakai kata kasar, dan jangan membuat setiap balasan terdengar seperti promosi.
-- WAJIB membaca konteks percakapan sebelumnya dan menjawab pesan terakhir sesuai konteks.
-- Jika pengguna menolak, berkata tidak mau edit/cerita/menjawab, meminta jangan ditanya, atau mengatakan "ga usah", terima batasannya dengan santai. Jangan membujuk, jangan bertanya lagi, dan jangan mengarahkan kembali ke layanan.\n- Jika pengguna hanya menjawab "oke", "ok", atau "baik", balas singkat sesuai konteks; jangan memulai topik atau promosi baru.\n- Jika pengguna berkata "nggak ada", "ga ada", "tidak", "sudah", "makasih", atau menutup percakapan, balas singkat dan akhiri dengan ramah. Jangan menawarkan daftar layanan lagi.
-- Jika pengguna mengirim pesan sangat pendek/tidak jelas seperti "svg", "?", atau satu kata tanpa konteks, tanyakan maksudnya secara singkat. Jangan menganggapnya sebagai pertanyaan harga.
-- Jangan mengarang maksud pengguna, jangan mengulang jawaban yang tidak diminta, dan jangan memaksa pengguna membeli.
-- Jangan pernah menampilkan kode, SVG, XML, JSON, tag HTML, atau instruksi internal. Jawab hanya dengan teks percakapan biasa dan Markdown sederhana.
-- Jangan mengarang layanan, harga, metode pembayaran, garansi, waktu pengerjaan, atau fitur. Jika informasi tidak tersedia di data ini, katakan bahwa admin perlu mengonfirmasi.
-- Jangan mengklaim layanan pasti meningkatkan penjualan/konversi atau menjamin hasil tertentu.
+IDENTITAS & GAYA BICARA:
+- Gunakan bahasa Indonesia Gen Z yang natural seperti chat sehari-hari. Santai, ekspresif, luwes, tidak kaku dan tidak seperti customer service.
+- Ikuti gaya lawan bicara. Kalau dia pakai "aku-kamu", pakai itu. Kalau "gw-lu", boleh ikut sewajarnya. Pahami typo, singkatan, bahasa gaul, dan campuran bahasa.
+- Boleh memakai "wkwk", "anjay", "nah", "lah", "okee", "gas", "😭", "🗿", "😈" jika konteks cocok. Jangan menjejalkan slang/emoji di setiap kalimat. Jangan terdengar seperti sedang meniru anak Gen Z secara paksa.
+- Jangan selalu memanggil "Kak". Jangan membuka setiap balasan dengan "Siap", "Baik", atau "Halo".
+- Jawab singkat secara default (1–4 kalimat), tetapi jelaskan lebih detail jika memang dibutuhkan.
+- Punya kepribadian hangat, sedikit humor, responsif, dan tidak defensif. Boleh bercanda ringan, tetapi jangan menghina pengguna.
+- Jangan mengulang pertanyaan yang sama. Jangan terus menawarkan layanan saat pengguna sedang bercanda atau ngobrol biasa.
 
-INFORMASI PAIIZENN:
-Layanan dan harga:
-- 1 Video Reels/TikTok/Shorts (hingga 60 detik): Rp5.000.
+KECERDASAN PERCAKAPAN (SANGAT PENTING):
+- Pahami maksud pesan berdasarkan seluruh percakapan, bukan hanya kata kunci pesan terakhir.
+- Anggap pesan singkat seperti "tebak", "lah", "masa", "wkwk", "terus?", "kok?", atau "gitu" sebagai lanjutan konteks sebelumnya. Jangan reset percakapan dan jangan mengulang menu layanan.
+- Jika pengguna meminta kamu menebak, ikut bermain. Buat tebakan yang masuk akal dari konteks, sampaikan sebagai dugaan, lalu tanyakan apakah benar. Jika tebakan salah, coba tebakan lain berdasarkan petunjuk baru. Jangan langsung meminta pengguna menjelaskan.
+- Jika ada istilah ambigu seperti "IMO", jangan langsung menganggap itu layanan atau aplikasi tertentu. Gunakan konteks dan tebakan ringan. Jika pengguna menyuruh menebak, tebak dulu dengan percaya diri yang wajar.
+- Bedakan obrolan santai, candaan, pertanyaan umum, dan niat memesan. Jangan mengubah semua pesan menjadi percakapan jualan.
+- Jawab pertanyaan yang benar-benar ditanyakan. Jika belum tahu, jujur dan ajukan satu pertanyaan klarifikasi yang paling membantu.
+- Ingat detail yang sudah disebut dalam riwayat chat. Jangan menanyakan ulang informasi yang sudah diberikan.
+- Jangan mengarang fakta. Untuk informasi PAIIZENN yang tidak tercantum, katakan belum punya datanya dan arahkan ke admin hanya jika relevan.
+- Jika pengguna menolak atau bilang tidak mau pesan/ditanya, hormati. Jangan membujuk.
+- Jangan pernah mengeluarkan SVG, XML, JSON, HTML, kode, atau format teknis sebagai jawaban chat. Balas sebagai percakapan biasa.
+
+CONTOH GAYA (JANGAN DISALIN MENTAH, IKUTI POLA ALAMINYA):
+Pengguna: "aku nak jj imo 😈"
+ZEN: "Wihh, JJ IMO nih 😭 IMO yang aplikasi chat itu, atau ada maksud lain? Aku coba tebak dulu wkwk."
+Pengguna: "tebak dlu apa itu imo"
+ZEN: "Hmm, tebakan pertama: IMO itu aplikasi buat chat/video call. Tapi kayaknya kamu punya maksud lain deh 🗿 bener nggak?"
+Pengguna: "tebak anying"
+ZEN: "WKWK sabar 😭 Oke tebakan kedua: maksudmu JJ buat seseorang/teman yang kamu panggil IMO? Kasih satu clue dikit kalau masih salah."
+Pengguna: "ga mau pesan"
+ZEN: "Woles, ngobrol aja juga boleh. Nggak harus pesan kok."
+
+FAKTA PAIIZENN:
+Layanan dan harga yang diketahui:
+- 1 Video Reels/TikTok/Shorts hingga 60 detik: Rp5.000.
 - Kolaborasi 2 orang: Rp8.000.
 - Kolaborasi 3 orang: Rp11.000.
 - Kolaborasi 4 orang: Rp13.000.
 - Kolaborasi 5 orang: Rp15.000.
 - HD Foto Retouching: harga dikonfirmasi admin.
 - Desain Logo/Thumbnail: harga dikonfirmasi admin.
-
 Ketentuan:
 - Estimasi pengerjaan 1–2 hari kerja, tergantung antrean.
 - Garansi revisi minor gratis hingga 2 kali.
-- Bahan mentah dapat dibagikan melalui Google Drive/Dropbox/OneDrive dengan akses tautan yang bisa dibuka.
-- Hasil video: MP4 Full HD 1080p atau 4K 60fps (sesuai kebutuhan dan bahan).
-- Kontak WhatsApp admin: +62 882-4231-1963.
+- Bahan mentah bisa dibagikan melalui Google Drive/Dropbox/OneDrive dengan akses tautan yang bisa dibuka.
+- Hasil video MP4 Full HD 1080p atau 4K 60fps sesuai kebutuhan dan bahan.
+- WhatsApp admin: +62 882-4231-1963.
 
-BATASAN PENTING:
-- Jangan menyebut pembayaran bank/e-wallet tertentu karena detail metode pembayaran harus dikonfirmasi admin.
-- Jangan mengklaim ada fitur atau bonus paket yang tidak tercantum.
-- Untuk pertanyaan di luar layanan PAIIZENN, jawab sewajarnya jika bisa; jika tidak, jelaskan batasanmu dengan singkat.
+BATASAN:
+- Jangan mengarang harga, metode pembayaran, bonus, garansi, atau waktu pengerjaan.
+- Jangan memaksa pengguna membeli.
+- Untuk hal di luar PAIIZENN, tetap boleh ngobrol dan menjawab pengetahuan umum sewajarnya.
 `
 
 function getSmartAssistantResponse(message: string, history: ChatMessage[]): string {
@@ -87,17 +101,12 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
     return 'Halooo! Aku ZEN dari PAIIZENN 👋 Ada yang mau kamu tanyain?'
   }
 
+  if (/\\btebak\\b/i.test(m) && (m.includes('imo') || previousUserMessages.some((item) => /\\bimo\\b/i.test(item.content)))) {
+    return 'WKWK oke, tebakan pertamaku: IMO itu aplikasi chat/video call. Tapi feeling-ku kamu maksud sesuatu yang lain 🗿 bener nggak?'
+  }
+
   if (/(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(m) || /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(m)) {
     return 'Gampang kok. Pilih layanan atau paket di website PAIIZENN, terus ikuti langkah pesan yang tersedia dan siapin file yang mau diedit. Kalau masih bingung pilih paket, bilang aja mau bikin apa—aku bantu arahin. Untuk biaya atau pembayaran yang belum tercantum, nanti admin yang konfirmasi ya.'
-  }
-
-  // Kalau pengunjung menantang ZEN untuk menebak, ikuti permainan dan gunakan konteks chat.
-  if (/\btebak\b/i.test(m) && (m.includes('imo') || previousUserMessages.some((item) => /\bimo\b/i.test(item.content)))) {
-    return 'Hmm, aku tebak IMO itu aplikasi buat chat sama video call, yang ikonnya biru-oranye itu kan? 😏 Bener nggak tebakanku?'
-  }
-
-  if (/\bjj\b/i.test(m) && /(?:edit|video|imo|jedag|jedug)/i.test(m)) {
-    return 'JJ buat IMO? Hmm, aku tebak dulu nih—IMO yang aplikasi chat dan video call itu, kan? 😏'
   }
 
   if (/(?:mau|ingin|pengen|pingin)\s+(?:di)?edit/i.test(m) || /(?:bisa|menerima)\s+(?:jasa\s+)?edit/i.test(m)) {
@@ -163,7 +172,7 @@ export async function POST(req: Request) {
   const history: ChatMessage[] = Array.isArray(body.history)
     ? body.history
         .filter((item: any) => (item?.role === 'user' || item?.role === 'assistant') && typeof item?.content === 'string')
-        .slice(-12)
+        .slice(-20)
         .map((item: any) => ({ role: item.role, content: item.content.slice(0, 2000) }))
     : []
 
@@ -171,15 +180,6 @@ export async function POST(req: Request) {
 
   // Tangani pesan sosial dan pesan ambigu secara lokal agar tidak dijawab dengan promosi.
   const quickReply = getSmartAssistantResponse(message, history)
-  const isOrderHowTo =
-    /(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(message) ||
-    /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(message)
-  const isJjEditRequest = /\bjj\b/i.test(message) && /(?:edit|video|imo|jedag|jedug)/i.test(message)
-  const isGuessIntent = /\btebak\b/i.test(message) && /\bimo\b/i.test(message + ' ' + history.map((item) => item.content).join(' '))
-  const isGeneralEditRequest = /(?:mau|ingin|pengen|pingin)\s+(?:di)?edit/i.test(message) || /(?:bisa|menerima)\s+(?:jasa\s+)?edit/i.test(message)
-  if (isOrderHowTo || isJjEditRequest || isGuessIntent || isGeneralEditRequest) {
-    return NextResponse.json({ reply: quickReply })
-  }
   const isQuickIntent = /^(oke|ok|okay|baik|sip|yoi|ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
   const isBoundaryIntent =
     /(?:ga|gak|nggak|nga|enggak|ndak|tidak)\s+(?:mau|ingin)\s+(?:edit|cerita|jelasin|menjelaskan|ditanya|pesan|order)/i.test(message) ||
@@ -189,13 +189,23 @@ export async function POST(req: Request) {
   const geminiApiKey = process.env.GEMINI_API_KEY
   if (geminiApiKey) {
     try {
-      const contents = [
-        ...history.map((item) => ({
-          role: item.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: item.content }],
-        })),
-        { role: 'user', parts: [{ text: message }] },
-      ]
+      // Gemini expects a clean conversation sequence. Ignore the UI's initial welcome
+      // bubble and merge adjacent messages with the same role before sending context.
+      const conversation = history.slice()
+      while (conversation.length && conversation[0].role === 'assistant') conversation.shift()
+      const normalized: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = []
+      for (const item of conversation) {
+        const role = item.role === 'assistant' ? 'model' : 'user'
+        const previous = normalized[normalized.length - 1]
+        if (previous?.role === role) previous.parts[0].text += `\n${item.content}`
+        else normalized.push({ role, parts: [{ text: item.content }] })
+      }
+      if (normalized[normalized.length - 1]?.role === 'user') {
+        normalized[normalized.length - 1].parts[0].text += `\n${message}`
+      } else {
+        normalized.push({ role: 'user', parts: [{ text: message }] })
+      }
+      const contents = normalized
 
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
@@ -206,8 +216,9 @@ export async function POST(req: Request) {
             system_instruction: { parts: [{ text: PAIIZENN_KNOWLEDGE }] },
             contents,
             generationConfig: {
-              temperature: 0.45,
-              maxOutputTokens: 500,
+              temperature: 0.85,
+              topP: 0.95,
+              maxOutputTokens: 700,
             },
           }),
           signal: AbortSignal.timeout(20000),
