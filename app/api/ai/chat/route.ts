@@ -82,6 +82,18 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
     return 'Halo, Kak! 👋 Aku ZEN, asisten PAIIZENN. Mau tanya soal layanan, harga, atau cara pesan?'
   }
 
+  if (/(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(m) || /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(m)) {
+    return 'Gampang, Kak 😊 Pilih layanan atau paket yang tersedia di website PAIIZENN, lalu ikuti langkah pemesanannya dan siapkan bahan yang mau diedit. Kalau belum yakin pilih paket yang mana, ceritakan jenis hasil yang diinginkan—ZEN bantu arahkan. Detail biaya atau pembayaran yang belum tercantum akan dikonfirmasi admin.'
+  }
+
+  if (/\bjj\b/i.test(m) && /(?:edit|video|imo|jedag|jedug)/i.test(m)) {
+    return 'Siap, Kak! 😄 Maksudnya mau edit video JJ (jedag-jedug) untuk IMO, ya? Kalau iya, kirim bahan video atau contoh referensi gaya edit yang Kakak mau.'
+  }
+
+  if (/(?:mau|ingin|pengen|pingin)\s+(?:di)?edit/i.test(m) || /(?:bisa|menerima)\s+(?:jasa\s+)?edit/i.test(m)) {
+    return 'Bisa, Kak. 😊 Yang mau diedit foto, video, atau logo?'
+  }
+
   if (m.includes('kolaborasi') || m.includes('mabar') || m.includes('squad')) {
     if (m.includes('2') || m.includes('dua')) return 'Paket kolaborasi 2 orang harganya Rp8.000, Kak.'
     if (m.includes('3') || m.includes('tiga')) return 'Paket kolaborasi 3 orang harganya Rp11.000, Kak.'
@@ -149,6 +161,14 @@ export async function POST(req: Request) {
 
   // Tangani pesan sosial dan pesan ambigu secara lokal agar tidak dijawab dengan promosi.
   const quickReply = getSmartAssistantResponse(message, history)
+  const isOrderHowTo =
+    /(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(message) ||
+    /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(message)
+  const isJjEditRequest = /\bjj\b/i.test(message) && /(?:edit|video|imo|jedag|jedug)/i.test(message)
+  const isGeneralEditRequest = /(?:mau|ingin|pengen|pingin)\s+(?:di)?edit/i.test(message) || /(?:bisa|menerima)\s+(?:jasa\s+)?edit/i.test(message)
+  if (isOrderHowTo || isJjEditRequest || isGeneralEditRequest) {
+    return NextResponse.json({ reply: quickReply })
+  }
   const isQuickIntent = /^(oke|ok|okay|baik|sip|yoi|ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
   const isBoundaryIntent =
     /(?:ga|gak|nggak|nga|enggak|ndak|tidak)\s+(?:mau|ingin)\s+(?:edit|cerita|jelasin|menjelaskan|ditanya|pesan|order)/i.test(message) ||
