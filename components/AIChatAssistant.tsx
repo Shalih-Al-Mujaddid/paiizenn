@@ -31,7 +31,7 @@ export default function AIChatAssistant() {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Halo! Aku ZEN, asisten virtual PAIIZENN. Mau tanya harga, layanan edit, atau cara memesan? Aku siap bantu.',
+      text: 'Wihh, halo! Aku ZEN 😎 Mau ngobrol atau ada yang pengin kamu tanyain? Gas aja.',
       time: 'Baru saja',
     },
   ])
@@ -152,7 +152,7 @@ export default function AIChatAssistant() {
               <h3 className="font-extrabold text-sm text-white">ZEN <span className="text-cyan-300">/ PAIIZENN AI</span></h3>
               <p className="text-[11px] text-cyan-200/80 flex items-center gap-1.5">
                 <span className={`h-1.5 w-1.5 rounded-full ${speaking ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400'}`} />
-                {speaking ? 'Sedang berbicara…' : loading ? 'Sedang berpikir…' : 'Asisten virtual siap membantu'}
+                {speaking ? 'Sedang berbicara…' : loading ? 'Sedang berpikir…' : 'Online · siap ngobrol'}
               </p>
             </div>
             <button type="button" onClick={toggleVoice} className={`rounded-xl border px-2.5 py-2 text-[11px] font-bold transition ${voiceEnabled ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'}`} aria-pressed={voiceEnabled}>
@@ -166,8 +166,8 @@ export default function AIChatAssistant() {
               <ZenAvatar speaking={speaking} />
               <div>
                 <p className="font-bold text-cyan-100">Halo, aku ZEN!</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">Tanyakan layanan, harga, atau cara memesan. Aku akan bantu dari sini.</p>
-                <p className="mt-2 text-[9px] uppercase tracking-[.18em] text-cyan-400">Virtual assistant · v1</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-300">Ngobrol santai aja. Mau bahas apa nih?</p>
+                <p className="mt-2 text-[9px] uppercase tracking-[.18em] text-cyan-400">PAIIZENN AI · GEN Z MODE</p>
               </div>
             </div>
 
