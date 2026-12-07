@@ -260,12 +260,21 @@ export default function OrderTracker() {
         <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-[#05070d]/[.97] p-4 backdrop-blur-xl">
           <div className="relative w-full max-w-2xl py-6 text-center">
             <span className="inline-block rounded-full border border-sky-400/40 bg-blue-950/70 px-4 py-2 text-[10px] font-black tracking-[.22em] text-sky-200">✨ SPECIAL DELIVERY ✨</span>
-            <div className="relative mx-auto flex h-64 w-full max-w-lg items-center justify-center sm:h-80">
-              <div aria-hidden="true" className="absolute h-56 w-56 rounded-full bg-blue-500/25 blur-3xl sm:h-72 sm:w-72" />
-              <img src="/sonic-shadow-mascot.svg" alt="Shadow ikut merayakan pesanan" className="absolute left-[4%] top-10 h-44 w-40 animate-pulse object-contain sm:left-[8%] sm:h-60 sm:w-56" style={{ animationDuration: "3.2s" }} />
-              <img src="/sonic-blue-mascot.svg" alt="Sonic biru mengucapkan terima kasih" className="relative z-10 h-64 w-64 animate-bounce object-contain sm:h-80 sm:w-80" style={{ animationDuration: "2.2s" }} />
-              <span aria-hidden="true" className="absolute right-[8%] top-7 animate-bounce text-3xl">✨</span>
-              <span aria-hidden="true" className="absolute bottom-8 right-[15%] animate-pulse text-2xl">💙</span>
+            <div className="sonic-celebration-stage relative mx-auto flex h-72 w-full max-w-2xl items-center justify-center overflow-hidden sm:h-96">
+              <div aria-hidden="true" className="sonic-celebration-aura absolute inset-[12%] rounded-full" />
+              <div aria-hidden="true" className="sonic-speed-lines absolute inset-0">
+                <i /><i /><i /><i /><i />
+              </div>
+              <div className="shadow-arrival absolute left-[9%] bottom-5 z-10 h-48 w-44 sm:left-[14%] sm:h-64 sm:w-60">
+                <div aria-hidden="true" className="shadow-smoke absolute inset-0 rounded-full" />
+                <img src="/sonic-shadow-mascot.svg" alt="Shadow muncul dengan aura merah" className="relative h-full w-full object-contain" />
+              </div>
+              <div className="sonic-run-arrival absolute right-[5%] bottom-3 z-20 h-56 w-56 sm:right-[12%] sm:h-80 sm:w-80">
+                <img src="/sonic-blue-mascot.svg" alt="Sonic berlari masuk lalu berpose kemenangan" className="sonic-victory-pose h-full w-full object-contain" />
+              </div>
+              <span aria-hidden="true" className="celebration-spark celebration-spark-one absolute left-[12%] top-8 text-3xl">✦</span>
+              <span aria-hidden="true" className="celebration-spark celebration-spark-two absolute right-[12%] top-10 text-2xl">✧</span>
+              <span aria-hidden="true" className="celebration-spark celebration-spark-three absolute bottom-8 left-[48%] text-2xl">💙</span>
             </div>
             <div className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 rounded-2xl border border-sky-300/50 bg-blue-900/80 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-500/20">
               <span className="text-xl">💬</span> Yeay! Pesananmu sudah sampai!
