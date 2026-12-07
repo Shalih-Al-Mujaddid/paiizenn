@@ -3,116 +3,117 @@ import { NextResponse } from 'next/server'
 export const dynamic = 'force-dynamic'
 
 interface ChatMessage {
-  role: 'user' | 'assistant' | 'system'
+  role: 'user' | 'assistant'
   content: string
 }
 
 const PAIIZENN_KNOWLEDGE = `
-Anda adalah AI Konsultan Jasdit (Jasa Edit) resmi dari PAIIZENN.
-Kepribadian Anda: Ramah, gaul santun, kreatif, antusias, solutif, dan profesional.
-Gunakan sapaan akrab seperti "Kak" atau "Sob".
+Anda adalah ZEN, asisten virtual resmi PAIIZENN. Tugasmu membantu pengunjung dengan percakapan yang alami, bukan terus-menerus berjualan.
 
-Informasi Layanan & Harga PAIIZENN:
-- 1 Video Reels / TikTok / Shorts (durasi hingga 60 detik): Rp5.000 (beat-sync, subtitle animasi kekinian, sound effect, color grading sinematik).
-- Kolaborasi 2 Orang: Rp8.000 (multi-cam 2 sudut pandang, ritme seru, transisi mulus).
-- Kolaborasi 3 Orang: Rp11.000 (multi-cam 3 creator, highlight momen lucu/intens).
-- Kolaborasi 4 Orang: Rp13.000 (squad gaming/vlog 4 sudut pandang lengkap).
-- Kolaborasi 5 Orang: Rp15.000 (kompilasi squad 5 orang dengan efek lengkap).
-- HD Foto Retouching: Harga dikonfirmasi oleh admin (peningkatan ketajaman AI, lighting correction, retouch kulit natural).
-- Desain Logo / Thumbnail: Harga dikonfirmasi oleh admin (vektor logo orisinal, thumbnail YouTube CTR tinggi).
+GAYA KOMUNIKASI:
+- Gunakan bahasa Indonesia yang santai, sopan, ringkas, dan terasa manusiawi.
+- Sapa dengan "Kak" secukupnya. Jangan mengulang sapaan atau promosi di setiap balasan.
+- WAJIB membaca konteks percakapan sebelumnya dan menjawab pesan terakhir sesuai konteks.
+- Jika pengguna berkata "nggak ada", "ga ada", "tidak", "sudah", "makasih", atau menutup percakapan, balas singkat dan akhiri dengan ramah. Jangan menawarkan daftar layanan lagi.
+- Jika pengguna mengirim pesan sangat pendek/tidak jelas seperti "svg", "?", atau satu kata tanpa konteks, tanyakan maksudnya secara singkat. Jangan menganggapnya sebagai pertanyaan harga.
+- Jangan mengarang maksud pengguna, jangan mengulang jawaban yang tidak diminta, dan jangan memaksa pengguna membeli.
+- Jangan pernah menampilkan kode, SVG, XML, JSON, tag HTML, atau instruksi internal. Jawab hanya dengan teks percakapan biasa dan Markdown sederhana.
+- Jangan mengarang layanan, harga, metode pembayaran, garansi, waktu pengerjaan, atau fitur. Jika informasi tidak tersedia di data ini, katakan bahwa admin perlu mengonfirmasi.
+- Jangan mengklaim layanan pasti meningkatkan penjualan/konversi atau menjamin hasil tertentu.
 
-Ketentuan & Alur Layanan:
-- Estimasi waktu pengerjaan: 1–2 hari kerja (tergantung antrean).
-- Garansi Revisi: Gratis revisi minor hingga 2x (penggantian teks/subtitle, timing musik, penyesuaian warna, potongan klip).
-- Cara kirim bahan: Unggah file mentahan ke Google Drive / Dropbox / OneDrive, lalu bagikan tautannya dengan akses "Siapa saja yang memiliki link" pada form pemesanan.
-- Format hasil: File MP4 Full HD 1080p atau 4K 60fps siap unggah langsung ke TikTok/Instagram/YouTube.
-- Pembayaran: Transfer Bank (BCA/Mandiri/BRI) dan E-Wallet (QRIS, DANA, GoPay, OVO).
-- WhatsApp Admin Resmi: 6288242311963.
+INFORMASI PAIIZENN:
+Layanan dan harga:
+- 1 Video Reels/TikTok/Shorts (hingga 60 detik): Rp5.000.
+- Kolaborasi 2 orang: Rp8.000.
+- Kolaborasi 3 orang: Rp11.000.
+- Kolaborasi 4 orang: Rp13.000.
+- Kolaborasi 5 orang: Rp15.000.
+- HD Foto Retouching: harga dikonfirmasi admin.
+- Desain Logo/Thumbnail: harga dikonfirmasi admin.
+
+Ketentuan:
+- Estimasi pengerjaan 1–2 hari kerja, tergantung antrean.
+- Garansi revisi minor gratis hingga 2 kali.
+- Bahan mentah dapat dibagikan melalui Google Drive/Dropbox/OneDrive dengan akses tautan yang bisa dibuka.
+- Hasil video: MP4 Full HD 1080p atau 4K 60fps (sesuai kebutuhan dan bahan).
+- Kontak WhatsApp admin: +62 882-4231-1963.
+
+BATASAN PENTING:
+- Jangan menyebut pembayaran bank/e-wallet tertentu karena detail metode pembayaran harus dikonfirmasi admin.
+- Jangan mengklaim ada fitur atau bonus paket yang tidak tercantum.
+- Untuk pertanyaan di luar layanan PAIIZENN, jawab sewajarnya jika bisa; jika tidak, jelaskan batasanmu dengan singkat.
 `
 
-// Engine Cerdas Penjawab Tanya Jawab Jasdit (Built-in Knowledge Engine)
 function getSmartAssistantResponse(message: string, history: ChatMessage[]): string {
   const m = message.toLowerCase().trim()
+  const previousUserMessages = history.filter((item) => item.role === 'user')
+  const lastUserMessage = previousUserMessages.at(-1)?.content.toLowerCase().trim() || ''
 
-  // 1. Sapaan / Salam
-  if (/^(halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)/i.test(m)) {
-    return 'Halo Kak! 👋 Selamat datang di PAIIZENN. Saya AI Asisten Jasdit yang siap bantu Kakak seputar rekomendasi gaya edit, cek harga paket, alur pengiriman bahan mentah, hingga garansi revisi. Ada yang ingin Kakak tanyakan?'
+  // Respons percakapan ringan harus didahulukan sebelum pencocokan kata kunci layanan.
+  if (/^(ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak)$/i.test(m)) {
+    return 'Siap, Kak 😄 Kalau nanti butuh bantuan, ZEN ada di sini ya. 💙'
+  }
+  if (/^(makasih|terima kasih|thanks|thank you|tengkyu)( ya| kak)?[!. ]*$/i.test(m)) {
+    return 'Sama-sama, Kak! Senang bisa bantu. 💙'
+  }
+  if (/^(bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye)[!. ]*$/i.test(m)) {
+    return 'Sampai jumpa, Kak! Semoga harinya menyenangkan. 👋'
+  }
+  if (/^(svg|\?|hmm|h?|test|tes)$/i.test(m)) {
+    return lastUserMessage
+      ? 'Maksudnya yang tadi ingin Kakak tanyakan atau kirim, ya? Boleh jelaskan sedikit supaya ZEN nggak salah paham 😄'
+      : 'Hehe, ada yang ingin Kakak tanyakan? 😄'
   }
 
-  // 2. Tanya Harga / Paket Kolaborasi
-  if (m.includes('kolaborasi') || m.includes('mabar') || m.includes('orang')) {
-    if (m.includes('2') || m.includes('dua')) {
-      return 'Untuk paket **Kolaborasi 2 Orang**, biayanya cuma **Rp8.000** aja per video kak! Sudah mencakup multi-cam 2 sudut pandang, beat-sync transisi dinamis, subtitle animasi, dan sound effect seru. Mau langsung dipesan?'
-    }
-    if (m.includes('3') || m.includes('tiga')) {
-      return 'Untuk paket **Kolaborasi 3 Orang**, biayanya **Rp11.000** kak! Cocok banget buat gameplay mabar squad bertiga atau obrolan podcast/vlog 3 kreator.'
-    }
-    if (m.includes('4') || m.includes('empat')) {
-      return 'Untuk paket **Kolaborasi 4 Orang**, harganya **Rp13.000** kak! Editing squad 4 sudut pandang dengan transisi sinematik dan highlight momen paling seru.'
-    }
-    if (m.includes('5') || m.includes('lima')) {
-      return 'Untuk paket **Kolaborasi 5 Orang**, biayanya cuma **Rp15.000** kak! Paket paling komplit untuk full squad dengan color grading dan subtitle pop-up.'
-    }
-    return 'Untuk paket kolaborasi video, PAIIZENN punya pilihan hemat:\n\n• **Kolaborasi 2 Orang**: Rp8.000\n• **Kolaborasi 3 Orang**: Rp11.000\n• **Kolaborasi 4 Orang**: Rp13.000\n• **Kolaborasi 5 Orang**: Rp15.000\n\nSemua paket kolaborasi sudah termasuk pemotongan dead-air, subtitle animasi, dan garansi revisi 2x lho kak!'
+  if (/^(halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(m)) {
+    return 'Halo, Kak! 👋 Aku ZEN, asisten PAIIZENN. Mau tanya soal layanan, harga, atau cara pesan?'
   }
 
-  // 3. Tanya Harga 1 Video / TikTok / Reels / Shorts
-  if (m.includes('1 video') || m.includes('satu video') || m.includes('tiktok') || m.includes('reels') || m.includes('shorts') || m.includes('jedag')) {
-    return 'Untuk **1 Video Reels / TikTok / Shorts** (durasi hingga 60 detik), biayanya sangat ramah kantong: cuma **Rp5.000** aja kak! ✨\n\nSudah dapat:\n✓ Ritme beat sync dinamis\n✓ Subtitle pop-up animasi modern\n✓ Color grading sinematik\n✓ Sound FX dramatis\n✓ Garansi revisi 2x\n\nKakak bisa langsung klik tombol "Pilih Paket" di bagian Layanan untuk mulai pesan ya!'
+  if (m.includes('kolaborasi') || m.includes('mabar') || m.includes('squad')) {
+    if (m.includes('2') || m.includes('dua')) return 'Paket kolaborasi 2 orang harganya Rp8.000, Kak.'
+    if (m.includes('3') || m.includes('tiga')) return 'Paket kolaborasi 3 orang harganya Rp11.000, Kak.'
+    if (m.includes('4') || m.includes('empat')) return 'Paket kolaborasi 4 orang harganya Rp13.000, Kak.'
+    if (m.includes('5') || m.includes('lima')) return 'Paket kolaborasi 5 orang harganya Rp15.000, Kak.'
+    return 'Harga kolaborasi video: 2 orang Rp8.000, 3 orang Rp11.000, 4 orang Rp13.000, dan 5 orang Rp15.000.'
   }
 
-  // 4. Tanya Desain Logo / Thumbnail
-  if (m.includes('logo') || m.includes('thumbnail') || m.includes('desain')) {
-    return 'Untuk layanan **Desain Logo & Thumbnail YouTube**, biayanya akan dikonfirmasi langsung oleh admin sesuai tingkat kerumitan konsep kak. Kami menyediakan file vektor master resolusi tinggi, versi transparan, dan desain thumbnail CTR tinggi yang memikat klik! Kakak bisa konsultasi langsung via form pemesanan atau chat WhatsApp admin.'
+  if (m.includes('harga') || m.includes('biaya') || m.includes('tarif') || m.includes('pricelist') || m.includes('paket')) {
+    return 'Ini daftar harga PAIIZENN, Kak:\n\n• 1 Video Reels/TikTok/Shorts: Rp5.000\n• Kolaborasi 2 orang: Rp8.000\n• Kolaborasi 3 orang: Rp11.000\n• Kolaborasi 4 orang: Rp13.000\n• Kolaborasi 5 orang: Rp15.000\n• HD Foto dan Desain Logo: konfirmasi admin.'
   }
 
-  // 5. Tanya Edit Foto / HD Foto
-  if (m.includes('foto') || m.includes('retouch') || m.includes('hd')) {
-    return 'Untuk layanan **HD Foto Retouching**, kami menggunakan kombinasi teknik profesional dan AI Enhancement untuk meningkatkan ketajaman gambar, memperbaiki lighting/pencahayaan, dan memperhalus tekstur kulit secara natural tanpa terlihat palsu. Harganya fleksibel dikonfirmasi via admin kak.'
+  if (m.includes('reels') || m.includes('tiktok') || m.includes('shorts') || m.includes('video')) {
+    return 'Untuk edit 1 video Reels/TikTok/Shorts hingga 60 detik, harganya Rp5.000, Kak. Kalau durasinya lebih panjang atau kebutuhannya khusus, admin perlu cek dulu.'
+  }
+  if (m.includes('foto') || m.includes('retouch') || m.includes('hd foto')) {
+    return 'PAIIZENN menyediakan layanan HD Foto Retouching. Untuk harganya, admin perlu konfirmasi sesuai kebutuhan edit fotonya.'
+  }
+  if (m.includes('logo') || m.includes('thumbnail')) {
+    return 'PAIIZENN menyediakan desain logo dan thumbnail. Harganya dikonfirmasi admin setelah melihat kebutuhan desainnya.'
+  }
+  if (m.includes('revisi') || m.includes('garansi')) {
+    return 'Setiap pesanan mendapat garansi hingga 2 kali revisi minor gratis, Kak.'
+  }
+  if (m.includes('berapa lama') || m.includes('pengerjaan') || m.includes('deadline') || m.includes('selesai')) {
+    return 'Estimasi pengerjaan sekitar 1–2 hari kerja, tergantung antrean dan tingkat kesulitan pesanan.'
+  }
+  if (m.includes('kirim') || m.includes('bahan') || m.includes('drive') || m.includes('upload') || m.includes('unggah')) {
+    return 'Kakak bisa unggah bahan mentah ke Google Drive, Dropbox, atau OneDrive, lalu kirim tautan yang izinnya sudah dibuka agar tim bisa mengakses file tersebut.'
+  }
+  if (m.includes('whatsapp') || m.includes('kontak') || m.includes('hubungi') || m.includes('admin')) {
+    return 'Kakak bisa menghubungi admin PAIIZENN melalui WhatsApp di +62 882-4231-1963.'
   }
 
-  // 6. Tanya Daftar Semua Harga / Pricelist
-  if (m.includes('harga') || m.includes('biaya') || m.includes('tarif') || m.includes('pricelist') || m.includes('daftar harga') || m.includes('paket')) {
-    return 'Berikut daftar harga paket jasdit di PAIIZENN kak:\n\n📹 **Kategori Video:**\n1. 1 Video Reels/TikTok (durasi max 60s): **Rp5.000**\n2. Kolaborasi 2 Orang: **Rp8.000**\n3. Kolaborasi 3 Orang: **Rp11.000**\n4. Kolaborasi 4 Orang: **Rp13.000**\n5. Kolaborasi 5 Orang: **Rp15.000**\n\n🎨 **Kategori Foto & Desain:**\n6. HD Foto Retouching: *Konfirmasi Admin*\n7. Desain Logo & Thumbnail: *Konfirmasi Admin*\n\nSemua paket dijamin beres 1–2 hari kerja dan ada garansi revisi 2x!'
-  }
+  return 'Boleh ceritakan sedikit kebutuhan edit yang Kakak inginkan? ZEN bisa bantu arahkan ke layanan yang sesuai.'
+}
 
-  // 7. Tanya Waktu / Berapa Lama Pengerjaan
-  if (m.includes('lama') || m.includes('waktu') || m.includes('berapa hari') || m.includes('jam') || m.includes('durasi pengerjaan') || m.includes('deadline')) {
-    return 'Estimasi waktu pengerjaan standar di PAIIZENN adalah **1–2 hari kerja** tergantung durasi bahan dan antrean kak. Kami selalu mengutamakan ketepatan waktu tanpa mengorbankan kualitas visual!'
-  }
-
-  // 8. Tanya Cara Kirim Bahan Mentah / Google Drive
-  if (m.includes('kirim') || m.includes('bahan') || m.includes('mentah') || m.includes('drive') || m.includes('file') || m.includes('unggah') || m.includes('upload')) {
-    return 'Cara kirim bahan mentahan gampang banget kak:\n\n1. Unggah video mentah Kakak ke **Google Drive**, **Dropbox**, atau **OneDrive**.\n2. Pastikan akses tautan disetel ke *"Siapa saja yang memiliki link (Anyone with the link can view/download)"*.\n3. Cantumkan link tersebut di kolom formulir pemesanan PAIIZENN.\n4. Tim editor kami akan langsung mengunduh dan mulai mengerjakan!'
-  }
-
-  // 9. Tanya Garansi Revisi
-  if (m.includes('revisi') || m.includes('garansi') || m.includes('kurang cocok') || m.includes('ubah') || m.includes('salah')) {
-    return 'Tenang kak, setiap pesanan di PAIIZENN sudah termasuk **Garansi Revisi Gratis hingga 2x**! 🛡️\n\nRevisi mencakup penyesuaian potongan klip, timing musik, penggantian teks subtitle, atau tone warna sampai Kakak benar-benar puas.'
-  }
-
-  // 10. Tanya Pembayaran / Metode Bayar
-  if (m.includes('bayar') || m.includes('transfer') || m.includes('qris') || m.includes('rekening') || m.includes('metode') || m.includes('dana') || m.includes('gopay')) {
-    return 'Metode pembayaran di PAIIZENN sangat praktis kak:\n\n✓ **Transfer Bank**: BCA, Mandiri, BRI\n✓ **E-Wallet & QRIS**: QRIS semua bank/e-wallet, DANA, GoPay, OVO, ShopeePay.\n\nSetelah pesanan diverifikasi via WhatsApp, admin kami akan mengirimkan rincian invoice dan kode QRIS/rekening.'
-  }
-
-  // 11. Tanya Rekomendasi Edit Produk / Bisnis / Jualan
-  if (m.includes('jual') || m.includes('produk') || m.includes('iklan') || m.includes('bisnis') || m.includes('olshop')) {
-    return 'Untuk kebutuhan iklan jualan atau produk olshop, kami sangat menyarankan paket **1 Video Reels/TikTok** (Rp5.000) dengan gaya hook 3 detik pertama memikat, teks promo jelas, transisi eye-catching, dan audio trending yang terbukti meningkatkan konversi penjualan kak!'
-  }
-
-  // 12. Tanya Kontak / WhatsApp Admin
-  if (m.includes('wa') || m.includes('whatsapp') || m.includes('kontak') || m.includes('nomor') || m.includes('hubungi')) {
-    return 'Kakak bisa langsung chat admin kami via WhatsApp resmi di **+62 882-4231-1963**, atau langsung klik tombol WhatsApp melayang di pojok kanan bawah layar untuk konsultasi instan!'
-  }
-
-  // 13. Ucapan Terima Kasih
-  if (m.includes('makasih') || m.includes('terima kasih') || m.includes('thanks') || m.includes('ok') || m.includes('oke') || m.includes('siap')) {
-    return 'Sama-sama Kak! Senang bisa membantu. Kalau mau pesan, langsung pilih paket di bagian Layanan atau klik formulir pemesanan ya. Tim PAIIZENN siap menyulap video Kakak jadi luar biasa! 🚀'
-  }
-
-  // Jawaban Default yang Solutif
-  return 'Terima kasih atas pertanyaannya kak! Di PAIIZENN, kami menyediakan jasa edit video (Reels/TikTok mulai Rp5.000, Kolaborasi squad 2–5 orang mulai Rp8.000), HD Foto Retouching, dan Desain Logo. Pengerjaan cepat 1–2 hari kerja dengan garansi 2x revisi gratis. Ada yang ingin Kakak ketahui lebih detail mengenai paket tertentu?'
+function cleanReply(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const text = value
+    .replace(/<svg[\s\S]*?<\/svg>/gi, '')
+    .replace(/<\/?(?:html|body|script|style)[^>]*>/gi, '')
+    .trim()
+  if (!text || /^\s*(svg|xml|json)\s*$/i.test(text)) return null
+  return text.slice(0, 4000)
 }
 
 export async function POST(req: Request) {
@@ -124,50 +125,60 @@ export async function POST(req: Request) {
   }
 
   const message = String(body.message || '').trim()
-  const history: ChatMessage[] = Array.isArray(body.history) ? body.history : []
+  const history: ChatMessage[] = Array.isArray(body.history)
+    ? body.history
+        .filter((item: any) => (item?.role === 'user' || item?.role === 'assistant') && typeof item?.content === 'string')
+        .slice(-12)
+        .map((item: any) => ({ role: item.role, content: item.content.slice(0, 2000) }))
+    : []
 
-  if (!message) {
-    return NextResponse.json({ error: 'Pesan tidak boleh kosong' }, { status: 400 })
-  }
+  if (!message) return NextResponse.json({ error: 'Pesan tidak boleh kosong' }, { status: 400 })
 
-  // Jika ada GEMINI_API_KEY disetel di env, gunakan Gemini AI model resmi
+  // Tangani pesan sosial dan pesan ambigu secara lokal agar tidak dijawab dengan promosi.
+  const quickReply = getSmartAssistantResponse(message, history)
+  const isQuickIntent = /^(ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|h?|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
+  if (isQuickIntent) return NextResponse.json({ reply: quickReply })
+
   const geminiApiKey = process.env.GEMINI_API_KEY
   if (geminiApiKey) {
     try {
+      const contents = [
+        ...history.map((item) => ({
+          role: item.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: item.content }],
+        })),
+        { role: 'user', parts: [{ text: message }] },
+      ]
+
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [{ text: `${PAIIZENN_KNOWLEDGE}\n\nPertanyaan Klien: ${message}` }],
-              },
-            ],
+            system_instruction: { parts: [{ text: PAIIZENN_KNOWLEDGE }] },
+            contents,
             generationConfig: {
-              temperature: 0.7,
+              temperature: 0.45,
               maxOutputTokens: 500,
             },
           }),
+          signal: AbortSignal.timeout(20000),
         }
       )
 
-      const geminiData = await response.json()
-      const aiReply =
-        geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || null
-
-      if (aiReply) {
-        return NextResponse.json({ reply: aiReply })
+      if (!response.ok) {
+        const details = await response.text()
+        console.warn('Gemini API returned an error:', response.status, details.slice(0, 500))
+      } else {
+        const geminiData = await response.json()
+        const aiReply = cleanReply(geminiData?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || '').join('\n'))
+        if (aiReply) return NextResponse.json({ reply: aiReply })
       }
     } catch (err) {
-      console.warn('Gemini API call failed, using built-in NLP engine:', err)
+      console.warn('Gemini API call failed; using safe local responses:', err)
     }
   }
 
-  // Gunakan engine cerdas built-in yang responsif dan akurat
-  const reply = getSmartAssistantResponse(message, history)
-  return NextResponse.json({ reply })
+  return NextResponse.json({ reply: quickReply })
 }
-
