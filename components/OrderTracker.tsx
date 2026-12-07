@@ -230,7 +230,7 @@ export default function OrderTracker() {
                       <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Sonic siap mengantarkan hasil editmu!</p>
                       <p className="mt-1 text-[11px] text-slate-400">Klik Ambil Pesanan untuk melihat ucapan terima kasih dari Sonic.</p>
                     </div>
-                    <img src="/sonic-blue-mascot.svg" alt="Sonic biru" className="h-24 w-20 shrink-0 object-contain sm:h-28 sm:w-24" />
+                    <img src="/sonic-blue-fullbody.svg" alt="Sonic biru full-body" className="h-32 w-24 shrink-0 object-contain sm:h-36 sm:w-28" />
                   </div>
                 )}
 
