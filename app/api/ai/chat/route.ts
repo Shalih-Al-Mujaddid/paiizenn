@@ -150,7 +150,10 @@ export async function POST(req: Request) {
   // Tangani pesan sosial dan pesan ambigu secara lokal agar tidak dijawab dengan promosi.
   const quickReply = getSmartAssistantResponse(message, history)
   const isQuickIntent = /^(oke|ok|okay|baik|sip|yoi|ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
-  if (isQuickIntent) return NextResponse.json({ reply: quickReply })
+  const isBoundaryIntent =
+    /(?:ga|gak|nggak|nga|enggak|ndak|tidak)\\s+(?:mau|ingin)\\s+(?:edit|cerita|jelasin|menjelaskan|ditanya|pesan|order)/i.test(message) ||
+    /(?:jangan|ga usah|gak usah|nggak usah|nga usah|tidak usah)\\s+(?:tanya|nanya|paksa|suruh|bahas)/i.test(message)
+  if (isQuickIntent || isBoundaryIntent) return NextResponse.json({ reply: quickReply })
 
   const geminiApiKey = process.env.GEMINI_API_KEY
   if (geminiApiKey) {
