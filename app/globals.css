@@ -928,3 +928,18 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
     animation: none !important;
   }
 }
+
+/* Celebration animasi maskot saat pelanggan mengonfirmasi pesanan diterima */
+@keyframes paiizenn-thanks-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  50% { transform: translateY(-14px) rotate(3deg) scale(1.035); }
+}
+@keyframes paiizenn-thanks-float-alt {
+  0%, 100% { transform: translateY(-5px) rotate(3deg) scale(1); }
+  50% { transform: translateY(10px) rotate(-4deg) scale(1.04); }
+}
+.mascot-thanks-blue { animation: paiizenn-thanks-float 2.8s ease-in-out infinite; }
+.mascot-thanks-shadow { animation: paiizenn-thanks-float-alt 3.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mascot-thanks-blue, .mascot-thanks-shadow { animation: none; }
+}
