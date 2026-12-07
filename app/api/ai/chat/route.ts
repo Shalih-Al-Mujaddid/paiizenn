@@ -175,8 +175,9 @@ export async function POST(req: Request) {
     /(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(message) ||
     /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(message)
   const isJjEditRequest = /\bjj\b/i.test(message) && /(?:edit|video|imo|jedag|jedug)/i.test(message)
+  const isGuessIntent = /\btebak\b/i.test(message) && /\bimo\b/i.test(message + ' ' + history.map((item) => item.content).join(' '))
   const isGeneralEditRequest = /(?:mau|ingin|pengen|pingin)\s+(?:di)?edit/i.test(message) || /(?:bisa|menerima)\s+(?:jasa\s+)?edit/i.test(message)
-  if (isOrderHowTo || isJjEditRequest || isGeneralEditRequest) {
+  if (isOrderHowTo || isJjEditRequest || isGuessIntent || isGeneralEditRequest) {
     return NextResponse.json({ reply: quickReply })
   }
   const isQuickIntent = /^(oke|ok|okay|baik|sip|yoi|ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
