@@ -40,7 +40,7 @@ function enrichOrder(o: any) {
     }
   }
 
-  const customerReceived = typeof o.notes === 'string' && /\\[Diterima Pelanggan:\\s*[^\\]]+\\]/i.test(o.notes)
+  const customerReceived = typeof o.notes === 'string' && /\[Diterima Pelanggan:\s*[^\]]+\]/i.test(o.notes)
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   const receiptToken = !customerReceived && serviceKey
     ? createHmac('sha256', serviceKey).update(String(o.id)).digest('hex')
