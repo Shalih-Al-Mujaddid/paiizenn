@@ -185,13 +185,23 @@ export async function POST(req: Request) {
   const geminiApiKey = process.env.GEMINI_API_KEY
   if (geminiApiKey) {
     try {
-      const contents = [
-        ...history.map((item) => ({
-          role: item.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: item.content }],
-        })),
-        { role: 'user', parts: [{ text: message }] },
-      ]
+      // Gemini expects a clean conversation sequence. Ignore the UI's initial welcome
+      // bubble and merge adjacent messages with the same role before sending context.
+      const conversation = history.slice()
+      while (conversation.length && conversation[0].role === 'assistant') conversation.shift()
+      const normalized: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = []
+      for (const item of conversation) {
+        const role = item.role === 'assistant' ? 'model' : 'user'
+        const previous = normalized[normalized.length - 1]
+        if (previous?.role === role) previous.parts[0].text += `\n${item.content}`
+        else normalized.push({ role, parts: [{ text: item.content }] })
+      }
+      if (normalized[normalized.length - 1]?.role === 'user') {
+        normalized[normalized.length - 1].parts[0].text += `\n${message}`
+      } else {
+        normalized.push({ role: 'user', parts: [{ text: message }] })
+      }
+      const contents = normalized
 
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
