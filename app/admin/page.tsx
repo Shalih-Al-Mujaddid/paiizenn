@@ -676,7 +676,7 @@ function OrdersTab({ say, role }: any) {
       {/* Orders Table */}
       <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[1000px]">
+          <table className="orders-table w-full text-sm min-w-[1000px]">
             <thead className="bg-panel border-b border-white/10 text-left text-xs uppercase text-slate-400 font-semibold tracking-wider">
               <tr>
                 <th className="p-3.5">Tanggal</th>
@@ -1166,7 +1166,7 @@ function PackagesTab({ say, role }: any) {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left">
+            <table className="packages-table w-full min-w-[620px] text-left">
               <thead className="bg-white/[0.04] text-[11px] uppercase tracking-wide text-slate-400">
                 <tr>
                   <th className="px-4 py-3">Nama Paket</th>

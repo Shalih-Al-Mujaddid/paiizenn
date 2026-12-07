@@ -653,16 +653,16 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
     overflow: visible;
     border: 0;
   }
-  .admin-shell table,
-  .admin-shell table tbody,
-  .admin-shell table tr,
-  .admin-shell table td { display: block; width: 100%; min-width: 0; }
-  .admin-shell table thead { display: none; }
-  .admin-shell table tbody {
+  .admin-shell table.orders-table,
+  .admin-shell table.orders-table tbody,
+  .admin-shell table.orders-table tr,
+  .admin-shell table.orders-table td { display: block; width: 100%; min-width: 0; }
+  .admin-shell table.orders-table thead { display: none; }
+  .admin-shell table.orders-table tbody {
     display: grid;
     gap: 12px;
   }
-  .admin-shell table tbody tr {
+  .admin-shell table.orders-table tbody tr {
     display: grid;
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 0 10px;
@@ -672,7 +672,7 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
     background: linear-gradient(145deg,rgba(10,25,44,.98),rgba(4,11,21,.98));
     box-shadow: 0 10px 26px rgba(0,0,0,.16);
   }
-  .admin-shell table tbody tr td {
+  .admin-shell table.orders-table tbody tr td {
     display: block;
     min-width: 0;
     padding: 10px 3px;
@@ -681,20 +681,20 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
     background: transparent !important;
     overflow-wrap: anywhere;
   }
-  .admin-shell table tbody tr td:nth-child(1),
-  .admin-shell table tbody tr td:nth-child(2),
-  .admin-shell table tbody tr td:nth-child(3),
-  .admin-shell table tbody tr td:nth-child(7) { grid-column: span 2; }
-  .admin-shell table tbody tr td:nth-child(1):before { content: "TANGGAL"; }
-  .admin-shell table tbody tr td:nth-child(2):before { content: "PELANGGAN"; }
-  .admin-shell table tbody tr td:nth-child(3):before { content: "PAKET"; }
-  .admin-shell table tbody tr td:nth-child(4):before { content: "TOTAL"; }
-  .admin-shell table tbody tr td:nth-child(5):before { content: "BUKTI BAYAR"; }
-  .admin-shell table tbody tr td:nth-child(6):before { content: "BAHAN"; }
-  .admin-shell table tbody tr td:nth-child(7):before { content: "HASIL EDIT"; }
-  .admin-shell table tbody tr td:nth-child(8):before { content: "STATUS PESANAN"; }
-  .admin-shell table tbody tr td:nth-child(9):before { content: "AKSI OWNER"; }
-  .admin-shell table tbody tr td:before {
+  .admin-shell table.orders-table tbody tr td:nth-child(1),
+  .admin-shell table.orders-table tbody tr td:nth-child(2),
+  .admin-shell table.orders-table tbody tr td:nth-child(3),
+  .admin-shell table.orders-table tbody tr td:nth-child(7) { grid-column: span 2; }
+  .admin-shell table.orders-table tbody tr td:nth-child(1):before { content: "TANGGAL"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(2):before { content: "PELANGGAN"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(3):before { content: "PAKET"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(4):before { content: "TOTAL"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(5):before { content: "BUKTI BAYAR"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(6):before { content: "BAHAN"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(7):before { content: "HASIL EDIT"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(8):before { content: "STATUS PESANAN"; }
+  .admin-shell table.orders-table tbody tr td:nth-child(9):before { content: "AKSI OWNER"; }
+  .admin-shell table.orders-table tbody tr td:before {
     display: block;
     margin-bottom: 6px;
     color: #70baff;
@@ -702,13 +702,35 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
     font-weight: 900;
     letter-spacing: .12em;
   }
-  .admin-shell table tbody tr td[colspan] {
+  .admin-shell table.orders-table tbody tr td[colspan] {
     grid-column: span 2;
     text-align: center;
   }
-  .admin-shell table tbody tr td[colspan]:before { display: none; }
-  .admin-shell table tbody tr td select { width: 100%; }
-  .admin-shell .max-w-3xl.space-y-6 {
+  .admin-shell table.orders-table tbody tr td[colspan]:before { display: none; }
+  .admin-shell table.orders-table tbody tr td select { width: 100%; }
+    .admin-shell table.packages-table,
+  .admin-shell table.packages-table tbody,
+  .admin-shell table.packages-table tr,
+  .admin-shell table.packages-table td { display:block; width:100%; min-width:0; }
+  .admin-shell table.packages-table thead { display:none; }
+  .admin-shell table.packages-table tbody { display:grid; gap:8px; }
+  .admin-shell table.packages-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px; padding:10px 12px; border:1px solid rgba(74,145,225,.2); border-radius:13px; background:linear-gradient(145deg,rgba(10,25,44,.98),rgba(4,11,21,.98)); }
+  .admin-shell table.packages-table tbody tr td { display:block; min-width:0; padding:3px 0; border:0; background:transparent !important; overflow-wrap:anywhere; }
+  .admin-shell table.packages-table tbody tr td:nth-child(1) { grid-column:1 / -1; }
+  .admin-shell table.packages-table tbody tr td:nth-child(1) > div:first-child { font-size:.9rem; line-height:1.25rem; }
+  .admin-shell table.packages-table tbody tr td:nth-child(2) { grid-column:1; grid-row:2; }
+  .admin-shell table.packages-table tbody tr td:nth-child(3) { grid-column:2; grid-row:2; text-align:right; }
+  .admin-shell table.packages-table tbody tr td:nth-child(4) { grid-column:1; grid-row:3; }
+  .admin-shell table.packages-table tbody tr td:nth-child(5) { grid-column:2; grid-row:3; }
+  .admin-shell table.packages-table tbody tr td:before { display:block; margin-bottom:2px; color:#70baff; font-size:.53rem; font-weight:800; letter-spacing:.09em; }
+  .admin-shell table.packages-table tbody tr td:nth-child(1):before { content:"NAMA PAKET"; }
+  .admin-shell table.packages-table tbody tr td:nth-child(2):before { content:"KATEGORI"; }
+  .admin-shell table.packages-table tbody tr td:nth-child(3):before { content:"HARGA"; }
+  .admin-shell table.packages-table tbody tr td:nth-child(4):before { content:"STATUS"; }
+  .admin-shell table.packages-table tbody tr td:nth-child(5):before { content:"AKSI"; }
+  .admin-shell table.packages-table tbody tr td[colspan] { grid-column:1 / -1; text-align:center; }
+  .admin-shell table.packages-table tbody tr td[colspan]:before { display:none; }
+.admin-shell .max-w-3xl.space-y-6 {
     padding: 13px;
     gap: 16px;
   }
