@@ -49,8 +49,7 @@ export default function OrderTracker() {
       setResults((current) => (current || []).map((order) =>
         order.id === item.id ? { ...order, customer_received: true, receiptToken: null } : order
       ))
-      setCelebrationOrder(item)
-      speakThanks()
+      openDownloadCelebration(item)
     } catch (err: any) {
       setErrorMsg(err.message || 'Terjadi kesalahan saat mengonfirmasi pesanan.')
     } finally {
@@ -58,11 +57,12 @@ export default function OrderTracker() {
     }
   }
 
-  function speakThanks() {
+  function openDownloadCelebration(item: any) {
+    setCelebrationOrder(item)
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
     window.speechSynthesis.cancel()
     const message = new SpeechSynthesisUtterance(
-      'Yeay! Pesananmu sudah diterima. Terima kasih sudah mempercayakan editanmu kepada Paiizenn. Sampai jumpa di pesanan berikutnya!'
+      `Yeay, hasil editan untuk ${item.customer} sudah selesai! Terima kasih sudah mempercayakan pesananmu kepada Paiizenn. Silakan unduh video finalmu!`
     )
     message.lang = 'id-ID'
     message.rate = 0.94
@@ -289,17 +289,17 @@ export default function OrderTracker() {
             <div className="absolute -bottom-24 -right-16 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl" />
             <div className="relative z-10">
               <span className="inline-flex rounded-full border border-cyan-300/30 bg-cyan-950/70 px-4 py-1.5 text-[10px] font-black tracking-[.25em] text-cyan-200">PAIIZENN • THANK YOU</span>
-              <h3 className="mt-4 text-2xl sm:text-3xl font-black text-white">YEAY! PESANAN DITERIMA! 💙</h3>
-              <p className="mt-2 text-sm text-slate-300">Terima kasih, {celebrationOrder.customer}, sudah mempercayakan editanmu kepada PAIIZENN!</p>
+              <h3 className="mt-4 text-2xl sm:text-3xl font-black text-white">YEAY! HASIL EDITANMU SIAP! 💙</h3>
+              <p className="mt-2 text-sm text-slate-300">Yeay, {celebrationOrder.customer}! Video finalmu sudah siap diunduh. Terima kasih sudah memilih PAIIZENN!</p>
               <div className="relative mx-auto mt-3 flex h-56 max-w-sm items-center justify-center">
                 <div className="absolute h-40 w-64 rounded-full bg-blue-500/20 blur-2xl" />
                 <img src="/sonic-blue-mascot.svg" alt="Maskot Sonic biru PAIIZENN" className="mascot-thanks mascot-thanks-blue relative z-10 w-44 sm:w-52 drop-shadow-[0_0_24px_rgba(0,153,255,.45)]" />
                 <img src="/sonic-shadow-mascot.svg" alt="Maskot Shadow hitam PAIIZENN" className="mascot-thanks mascot-thanks-shadow relative z-10 -ml-10 w-40 sm:w-48 drop-shadow-[0_0_24px_rgba(0,100,255,.35)]" />
               </div>
-              <p className="text-sm font-semibold text-cyan-100">Sampai jumpa di pesanan berikutnya! ⚡</p>
+              <p className="text-sm font-semibold text-cyan-100">Klik tombol di bawah untuk melanjutkan unduhan video finalmu! ⚡</p>
               <div className="mt-5 flex flex-col sm:flex-row justify-center gap-2">
-                <button type="button" onClick={speakThanks} className="btn px-5 py-3 text-sm font-bold">🔊 Dengarkan ucapan</button>
-                <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
+                <a href={celebrationOrder.final_file_link.startsWith('http') ? celebrationOrder.final_file_link : `https://${celebrationOrder.final_file_link}`} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Lanjut unduh video final</a>
+                <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Nanti saja</button>
               </div>
             </div>
           </div>
