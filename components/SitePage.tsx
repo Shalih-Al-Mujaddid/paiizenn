@@ -10,7 +10,7 @@ export default function SitePage({ children, brand = 'PAIIZENN', whatsapp = '628
   whatsapp?: string
 }) {
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="site-shell relative min-h-screen flex flex-col">
       <Nav brand={brand} />
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full">{children}</main>
       <footer className="border-t border-white/10 bg-[#03060c] py-8 text-slate-400 text-sm mt-10">

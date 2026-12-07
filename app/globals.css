@@ -769,3 +769,106 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
  .admin-sonic-art { width:145px; height:115px; right:-18px; top:auto; bottom:-12px; transform:none; opacity:.85; }
  .admin-sonic-banner .relative.z-10 { max-width:75%; }
 }
+
+
+/* PAIIZENN — Sonic & Shadow presence across every screen */
+.site-shell,
+.admin-shell {
+  position: relative;
+  isolation: isolate;
+}
+.site-shell::before,
+.site-shell::after,
+.admin-shell::before,
+.admin-shell::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  width: clamp(230px, 34vw, 470px);
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  opacity: .16;
+  filter: drop-shadow(0 18px 42px rgba(0, 105, 255, .22));
+}
+.site-shell::before,
+.admin-shell::before {
+  right: -70px;
+  top: 18%;
+  background-image: url("/sonic-blue-mascot.svg");
+}
+.site-shell::after,
+.admin-shell::after {
+  left: -82px;
+  bottom: 4%;
+  background-image: url("/sonic-shadow-mascot.svg");
+}
+.site-shell > *,
+.admin-shell > * {
+  position: relative;
+  z-index: 1;
+}
+.sonic-hero > .sonic-mascot {
+  width: min(46vw, 510px);
+  right: 0;
+  opacity: 1;
+}
+.sonic-hero > .shadow-mascot {
+  width: min(40vw, 440px);
+  right: 20%;
+  opacity: .98;
+}
+.sonic-hero > .relative.z-10 { max-width: 57%; }
+.admin-sonic-art {
+  width: min(38vw, 440px);
+  height: 220px;
+  right: 1%;
+}
+.admin-sonic-art img { width: 66%; }
+.admin-sonic-art img + img { margin-left: -28%; }
+@media (max-width: 760px) {
+  .site-shell::before,
+  .admin-shell::before {
+    width: 220px;
+    right: -76px;
+    top: 15%;
+    opacity: .11;
+  }
+  .site-shell::after,
+  .admin-shell::after {
+    width: 210px;
+    left: -82px;
+    bottom: 7%;
+    opacity: .11;
+  }
+  .sonic-hero { min-height: 640px; }
+  .sonic-hero > .relative.z-10 { max-width: 100%; }
+  .sonic-hero > .sonic-mascot {
+    width: 190px;
+    right: -10px;
+    top: auto;
+    bottom: 2px;
+    opacity: .94;
+  }
+  .sonic-hero > .shadow-mascot {
+    width: 176px;
+    right: 112px;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    opacity: .96;
+  }
+  .admin-sonic-art {
+    width: 170px;
+    height: 128px;
+    right: -12px;
+    bottom: -8px;
+    top: auto;
+    transform: none;
+    opacity: .95;
+  }
+  .admin-sonic-art img { width: 67%; }
+  .admin-sonic-art img + img { margin-left: -28%; }
+}
