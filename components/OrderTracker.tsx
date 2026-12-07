@@ -265,12 +265,12 @@ export default function OrderTracker() {
               <div aria-hidden="true" className="sonic-speed-lines absolute inset-0">
                 <i /><i /><i /><i /><i />
               </div>
-              <div className="shadow-arrival absolute left-[9%] bottom-5 z-10 h-48 w-44 sm:left-[14%] sm:h-64 sm:w-60">
+              <div className="shadow-arrival absolute left-[9%] bottom-5 z-10 h-60 w-48 sm:left-[14%] sm:h-80 sm:w-64">
                 <div aria-hidden="true" className="shadow-smoke absolute inset-0 rounded-full" />
-                <img src="/sonic-shadow-mascot.svg" alt="Shadow muncul dengan aura merah" className="relative h-full w-full object-contain" />
+                <img src="/sonic-shadow-fullbody.svg" alt="Shadow full-body muncul dengan aura merah" className="relative h-full w-full object-contain" />
               </div>
-              <div className="sonic-run-arrival absolute right-[5%] bottom-3 z-20 h-56 w-56 sm:right-[12%] sm:h-80 sm:w-80">
-                <img src="/sonic-blue-mascot.svg" alt="Sonic berlari masuk lalu berpose kemenangan" className="sonic-victory-pose h-full w-full object-contain" />
+              <div className="sonic-run-arrival absolute right-[5%] bottom-3 z-20 h-64 w-56 sm:right-[12%] sm:h-[27rem] sm:w-72">
+                <img src="/sonic-blue-fullbody.svg" alt="Sonic full-body berlari masuk lalu berpose kemenangan" className="sonic-victory-pose h-full w-full object-contain" />
               </div>
               <span aria-hidden="true" className="celebration-spark celebration-spark-one absolute left-[12%] top-8 text-3xl">✦</span>
               <span aria-hidden="true" className="celebration-spark celebration-spark-two absolute right-[12%] top-10 text-2xl">✧</span>
