@@ -238,6 +238,39 @@ export default function OrderTracker() {
                       {item.addons.map((a: any, idx: number) => (
                         <span key={idx} className="rounded-lg border border-sky-400/20 bg-sky-400/[.08] px-2.5 py-1 text-[11px] font-semibold text-sky-200">{a.name || a}</span>
                       ))}
+                    </div>
+                  </div>
+                )}
+
+                {item.status === 'selesai' && item.final_file_link && (
+                  <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-sky-300/25 bg-[linear-gradient(105deg,rgba(8,75,145,.28),rgba(8,19,39,.8))] p-3 sm:p-4">
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[10px] font-black uppercase tracking-[.16em] text-sky-300">Your edit is ready</span>
+                      <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Sonic siap mengantarkan hasil editmu!</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Klik tombol ambil pesanan untuk melihat ucapan terima kasih dari Sonic.</p>
+                    </div>
+                    <img src="/sonic-blue-mascot.svg" alt="Sonic biru" className="h-24 w-20 shrink-0 object-contain drop-shadow-[0_8px_18px_rgba(0,132,255,.38)] transition duration-300 group-hover:-translate-y-1 sm:h-28 sm:w-24" />
+                  </div>
+                )}
+
+                <div className="relative mt-4 flex flex-col gap-3 border-t border-white/[.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <button type="button" onClick={() => setActiveInvoice(item)} className="self-start text-xs font-semibold text-slate-400 transition hover:text-white">🧾 Lihat tanda terima</button>
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    {item.status === 'selesai' && item.final_file_link && !item.customer_received && item.receiptToken && (
+                      <button type="button" onClick={() => confirmReceived(item)} disabled={confirmingOrderId === item.id} className="rounded-xl border border-sky-300/25 bg-sky-400/[.08] px-3.5 py-2.5 text-xs font-bold text-sky-100 transition hover:bg-sky-400/15 disabled:opacity-50">
+                        {confirmingOrderId === item.id ? 'Menyimpan…' : '✓ Konfirmasi diterima'}
+                      </button>
+                    )}
+                    {item.customer_received && <span className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-2.5 text-xs font-semibold text-emerald-300">✓ Sudah diterima</span>}
+                    {item.status === 'selesai' && item.final_file_link && (
+                      <button type="button" onClick={() => openDownloadCelebration(item)} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:shadow-blue-500/35">
+                        <span>💙 Ambil pesanan</span><span aria-hidden="true">↗</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
           )}
         </div>
       )}
