@@ -262,17 +262,16 @@ export default function OrderTracker() {
                     )}
                     {/* Tombol Unduh File Final jika pesanan selesai dan link tersedia */}
                     {item.status === 'selesai' && item.final_file_link && (
-                      <a
-                        href={item.final_file_link.startsWith('http') ? item.final_file_link : `https://${item.final_file_link}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => openDownloadCelebration(item)}
                         className="btn text-xs px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 hover:bg-emerald-400"
                       >
                         <span>⬇️ Unduh File Video Final</span>
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10v-4M14 4h6m0 0v6m0-6L10 14" />
                         </svg>
-                      </a>
+                      </button>
                     )}
                   </div>
                 </div>
