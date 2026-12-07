@@ -262,8 +262,8 @@ export default function OrderTracker() {
             <span className="inline-block rounded-full border border-sky-400/40 bg-blue-950/70 px-4 py-2 text-[10px] font-black tracking-[.22em] text-sky-200">✨ SPECIAL DELIVERY ✨</span>
             <div className="relative mx-auto flex h-64 w-full max-w-lg items-center justify-center sm:h-80">
               <div aria-hidden="true" className="absolute h-56 w-56 rounded-full bg-blue-500/25 blur-3xl sm:h-72 sm:w-72" />
-              <img src="/sonic-shadow-mascot.svg" alt="Shadow ikut merayakan pesanan" className="absolute left-[4%] top-10 h-44 w-40 object-contain sm:left-[8%] sm:h-60 sm:w-56" />
-              <img src="/sonic-blue-mascot.svg" alt="Sonic biru mengucapkan terima kasih" className="relative z-10 h-64 w-64 object-contain sm:h-80 sm:w-80" />
+              <img src="/sonic-shadow-mascot.svg" alt="Shadow ikut merayakan pesanan" className="absolute left-[4%] top-10 h-44 w-40 animate-pulse object-contain sm:left-[8%] sm:h-60 sm:w-56" style={{ animationDuration: "3.2s" }} />
+              <img src="/sonic-blue-mascot.svg" alt="Sonic biru mengucapkan terima kasih" className="relative z-10 h-64 w-64 animate-bounce object-contain sm:h-80 sm:w-80" style={{ animationDuration: "2.2s" }} />
               <span aria-hidden="true" className="absolute right-[8%] top-7 animate-bounce text-3xl">✨</span>
               <span aria-hidden="true" className="absolute bottom-8 right-[15%] animate-pulse text-2xl">💙</span>
             </div>
