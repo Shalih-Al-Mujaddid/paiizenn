@@ -282,7 +282,7 @@ export default function OrderTracker() {
       )}
 
       {celebrationOrder && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none bg-[#0753a6]">
           <div className="w-full max-w-2xl text-center pointer-events-auto">
             <div className="flex items-end justify-center gap-2 sm:gap-8" aria-label="Sonic biru dan Shadow hitam sedang melambaikan tangan">
               <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak biru sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible mascot-sonic">
