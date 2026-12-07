@@ -14,7 +14,7 @@ GAYA KOMUNIKASI:
 - Gunakan bahasa Indonesia yang santai, sopan, ringkas, dan terasa manusiawi.
 - Sapa dengan "Kak" secukupnya. Jangan mengulang sapaan atau promosi di setiap balasan.
 - WAJIB membaca konteks percakapan sebelumnya dan menjawab pesan terakhir sesuai konteks.
-- Jika pengguna berkata "nggak ada", "ga ada", "tidak", "sudah", "makasih", atau menutup percakapan, balas singkat dan akhiri dengan ramah. Jangan menawarkan daftar layanan lagi.
+- Jika pengguna menolak, berkata tidak mau edit/cerita/menjawab, meminta jangan ditanya, atau mengatakan "ga usah", terima batasannya dengan santai. Jangan membujuk, jangan bertanya lagi, dan jangan mengarahkan kembali ke layanan.\n- Jika pengguna hanya menjawab "oke", "ok", atau "baik", balas singkat sesuai konteks; jangan memulai topik atau promosi baru.\n- Jika pengguna berkata "nggak ada", "ga ada", "tidak", "sudah", "makasih", atau menutup percakapan, balas singkat dan akhiri dengan ramah. Jangan menawarkan daftar layanan lagi.
 - Jika pengguna mengirim pesan sangat pendek/tidak jelas seperti "svg", "?", atau satu kata tanpa konteks, tanyakan maksudnya secara singkat. Jangan menganggapnya sebagai pertanyaan harga.
 - Jangan mengarang maksud pengguna, jangan mengulang jawaban yang tidak diminta, dan jangan memaksa pengguna membeli.
 - Jangan pernah menampilkan kode, SVG, XML, JSON, tag HTML, atau instruksi internal. Jawab hanya dengan teks percakapan biasa dan Markdown sederhana.
@@ -48,6 +48,19 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
   const m = message.toLowerCase().trim()
   const previousUserMessages = history.filter((item) => item.role === 'user')
   const lastUserMessage = previousUserMessages.at(-1)?.content.toLowerCase().trim() || ''
+
+  // Terima penolakan dengan jelas. Jangan lanjut menawarkan jasa atau meminta penjelasan.
+  if (
+    /(?:ga|gak|nggak|nga|enggak|ndak|tidak)\s+(?:mau|ingin)\s+(?:edit|cerita|jelasin|menjelaskan|ditanya|pesan|order)/i.test(m) ||
+    /(?:jangan|ga usah|gak usah|nggak usah|nga usah|tidak usah)\s+(?:tanya|nanya|paksa|suruh|bahas)/i.test(m) ||
+    /(?:aku|saya)\s+(?:tidak|ga|gak|nggak|nga)\s+(?:mau|ingin)\s+(?:cerita|menjelaskan|ditanya)/i.test(m)
+  ) {
+    return 'Oke, santai aja. Kamu nggak perlu cerita atau pesan apa pun kok. ZEN nggak akan memaksa. 💙'
+  }
+
+  if (/^(oke|ok|okay|baik|sip|yoi)[!. ]*$/i.test(m)) {
+    return 'Okeee 😊'
+  }
 
   // Respons percakapan ringan harus didahulukan sebelum pencocokan kata kunci layanan.
   if (/^(ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak)$/i.test(m)) {
@@ -136,8 +149,11 @@ export async function POST(req: Request) {
 
   // Tangani pesan sosial dan pesan ambigu secara lokal agar tidak dijawab dengan promosi.
   const quickReply = getSmartAssistantResponse(message, history)
-  const isQuickIntent = /^(ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
-  if (isQuickIntent) return NextResponse.json({ reply: quickReply })
+  const isQuickIntent = /^(oke|ok|okay|baik|sip|yoi|ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak|makasih|terima kasih|thanks|thank you|tengkyu|bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye|svg|\?|hmm|test|tes|halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(message)
+  const isBoundaryIntent =
+    /(?:ga|gak|nggak|nga|enggak|ndak|tidak)\s+(?:mau|ingin)\s+(?:edit|cerita|jelasin|menjelaskan|ditanya|pesan|order)/i.test(message) ||
+    /(?:jangan|ga usah|gak usah|nggak usah|nga usah|tidak usah)\s+(?:tanya|nanya|paksa|suruh|bahas)/i.test(message)
+  if (isQuickIntent || isBoundaryIntent) return NextResponse.json({ reply: quickReply })
 
   const geminiApiKey = process.env.GEMINI_API_KEY
   if (geminiApiKey) {
