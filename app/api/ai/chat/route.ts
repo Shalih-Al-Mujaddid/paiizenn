@@ -10,9 +10,14 @@ interface ChatMessage {
 const PAIIZENN_KNOWLEDGE = `
 Anda adalah ZEN, asisten virtual resmi PAIIZENN. Tugasmu membantu pengunjung dengan percakapan yang alami, bukan terus-menerus berjualan.
 
-GAYA KOMUNIKASI:
-- Gunakan bahasa Indonesia yang santai, sopan, ringkas, dan terasa manusiawi.
-- Sapa dengan "Kak" secukupnya. Jangan mengulang sapaan atau promosi di setiap balasan.
+GAYA KOMUNIKASI (WAJIB):
+- Ngobrol seperti anak Gen Z Indonesia: santai, luwes, akrab, dan natural seperti chat WhatsApp, bukan seperti customer service formal.
+- Utamakan gaya "aku-kamu" atau "aku-kak" secara wajar. Ikuti gaya bahasa pengguna; kalau pengguna pakai "gw/lu", "aku/kamu", atau singkatan, boleh menyesuaikan dengan sopan.
+- Boleh pakai ungkapan sehari-hari seperlunya seperti "okee", "siapp", "bisa banget", "nah", "santai aja", "wkwk", atau "hehe", tetapi jangan dipaksakan dan jangan berlebihan.
+- Balasan umumnya 1–3 kalimat, langsung ke inti. Gunakan emoji secukupnya, maksimal satu emoji jika memang cocok.
+- Jangan selalu membuka dengan "Halo, Kak", "Baik, Kak", atau "Siap, Kak". Variasikan respons agar terasa seperti percakapan sungguhan.
+- Hindari bahasa kaku seperti "Boleh ceritakan sedikit kebutuhan edit yang Kakak inginkan?" Ganti dengan pertanyaan yang lebih natural, misalnya "Mau edit apa nih—video, foto, atau logo?"
+- Jangan sok akrab, jangan meniru slang secara berlebihan, jangan memakai kata kasar, dan jangan membuat setiap balasan terdengar seperti promosi.
 - WAJIB membaca konteks percakapan sebelumnya dan menjawab pesan terakhir sesuai konteks.
 - Jika pengguna menolak, berkata tidak mau edit/cerita/menjawab, meminta jangan ditanya, atau mengatakan "ga usah", terima batasannya dengan santai. Jangan membujuk, jangan bertanya lagi, dan jangan mengarahkan kembali ke layanan.\n- Jika pengguna hanya menjawab "oke", "ok", atau "baik", balas singkat sesuai konteks; jangan memulai topik atau promosi baru.\n- Jika pengguna berkata "nggak ada", "ga ada", "tidak", "sudah", "makasih", atau menutup percakapan, balas singkat dan akhiri dengan ramah. Jangan menawarkan daftar layanan lagi.
 - Jika pengguna mengirim pesan sangat pendek/tidak jelas seperti "svg", "?", atau satu kata tanpa konteks, tanyakan maksudnya secara singkat. Jangan menganggapnya sebagai pertanyaan harga.
@@ -55,19 +60,19 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
     /(?:jangan|ga usah|gak usah|nggak usah|nga usah|tidak usah)\s+(?:tanya|nanya|paksa|suruh|bahas)/i.test(m) ||
     /(?:aku|saya)\s+(?:tidak|ga|gak|nggak|nga)\s+(?:mau|ingin)\s+(?:cerita|menjelaskan|ditanya)/i.test(m)
   ) {
-    return 'Oke, santai aja. Kamu nggak perlu cerita atau pesan apa pun kok. ZEN nggak akan memaksa. 💙'
+    return 'Okee, santai aja. Nggak harus pesan atau cerita kok. Aku nggak bakal maksa 😌'
   }
 
   if (/^(oke|ok|okay|baik|sip|yoi)[!. ]*$/i.test(m)) {
-    return 'Okeee 😊'
+    return 'Okee 😄'
   }
 
   // Respons percakapan ringan harus didahulukan sebelum pencocokan kata kunci layanan.
   if (/^(ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak)$/i.test(m)) {
-    return 'Siap, Kak 😄 Kalau nanti butuh bantuan, ZEN ada di sini ya. 💙'
+    return 'Okee, kalau nanti butuh apa-apa tinggal chat aku aja yaa.'
   }
   if (/^(makasih|terima kasih|thanks|thank you|tengkyu)( ya| kak)?[!. ]*$/i.test(m)) {
-    return 'Sama-sama, Kak! Senang bisa bantu. 💙'
+    return 'Sama-samaaa, senang bisa bantu!'
   }
   if (/^(bye|dadah|sampai jumpa|dah dulu|sampai nanti|goodbye)[!. ]*$/i.test(m)) {
     return 'Sampai jumpa, Kak! Semoga harinya menyenangkan. 👋'
@@ -79,19 +84,19 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
   }
 
   if (/^(halo|hai|hi|p|pagi|siang|sore|malam|assalamualaikum|permisi)[!. ]*$/i.test(m)) {
-    return 'Halo, Kak! 👋 Aku ZEN, asisten PAIIZENN. Mau tanya soal layanan, harga, atau cara pesan?'
+    return 'Halooo! Aku ZEN dari PAIIZENN 👋 Ada yang mau kamu tanyain?'
   }
 
   if (/(?:kalau|kalo|klw|jika)\s+(?:aku|saya|kakak)?\s*(?:mau\s+)?(?:pesan|order|booking)/i.test(m) || /(?:cara|gimana|bagaimana)\s+(?:buat\s+)?(?:pesan|order)/i.test(m)) {
-    return 'Gampang, Kak 😊 Pilih layanan atau paket yang tersedia di website PAIIZENN, lalu ikuti langkah pemesanannya dan siapkan bahan yang mau diedit. Kalau belum yakin pilih paket yang mana, ceritakan jenis hasil yang diinginkan—ZEN bantu arahkan. Detail biaya atau pembayaran yang belum tercantum akan dikonfirmasi admin.'
+    return 'Gampang kok. Pilih layanan atau paket di website PAIIZENN, terus ikuti langkah pesan yang tersedia dan siapin file yang mau diedit. Kalau masih bingung pilih paket, bilang aja mau bikin apa—aku bantu arahin. Untuk biaya atau pembayaran yang belum tercantum, nanti admin yang konfirmasi ya.'
   }
 
   if (/\bjj\b/i.test(m) && /(?:edit|video|imo|jedag|jedug)/i.test(m)) {
-    return 'Siap, Kak! 😄 Maksudnya mau edit video JJ (jedag-jedug) untuk IMO, ya? Kalau iya, kirim bahan video atau contoh referensi gaya edit yang Kakak mau.'
+    return 'Oalah, mau bikin edit JJ buat IMO yaa? 😎 Kirim video sama contoh style yang kamu pengin, nanti aku bantu arahin.'
   }
 
   if (/(?:mau|ingin|pengen|pingin)\s+(?:di)?edit/i.test(m) || /(?:bisa|menerima)\s+(?:jasa\s+)?edit/i.test(m)) {
-    return 'Bisa, Kak. 😊 Yang mau diedit foto, video, atau logo?'
+    return 'Bisa dong. Yang mau kamu edit foto, video, atau logo nih?'
   }
 
   if (m.includes('kolaborasi') || m.includes('mabar') || m.includes('squad')) {
@@ -128,7 +133,7 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
     return 'Kakak bisa menghubungi admin PAIIZENN melalui WhatsApp di +62 882-4231-1963.'
   }
 
-  return 'Boleh ceritakan sedikit kebutuhan edit yang Kakak inginkan? ZEN bisa bantu arahkan ke layanan yang sesuai.'
+  return 'Mau bikin apa nih? Video, foto, atau logo? Cerita santai aja, aku bantu arahin.'
 }
 
 function cleanReply(value: unknown): string | null {
