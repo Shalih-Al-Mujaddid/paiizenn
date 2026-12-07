@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { formatSupabaseUrl } from '@/lib/db'
+import { createHmac } from 'crypto'
 
 if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
   // @ts-ignore
@@ -39,6 +40,12 @@ function enrichOrder(o: any) {
     }
   }
 
+  const customerReceived = typeof o.notes === 'string' && /\\[Diterima Pelanggan:\\s*[^\\]]+\\]/i.test(o.notes)
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+  const receiptToken = !customerReceived && serviceKey
+    ? createHmac('sha256', serviceKey).update(String(o.id)).digest('hex')
+    : null
+
   return {
     id: o.id,
     customer: o.customer,
@@ -51,6 +58,8 @@ function enrichOrder(o: any) {
     customer_phone: customerPhone,
     final_file_link: finalFileLink,
     addons,
+    customer_received: customerReceived,
+    receiptToken,
   }
 }
 
