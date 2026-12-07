@@ -282,25 +282,62 @@ export default function OrderTracker() {
       )}
 
       {celebrationOrder && (
-        <div className="fixed inset-0 z-[70] bg-[#020817]/95 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-cyan-400/30 bg-gradient-to-br from-[#071a3c] via-[#081127] to-[#030712] p-6 sm:p-8 text-center shadow-[0_0_90px_rgba(0,153,255,0.22)]">
-            <div className="absolute -top-24 -left-16 h-56 w-56 rounded-full bg-blue-500/15 blur-3xl" />
-            <div className="absolute -bottom-24 -right-16 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl" />
-            <div className="relative z-10">
-              <span className="inline-flex rounded-full border border-cyan-300/30 bg-cyan-950/70 px-4 py-1.5 text-[10px] font-black tracking-[.25em] text-cyan-200">PAIIZENN • THANK YOU</span>
-              <h3 className="mt-4 text-2xl sm:text-3xl font-black text-white">YEAY! HASIL EDITANMU SIAP! 💙</h3>
-              <p className="mt-2 text-sm text-slate-300">Yeay, {celebrationOrder.customer}! Video finalmu sudah siap diunduh. Terima kasih sudah memilih PAIIZENN!</p>
-              <div className="relative mx-auto mt-3 flex h-56 max-w-sm items-center justify-center">
-                <div className="absolute h-40 w-64 rounded-full bg-blue-500/20 blur-2xl" />
-                <img src="https://i.pinimg.com/736x/5c/87/35/5c8735d2d51d6c4db02b9751dfbdc352.jpg" alt="Sonic biru pilihan PAIIZENN" className="mascot-thanks mascot-thanks-blue relative z-10 w-44 sm:w-52 drop-shadow-[0_0_24px_rgba(0,153,255,.45)]" />
-                <img src="https://i.pinimg.com/736x/d9/a8/0b/d9a80bff2ae6e5fe1c7f0ee2ed71c1b7.jpg" alt="Shadow hitam pilihan PAIIZENN" className="mascot-thanks mascot-thanks-shadow relative z-10 -ml-10 w-40 sm:w-48 drop-shadow-[0_0_24px_rgba(0,100,255,.35)]" />
-              </div>
-              <p className="text-sm font-semibold text-cyan-100">Klik tombol di bawah untuk melanjutkan unduhan video finalmu! ⚡</p>
-              <div className="mt-5 flex flex-col sm:flex-row justify-center gap-2">
-                <a href={celebrationOrder.final_file_link.startsWith('http') ? celebrationOrder.final_file_link : `https://${celebrationOrder.final_file_link}`} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Lanjut unduh video final</a>
-                <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Nanti saja</button>
-              </div>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none">
+          <div className="w-full max-w-2xl text-center pointer-events-auto">
+            <div className="flex items-end justify-center gap-2 sm:gap-8" aria-label="Sonic biru dan Shadow hitam sedang melambaikan tangan">
+              <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak biru sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible animate-[thankyou-bob_1.8s_ease-in-out_infinite]">
+                <defs>
+                  <linearGradient id="blueFur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#55d9ff"/><stop offset="1" stopColor="#0756d9"/></linearGradient>
+                  <linearGradient id="shoeBlue" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff514f"/><stop offset="1" stopColor="#a90025"/></linearGradient>
+                </defs>
+                <path d="M63 91 17 45 61 57 43 10 94 49 105 5 126 53 164 22 151 76 190 65 158 112Z" fill="#0756d9" stroke="#8beaff" strokeWidth="3" strokeLinejoin="round"/>
+                <path d="M66 89 Q104 48 151 87 Q180 113 157 153 Q141 181 99 174 Q54 166 49 128 Q46 105 66 89Z" fill="url(#blueFur)" stroke="#073e9d" strokeWidth="4"/>
+                <path d="M76 112 Q104 87 139 107 Q154 117 143 139 Q124 158 88 145 Q68 136 76 112Z" fill="#f6c99d"/>
+                <ellipse cx="104" cy="106" rx="11" ry="18" fill="white"/><ellipse cx="132" cy="105" rx="10" ry="17" fill="white"/>
+                <ellipse cx="108" cy="110" rx="5" ry="10" fill="#10213d"/><ellipse cx="134" cy="109" rx="5" ry="10" fill="#10213d"/>
+                <path d="M91 148 Q112 161 137 145" fill="none" stroke="#54251d" strokeWidth="4" strokeLinecap="round"/>
+                <ellipse cx="148" cy="128" rx="8" ry="6" fill="#172033"/>
+                <path d="M88 169 Q105 157 129 170 L139 207 80 207Z" fill="#0877e8" stroke="#073e9d" strokeWidth="4"/>
+                <path d="M85 185 Q52 187 43 213" fill="none" stroke="#0877e8" strokeWidth="13" strokeLinecap="round"/>
+                <path d="M132 183 Q164 177 171 145" fill="none" stroke="#0877e8" strokeWidth="13" strokeLinecap="round"/>
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" values="0 171 145;-28 171 145;8 171 145;-28 171 145;0 171 145" dur="1s" repeatCount="indefinite"/>
+                  <path d="M164 148 Q157 130 168 117 Q176 108 184 116 L189 125 Q198 112 205 120 Q211 128 198 139 Q210 137 211 146 Q210 156 193 155 L180 158Z" fill="white" stroke="#c9e9ff" strokeWidth="3"/>
+                </g>
+                <path d="M83 204 Q64 202 57 218 L55 229 111 229 117 218 Q111 204 83 204Z" fill="url(#shoeBlue)" stroke="#7d0d28" strokeWidth="3"/>
+                <path d="M121 204 Q143 202 151 218 L153 229 105 229 101 218 Q105 207 121 204Z" fill="url(#shoeBlue)" stroke="#7d0d28" strokeWidth="3"/>
+                <path d="M57 218 H111 M105 218 H151" stroke="white" strokeWidth="6"/>
+              </svg>
+              <svg viewBox="0 0 220 250" role="img" aria-label="Karakter landak hitam dan merah sedang melambaikan tangan" className="w-40 sm:w-56 overflow-visible animate-[thankyou-bob_1.8s_ease-in-out_.25s_infinite]">
+                <defs>
+                  <linearGradient id="shadowFur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#59616d"/><stop offset=".55" stopColor="#171b25"/><stop offset="1" stopColor="#05070c"/></linearGradient>
+                </defs>
+                <path d="M61 91 18 43 63 57 47 9 97 49 108 5 129 53 168 21 153 76 193 66 158 113Z" fill="#10131b" stroke="#e52c42" strokeWidth="7" strokeLinejoin="round"/>
+                <path d="M66 89 Q104 48 151 87 Q180 113 157 153 Q141 181 99 174 Q54 166 49 128 Q46 105 66 89Z" fill="url(#shadowFur)" stroke="#080a10" strokeWidth="4"/>
+                <path d="M76 112 Q104 87 139 107 Q154 117 143 139 Q124 158 88 145 Q68 136 76 112Z" fill="#e9bd9b"/>
+                <path d="M91 100 Q103 91 113 103 L109 120 92 118Z M121 102 Q133 92 144 104 L139 120 122 119Z" fill="white"/>
+                <path d="M96 105 109 108 105 119 94 117Z M126 105 140 107 136 119 124 117Z" fill="#c90f31"/>
+                <path d="M91 148 Q112 161 137 145" fill="none" stroke="#54251d" strokeWidth="4" strokeLinecap="round"/>
+                <ellipse cx="148" cy="128" rx="8" ry="6" fill="#11151d"/>
+                <path d="M88 169 Q105 157 129 170 L139 207 80 207Z" fill="#202632" stroke="#090c13" strokeWidth="4"/>
+                <path d="M85 185 Q52 187 43 213" fill="none" stroke="#202632" strokeWidth="13" strokeLinecap="round"/>
+                <path d="M132 183 Q164 177 171 145" fill="none" stroke="#202632" strokeWidth="13" strokeLinecap="round"/>
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" values="0 171 145;-28 171 145;8 171 145;-28 171 145;0 171 145" dur="1s" begin=".2s" repeatCount="indefinite"/>
+                  <path d="M164 148 Q157 130 168 117 Q176 108 184 116 L189 125 Q198 112 205 120 Q211 128 198 139 Q210 137 211 146 Q210 156 193 155 L180 158Z" fill="white" stroke="#c9cdd5" strokeWidth="3"/>
+                </g>
+                <path d="M83 204 Q64 202 57 218 L55 229 111 229 117 218 Q111 204 83 204Z" fill="#c8d0da" stroke="#080a10" strokeWidth="3"/>
+                <path d="M121 204 Q143 202 151 218 L153 229 105 229 101 218 Q105 207 121 204Z" fill="#c8d0da" stroke="#080a10" strokeWidth="3"/>
+                <path d="M57 218 H111 M105 218 H151" stroke="#e52c42" strokeWidth="6"/>
+              </svg>
             </div>
+            <p className="mt-2 text-lg sm:text-2xl font-black text-white drop-shadow-lg">YEAY, {celebrationOrder.customer}! 💙</p>
+            <p className="text-sm sm:text-base font-semibold text-white drop-shadow-lg">Terima kasih sudah memilih PAIIZENN!</p>
+            <div className="mt-4 flex justify-center gap-2">
+              <a href={celebrationOrder.final_file_link.startsWith('http') ? celebrationOrder.final_file_link : `https://${celebrationOrder.final_file_link}`} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Lanjut unduh video final</a>
+              <button type="button" onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
+            </div>
+            <style jsx>{`@keyframes thankyou-bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-9px) rotate(2deg) } }`}</style>
           </div>
         </div>
       )}
