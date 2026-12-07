@@ -943,3 +943,80 @@ header.glass-panel { box-shadow: 0 12px 35px rgba(0,0,0,.28),inset 0 -1px rgba(7
 @media (prefers-reduced-motion: reduce) {
   .mascot-thanks-blue, .mascot-thanks-shadow { animation: none; }
 }
+
+
+/* PAIIZENN thank-you scene: Sonic rushes in, leaps into a victory pose, Shadow materializes */
+.sonic-celebration-stage { isolation: isolate; }
+.sonic-celebration-aura {
+  background: radial-gradient(circle,rgba(0,139,255,.28) 0%,rgba(0,90,255,.12) 42%,transparent 72%);
+  animation: thanks-aura-pulse 2.8s ease-in-out infinite;
+}
+.sonic-speed-lines i {
+  position:absolute; left:-45%; width:48%; height:2px; border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(89,199,255,.95),transparent);
+  opacity:0; animation: thanks-speed 1.15s ease-out .25s both;
+}
+.sonic-speed-lines i:nth-child(1){top:27%;animation-delay:.18s}
+.sonic-speed-lines i:nth-child(2){top:39%;animation-delay:.28s}
+.sonic-speed-lines i:nth-child(3){top:52%;animation-delay:.38s}
+.sonic-speed-lines i:nth-child(4){top:65%;animation-delay:.48s}
+.sonic-speed-lines i:nth-child(5){top:77%;animation-delay:.58s}
+.sonic-run-arrival { animation: sonic-run-enter 1.15s cubic-bezier(.15,.8,.2,1) .15s both; }
+.sonic-victory-pose { transform-origin:50% 85%; animation: sonic-victory-leap 2.5s ease-in-out 1.25s infinite; filter:drop-shadow(0 18px 25px rgba(0,126,255,.35)); }
+.shadow-arrival { opacity:0; transform:translateY(42px) scale(.72); animation: shadow-materialize .9s cubic-bezier(.16,.9,.24,1) .8s forwards; }
+.shadow-arrival img { filter:drop-shadow(0 0 22px rgba(255,35,55,.55)); animation: shadow-victory 3s ease-in-out 1.8s infinite; }
+.shadow-smoke {
+  background:radial-gradient(ellipse,rgba(255,35,55,.35),rgba(100,0,30,.16) 45%,transparent 72%);
+  filter:blur(8px); animation:shadow-smoke-pulse 2.4s ease-in-out .9s infinite;
+}
+.celebration-spark { opacity:0; text-shadow:0 0 18px rgba(95,190,255,.9); animation:thanks-sparkle 2s ease-in-out 1.3s infinite; }
+.celebration-spark-two { animation-delay:1.65s; }
+.celebration-spark-three { animation-delay:1.95s; }
+@keyframes thanks-speed {
+  0%{transform:translateX(0) scaleX(.3);opacity:0}
+  22%{opacity:.9}
+  100%{transform:translateX(330%) scaleX(1.25);opacity:0}
+}
+@keyframes sonic-run-enter {
+  0%{transform:translate(145%,-10%) scale(.48) rotate(-16deg);opacity:0}
+  62%{transform:translate(-13%,0) scale(1.08) rotate(7deg);opacity:1}
+  82%{transform:translate(5%,0) scale(.96) rotate(-3deg)}
+  100%{transform:translate(0,0) scale(1) rotate(0)}
+}
+@keyframes sonic-victory-leap {
+  0%,100%{transform:translateY(0) rotate(0) scale(1)}
+  24%{transform:translateY(-24px) rotate(-5deg) scale(1.035)}
+  48%{transform:translateY(0) rotate(3deg) scale(.98)}
+  68%{transform:translateY(-9px) rotate(-2deg) scale(1.015)}
+}
+@keyframes shadow-materialize {
+  0%{opacity:0;transform:translateY(42px) scale(.72);filter:blur(8px)}
+  70%{opacity:1;transform:translateY(-8px) scale(1.05);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes shadow-victory {
+  0%,100%{transform:translateY(0) rotate(2deg)}
+  50%{transform:translateY(-9px) rotate(-2deg)}
+}
+@keyframes shadow-smoke-pulse {
+  0%,100%{transform:scale(.82);opacity:.35}
+  50%{transform:scale(1.2);opacity:.85}
+}
+@keyframes thanks-aura-pulse {
+  0%,100%{transform:scale(.88);opacity:.65}
+  50%{transform:scale(1.08);opacity:1}
+}
+@keyframes thanks-sparkle {
+  0%,100%{transform:translateY(5px) scale(.6) rotate(-20deg);opacity:0}
+  45%{transform:translateY(-8px) scale(1.2) rotate(18deg);opacity:1}
+}
+@media(max-width:640px) {
+  .sonic-run-arrival { right:-2%; bottom:4px; }
+  .shadow-arrival { left:2%; bottom:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sonic-speed-lines i,.sonic-run-arrival,.sonic-victory-pose,.shadow-arrival,
+  .shadow-arrival img,.shadow-smoke,.celebration-spark,.sonic-celebration-aura { animation:none!important; }
+  .shadow-arrival {opacity:1;transform:none}
+  .sonic-run-arrival {transform:none}
+}
