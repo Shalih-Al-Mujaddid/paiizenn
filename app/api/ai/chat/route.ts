@@ -49,6 +49,19 @@ function getSmartAssistantResponse(message: string, history: ChatMessage[]): str
   const previousUserMessages = history.filter((item) => item.role === 'user')
   const lastUserMessage = previousUserMessages.at(-1)?.content.toLowerCase().trim() || ''
 
+  // Terima penolakan dengan jelas. Jangan lanjut menawarkan jasa atau meminta penjelasan.
+  if (
+    /(?:ga|gak|nggak|nga|enggak|ndak|tidak)\s+(?:mau|ingin)\s+(?:edit|cerita|jelasin|menjelaskan|ditanya|pesan|order)/i.test(m) ||
+    /(?:jangan|ga usah|gak usah|nggak usah|nga usah|tidak usah)\s+(?:tanya|nanya|paksa|suruh|bahas)/i.test(m) ||
+    /(?:aku|saya)\s+(?:tidak|ga|gak|nggak|nga)\s+(?:mau|ingin)\s+(?:cerita|menjelaskan|ditanya)/i.test(m)
+  ) {
+    return 'Oke, santai aja. Kamu nggak perlu cerita atau pesan apa pun kok. ZEN nggak akan memaksa. 💙'
+  }
+
+  if (/^(oke|ok|okay|baik|sip|yoi)[!. ]*$/i.test(m)) {
+    return 'Okeee 😊'
+  }
+
   // Respons percakapan ringan harus didahulukan sebelum pencocokan kata kunci layanan.
   if (/^(ga ada|gak ada|nggak ada|tidak ada|enggak ada|ndak ada|ngga ada|udah|sudah|cukup|gapapa|gpp|nggak|enggak|gak)$/i.test(m)) {
     return 'Siap, Kak 😄 Kalau nanti butuh bantuan, ZEN ada di sini ya. 💙'
