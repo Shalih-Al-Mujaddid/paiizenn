@@ -1150,7 +1150,7 @@ function PackagesTab({ say, role }: any) {
   const load = async () => {
     setLoading(true)
     try {
-      const { data, error } = await db.from('packages').select('*').order('sort').order('name')
+      const { data, error } = await db.from('packages').select('*').order('created_at', { ascending: true }).order('id', { ascending: true })
       if (error) throw error
       setPackages(data || [])
     } catch (err: any) {
@@ -1186,7 +1186,6 @@ function PackagesTab({ say, role }: any) {
       description: '',
       price: '',
       status: 'active',
-      sort: packages.length + 1,
       features: [],
       is_popular: false,
     })
@@ -1224,7 +1223,6 @@ function PackagesTab({ say, role }: any) {
       price,
       is_popular: Boolean(editingPackage.is_popular),
       status: editingPackage.status || 'active',
-      sort: Number(editingPackage.sort) || 0,
     }
 
     setSaving(true)
@@ -1424,7 +1422,7 @@ function PackagesTab({ say, role }: any) {
               ))}
               <span className="block text-[11px] font-normal text-slate-500">Setiap fitur bisa diubah atau dihapus sendiri. Tambahkan baris baru jika diperlukan.</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
                 Status
                 <select className="inp w-full" value={editingPackage.status || 'active'} onChange={(e) => setEditingPackage((current: any) => ({ ...current, status: e.target.value }))}>
@@ -1432,10 +1430,6 @@ function PackagesTab({ say, role }: any) {
                   <option value="inactive">Nonaktif</option>
                   <option value="archived">Arsip</option>
                 </select>
-              </label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
-                Urutan Tampil
-                <input className="inp w-full" type="number" value={editingPackage.sort ?? 0} onChange={(e) => setEditingPackage((current: any) => ({ ...current, sort: e.target.value }))} />
               </label>
             </div>
             <div className="flex flex-col-reverse sm:flex-row gap-2 pt-2">
