@@ -213,13 +213,9 @@ export default function AIChatAssistant() {
           onClick={() => setIsOpen((open) => !open)}
           aria-label={isOpen ? 'Tutup asisten ZEN' : 'Buka asisten ZEN'}
           aria-expanded={isOpen}
-          className="group relative flex min-h-12 items-center gap-2 rounded-2xl border border-cyan-300/30 bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-950 px-2.5 py-2 shadow-[0_12px_40px_rgba(8,145,178,.25)] transition duration-300 hover:-translate-y-1 hover:border-cyan-200/60"
+          className="group relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-cyan-300/40 bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-950 p-0 shadow-[0_8px_24px_rgba(8,145,178,.22)] transition duration-300 hover:-translate-y-0.5 hover:border-cyan-200/70"
         >
           <ZenAvatar compact speaking={speaking} />
-          <span className="pr-2 text-left">
-            <span className="block text-xs font-black tracking-wide text-white">ZEN</span>
-            <span className="block text-[9px] text-cyan-200/80">{isOpen ? 'Tutup asisten' : 'Temui asisten AI'}</span>
-          </span>
           <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-slate-950 bg-emerald-400" />
         </button>
       </div>
