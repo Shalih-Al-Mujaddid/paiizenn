@@ -70,7 +70,7 @@ export async function GET(req: Request) {
   if (!q || q.length < 2) {
     return NextResponse.json(
       { error: 'Masukkan minimal 2 karakter nama untuk melacak pesanan.' },
-      { status: 400 }
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
     )
   }
 
@@ -80,7 +80,7 @@ export async function GET(req: Request) {
   if (!supabaseUrl || !serviceKey) {
     return NextResponse.json(
       { error: 'Fitur pelacakan belum siap (konfigurasi database belum diisi)' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
     )
   }
 
@@ -111,7 +111,10 @@ export async function GET(req: Request) {
       .eq('key', 'qris_image')
       .maybeSingle()
 
-    return NextResponse.json({ orders: enriched, qrisImage: qrisSetting?.value || '' })
+    return NextResponse.json(
+      { orders: enriched, qrisImage: qrisSetting?.value || '' },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', Pragma: 'no-cache', Expires: '0' } }
+    )
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || 'Terjadi kesalahan sistem' },
