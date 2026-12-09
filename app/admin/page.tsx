@@ -1382,9 +1382,9 @@ function PackagesTab({ say, role }: any) {
               <textarea
                 className="inp w-full"
                 rows={6}
-                value={Array.isArray(editingPackage.features) ? editingPackage.features.join('\\n') : (editingPackage.features || '')}
-                onChange={(e) => setEditingPackage((current: any) => ({ ...current, features: e.target.value.split('\\n') }))}
-                placeholder={'Satu fitur per baris\\nContoh: Pemotongan & Ritme Dinamis'}
+                value={Array.isArray(editingPackage.features) ? editingPackage.features.join('\n') : (editingPackage.features || '')}
+                onChange={(e) => setEditingPackage((current: any) => ({ ...current, features: e.target.value.split('\n') }))}
+                placeholder={'Satu fitur per baris\nContoh: Pemotongan & Ritme Dinamis'}
               />
               <span className="block text-[11px] font-normal text-slate-500">Tulis satu fitur per baris. Baris kosong akan diabaikan.</span>
             </label>
