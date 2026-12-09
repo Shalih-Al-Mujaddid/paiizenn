@@ -511,13 +511,25 @@ function OrdersTab({ say, role }: any) {
   }, [])
 
   async function updateStatus(id: string, status: string) {
-    const { error } = await db.from('orders').update({ status }).eq('id', id)
+    const { data, error } = await db
+      .from('orders')
+      .update({ status })
+      .eq('id', id)
+      .select('id, status')
+      .maybeSingle()
+
     if (error) {
       say('Gagal update: ' + error.message)
-    } else {
-      setOrders(orders.map((o) => (o.id === id ? { ...o, status } : o)))
-      say('Status pesanan berhasil diperbarui!')
+      return
     }
+    if (!data) {
+      say('Status tidak berubah di database. Pesanan tidak ditemukan atau izin admin tidak mencukupi.')
+      await load()
+      return
+    }
+
+    setOrders((current) => current.map((o) => (o.id === id ? { ...o, status: data.status } : o)))
+    say('Status pesanan berhasil diperbarui dan diverifikasi di database.')
   }
 
   async function saveFinalFile(openWaAfter: boolean = false) {
@@ -530,27 +542,24 @@ function OrdersTab({ say, role }: any) {
 
     setSavingDelivery(true)
     try {
-      // 1. Coba simpan ke kolom final_file_link
-      const res1 = await db.from('orders').update({
-        final_file_link: link,
-        status: 'selesai',
-      }).eq('id', editingDelivery.id)
+      const { data: savedOrder, error: saveError } = await db
+        .from('orders')
+        .update({ final_file_link: link, status: 'selesai' })
+        .eq('id', editingDelivery.id)
+        .select('id, status, final_file_link')
+        .maybeSingle()
 
-      if (res1.error) {
-        // 2. Fallback jika kolom belum dibuat di database
-        const targetOrder = orders.find((o) => o.id === editingDelivery.id)
-        const oldNotes = targetOrder?.notes || ''
-        const cleanNotes = oldNotes.replace(/\[(?:File Final|Hasil Selesai|Download):\s*[^\]]+\]/gi, '').trim()
-        const newNotes = cleanNotes ? `${cleanNotes}\n\n[File Final: ${link}]` : `[File Final: ${link}]`
-
-        await db.from('orders').update({
-          notes: newNotes,
-          status: 'selesai',
-        }).eq('id', editingDelivery.id)
+      if (saveError) throw saveError
+      if (!savedOrder || savedOrder.status !== 'selesai' || savedOrder.final_file_link !== link) {
+        throw new Error('Perubahan belum terverifikasi di database. Muat ulang pesanan dan coba lagi.')
       }
 
-      say('File final berhasil disimpan & pesanan ditandai Selesai!')
-      load()
+      setOrders((current) => current.map((o) =>
+        o.id === editingDelivery.id
+          ? { ...o, status: savedOrder.status, final_file_link: savedOrder.final_file_link }
+          : o
+      ))
+      say('File final berhasil disimpan dan status Selesai terverifikasi di database!')
 
       if (openWaAfter && editingDelivery.phone) {
         const cleanNum = cleanPhoneForWa(editingDelivery.phone)
@@ -569,12 +578,21 @@ function OrdersTab({ say, role }: any) {
 
   async function deleteOrder(id: string) {
     if (!confirm('Yakin ingin menghapus pesanan ini secara permanen?')) return
-    const { error } = await db.from('orders').delete().eq('id', id)
+    const { data, error } = await db
+      .from('orders')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle()
+
     if (error) {
       say('Gagal menghapus: ' + error.message)
+    } else if (!data) {
+      say('Pesanan tidak terhapus di database. Data tidak ditemukan atau izin admin tidak mencukupi.')
+      await load()
     } else {
-      setOrders(orders.filter((o) => o.id !== id))
-      say('Pesanan telah dihapus.')
+      setOrders((current) => current.filter((o) => o.id !== id))
+      say('Pesanan berhasil dihapus dan penghapusan terverifikasi di database.')
     }
   }
 
