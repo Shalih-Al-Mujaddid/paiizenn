@@ -48,12 +48,14 @@ export default function OrderForm({
   bankBca,
   bankDana,
   qrisNote,
+  packagesError,
 }: {
   packages: any[]
   cta: string
   bankBca?: string
   bankDana?: string
   qrisNote?: string
+  packagesError?: string | null
 }) {
   const [f, setF] = useState({
     customer: '',
@@ -171,7 +173,8 @@ export default function OrderForm({
   if (!packages.length) {
     return (
       <div className="glass-panel p-8 text-center rounded-2xl border border-white/10 max-w-xl mx-auto">
-        <p className="text-slate-400">Belum ada paket aktif yang dapat dipesan saat ini.</p>
+        <p className="text-white font-semibold">{packagesError ? 'Layanan belum dapat dimuat' : 'Belum ada paket aktif yang dapat dipesan saat ini.'}</p>
+        <p className="text-sm text-slate-400 mt-2">{packagesError ? 'Koneksi ke database layanan sedang bermasalah. Silakan coba lagi nanti.' : 'Admin belum mengaktifkan paket layanan.'}</p>
       </div>
     )
   }
