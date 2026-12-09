@@ -51,9 +51,8 @@ create table if not exists admins (
 create or replace function is_admin() 
 returns boolean 
 language sql 
-security definer 
-set search_path = public 
-stable as $$
+security invoker 
+set search_path = public, auth as $
   select exists(select 1 from admins where user_id = auth.uid())
 $$;
 
