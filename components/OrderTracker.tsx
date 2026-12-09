@@ -42,10 +42,20 @@ export default function OrderTracker() {
     setErrorMsg('')
     setResults(null)
     try {
-      const response = await fetch(`/api/orders/track?q=${encodeURIComponent(name)}`)
+      const response = await fetch(`/api/orders/track?q=${encodeURIComponent(name)}`, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Gagal mencari data pesanan.')
-      setResults(Array.isArray(data.orders) ? data.orders : [])
+
+      // Hindari kartu ganda jika respons lama/duplikat pernah tersimpan di cache.
+      const freshOrders = Array.isArray(data.orders) ? data.orders : []
+      const uniqueOrders = Array.from(
+        new Map(freshOrders.map((order: Order) => [order.id, order])).values()
+      )
+      setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Terjadi kesalahan saat melacak pesanan.')
