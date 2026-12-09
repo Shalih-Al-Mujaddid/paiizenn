@@ -81,8 +81,8 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
 
       {/* Grid of Packages */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {filteredPackages.map((x: any, idx: number) => {
-          const isFeatured = idx === 1 || x.price >= 11000
+        {filteredPackages.map((x: any) => {
+          const isFeatured = x.is_popular === true
           return (
             <div
               key={x.id}
