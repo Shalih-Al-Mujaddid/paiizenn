@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { rp, CONFIRM } from '@/lib/db'
 
 export interface AddOnItem {
@@ -57,6 +58,7 @@ export default function OrderForm({
   qrisNote?: string
   packagesError?: string | null
 }) {
+  const router = useRouter()
   const [f, setF] = useState({
     customer: '',
     customerPhone: '',
@@ -353,7 +355,7 @@ export default function OrderForm({
                 <span>🧾 Lihat &amp; Cetak Tanda Terima (Invoice)</span>
               </button>
               <button
-                onClick={() => setOrderSuccess(null)}
+                onClick={() => router.push('/')}
                 className="ghost w-full py-2 text-xs text-slate-400 hover:text-white"
               >
                 Tutup Jendela Ini
