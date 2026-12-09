@@ -1187,6 +1187,7 @@ function PackagesTab({ say, role }: any) {
       price: '',
       status: 'active',
       sort: packages.length + 1,
+      features: [],
     })
   }
 
@@ -1216,6 +1217,9 @@ function PackagesTab({ say, role }: any) {
       name,
       category: String(editingPackage.category || 'Video').trim() || 'Video',
       description: String(editingPackage.description || '').trim(),
+      features: (Array.isArray(editingPackage.features) ? editingPackage.features : String(editingPackage.features || '').split('\n'))
+        .map((feature: string) => String(feature).trim())
+        .filter(Boolean),
       price,
       status: editingPackage.status || 'active',
       sort: Number(editingPackage.sort) || 0,
@@ -1372,6 +1376,17 @@ function PackagesTab({ say, role }: any) {
             <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
               Deskripsi
               <textarea className="inp w-full" rows={3} value={editingPackage.description || ''} onChange={(e) => setEditingPackage((current: any) => ({ ...current, description: e.target.value }))} placeholder="Keterangan singkat paket (opsional)" />
+            </label>
+            <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
+              Daftar Fitur Paket
+              <textarea
+                className="inp w-full"
+                rows={6}
+                value={Array.isArray(editingPackage.features) ? editingPackage.features.join('\\n') : (editingPackage.features || '')}
+                onChange={(e) => setEditingPackage((current: any) => ({ ...current, features: e.target.value.split('\\n') }))}
+                placeholder={'Satu fitur per baris\\nContoh: Pemotongan & Ritme Dinamis'}
+              />
+              <span className="block text-[11px] font-normal text-slate-500">Tulis satu fitur per baris. Baris kosong akan diabaikan.</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
