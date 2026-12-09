@@ -26,6 +26,8 @@ export default function OrderTracker() {
   const [errorMsg, setErrorMsg] = useState('')
   const [activeInvoice, setActiveInvoice] = useState<Order | null>(null)
   const [celebrationOrder, setCelebrationOrder] = useState<Order | null>(null)
+  const [paymentOrder, setPaymentOrder] = useState<Order | null>(null)
+  const [qrisImage, setQrisImage] = useState('')
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
@@ -44,6 +46,7 @@ export default function OrderTracker() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Gagal mencari data pesanan.')
       setResults(Array.isArray(data.orders) ? data.orders : [])
+      setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Terjadi kesalahan saat melacak pesanan.')
     } finally {
@@ -237,10 +240,10 @@ export default function OrderTracker() {
                     {order.status === 'selesai' && order.final_file_link && (
                       <button
                         type="button"
-                        onClick={() => openDownloadCelebration(order)}
+                        onClick={() => setPaymentOrder(order)}
                         className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20"
                       >
-                        ✨ Lihat ucapan &amp; unduh hasil <span aria-hidden="true">↗</span>
+                        💳 Lihat QR &amp; bayar <span aria-hidden="true">↗</span>
                       </button>
                     )}
                   </div>
@@ -248,6 +251,31 @@ export default function OrderTracker() {
               </article>
             ))
           )}
+        </div>
+      )}
+
+      {paymentOrder && (
+        <div className="fixed inset-0 z-[75] flex items-center justify-center overflow-y-auto bg-[#05070d]/[.97] p-4 backdrop-blur-xl">
+          <div className="w-full max-w-md rounded-3xl border border-cyan-400/25 bg-[#071329] p-5 text-center shadow-2xl shadow-cyan-950/40 sm:p-6">
+            <span className="inline-flex rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-[10px] font-black tracking-[.2em] text-cyan-200">PEMBAYARAN PAIIZENN</span>
+            <h3 className="mt-3 text-xl font-black text-white">Selesaikan pembayaranmu</h3>
+            <p className="mt-1 text-sm text-slate-400">Scan QRIS di bawah menggunakan aplikasi pembayaran yang mendukung QRIS.</p>
+            <div className="mt-5 rounded-2xl border border-white/10 bg-white p-3">
+              {qrisImage ? (
+                <img src={qrisImage} alt="QRIS pembayaran PAIIZENN" className="mx-auto max-h-[320px] w-full max-w-[320px] object-contain" />
+              ) : (
+                <div className="flex min-h-56 items-center justify-center rounded-xl bg-slate-100 px-5 text-sm font-semibold text-slate-600">QRIS belum tersedia. Silakan hubungi admin PAIIZENN.</div>
+              )}
+            </div>
+            <div className="mt-4 rounded-xl border border-cyan-400/15 bg-cyan-400/[.06] p-3 text-left">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-400">Total pembayaran</span>
+                <strong className="text-lg font-black text-cyan-200">{paymentOrder.needs_confirmation ? CONFIRM : rp(paymentOrder.total)}</strong>
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">Pastikan nominal pembayaran sesuai tagihan. QRIS ini hanya menampilkan tujuan pembayaran; status uang masuk belum diverifikasi otomatis. Unduhan hasil akan dibuka setelah pembayaran dikonfirmasi.</p>
+            </div>
+            <button type="button" onClick={() => setPaymentOrder(null)} className="mt-5 w-full rounded-xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm font-bold text-white hover:bg-white/10">Tutup</button>
+          </div>
         </div>
       )}
 
