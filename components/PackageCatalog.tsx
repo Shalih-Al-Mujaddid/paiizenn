@@ -63,7 +63,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
       <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
         {categories.map((cat) => (
           <button
-            key={cat}
+            key={displayCategory(cat)}
             onClick={() => setActiveCategory(cat)}
             className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
               activeCategory === cat
@@ -98,7 +98,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-xs uppercase tracking-wider font-bold px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
-                    {x.category}
+                    {displayCategory(x.category)}
                   </span>
                   <span className="text-xs text-slate-400">Garansi Revisi</span>
                 </div>
