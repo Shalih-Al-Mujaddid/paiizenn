@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { rp, CONFIRM } from '@/lib/db'
 
@@ -69,6 +69,7 @@ export default function OrderForm({
   })
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  const submitLock = useRef(false)
   const [step, setStep] = useState(0)
   const [err, setErr] = useState('')
   const [highlighted, setHighlighted] = useState(false)
@@ -134,6 +135,8 @@ export default function OrderForm({
       return
     }
 
+    if (submitLock.current) return
+    submitLock.current = true
     setBusy(true)
 
     try {
@@ -168,6 +171,7 @@ export default function OrderForm({
     } catch (x: any) {
       setErr(x.message || 'Terjadi kendala saat menghubungkan ke server')
     } finally {
+      submitLock.current = false
       setBusy(false)
     }
   }
