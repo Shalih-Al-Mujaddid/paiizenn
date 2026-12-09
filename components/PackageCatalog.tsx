@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { rp, CONFIRM } from '@/lib/db'
 
-export default function PackageCatalog({ packages }: { packages: any[] }) {
+export default function PackageCatalog({ packages, packagesError }: { packages: any[]; packagesError?: string | null }) {
   const [activeCategory, setActiveCategory] = useState('Semua')
 
   const categories = [
@@ -29,39 +29,18 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
     window.location.href = `/pesan?paket=${encodeURIComponent(pkgId)}`
   }
 
-  // Gunakan fitur dari database agar perubahan admin tampil di katalog pelanggan.
-  // Fallback hanya dipakai untuk data lama yang belum memiliki kolom features.
-  const getFeatures = (p: any): string[] => {
-    if (Array.isArray(p.features)) {
-      return p.features
-        .filter((feature: unknown): feature is string => typeof feature === 'string')
-        .map((feature: string) => feature.trim())
-        .filter(Boolean)
-    }
+  // Fitur paket sepenuhnya berasal dari kolom features di database.
+  const getFeatures = (p: any): string[] => Array.isArray(p.features)
+    ? p.features.filter((feature: unknown): feature is string => typeof feature === 'string').map((feature: string) => feature.trim()).filter(Boolean)
+    : []
 
-    if (p.category === 'Foto') {
-      return [
-        'Peningkatan Resolusi & Ketajaman AI',
-        'Color Correction & Lighting Refine',
-        'Pembersihan Noise & Blemish',
-        'Format PNG / JPG High-Res',
-      ]
-    }
-    if (p.category === 'Desain') {
-      return [
-        'Konsep Orisinal & Eksklusif',
-        'File Vektor Master (AI/EPS/SVG)',
-        'Versi Transparan & Resolusi Tinggi',
-        'Revisi Fleksibel sampai Cocok',
-      ]
-    }
-    return [
-      'Pemotongan & Ritme Dinamis',
-      'Color Grading Sinematik',
-      'Efek Transisi & Sound FX Premium',
-      'Subtitle / Caption Animasi Modern',
-      'Export Full HD / 4K 60fps Siap Unggah',
-    ]
+  if (packagesError || packages.length === 0) {
+    return (
+      <div className="glass-panel rounded-2xl border border-white/10 p-8 text-center max-w-2xl mx-auto">
+        <p className="text-white font-semibold">{packagesError ? 'Layanan belum dapat dimuat' : 'Belum ada layanan aktif'}</p>
+        <p className="text-sm text-slate-400 mt-2">{packagesError ? 'Koneksi ke database layanan sedang bermasalah. Coba muat ulang beberapa saat lagi.' : 'Admin belum mengaktifkan paket layanan.'}</p>
+      </div>
+    )
   }
 
   return (
@@ -116,7 +95,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                   {x.name}
                 </h3>
                 <p className="text-[13px] sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                  {x.description || 'Pengerjaan profesional dengan standar industri terkini.'}
+                  {x.description || ''}
                 </p>
 
                 <div className="my-4 pt-3 border-t border-white/10">
