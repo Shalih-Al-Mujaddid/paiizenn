@@ -50,46 +50,11 @@ export default function OrderTracker() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Gagal mencari data pesanan.')
 
-      // Hindari kartu ganda jika respons lama/duplikat pernah tersimpan di cache.
-      const freshOrders: Order[] = Array.isArray(data.orders) ? (data.orders as Order[]) : []
-      // Gabungkan kiriman ganda akibat double-submit: nomor WA, paket,
-      // jumlah, total sama dan dibuat dalam rentang 15 detik.
-      const statusRank: Record<string, number> = {
-        baru: 1,
-        diproses: 2,
-        selesai: 3,
-        dibatalkan: 4,
-      }
-      const uniqueOrders: Order[] = freshOrders.reduce((acc: Order[], order) => {
-        const phone = (order.customer_phone || '').replace(/\\D/g, '')
-        const createdAt = new Date(order.created_at).getTime()
-        const duplicateIndex = acc.findIndex((existing) => {
-          const existingPhone = (existing.customer_phone || '').replace(/\\D/g, '')
-          const existingAt = new Date(existing.created_at).getTime()
-          const sameIdentity = phone && existingPhone
-            ? phone === existingPhone
-            : existing.customer.trim().toLowerCase() === order.customer.trim().toLowerCase()
-          return sameIdentity &&
-            existing.package_name === order.package_name &&
-            existing.qty === order.qty &&
-            existing.total === order.total &&
-            Math.abs(createdAt - existingAt) <= 15_000
-        })
-        if (duplicateIndex === -1) {
-          acc.push(order)
-        } else {
-          const existing = acc[duplicateIndex]
-          const orderRank = statusRank[order.status] || 0
-          const existingRank = statusRank[existing.status] || 0
-          if (
-            orderRank > existingRank ||
-            (orderRank === existingRank && !!order.final_file_link && !existing.final_file_link)
-          ) {
-            acc[duplicateIndex] = order
-          }
-        }
-        return acc
-      }, [])
+      // Deduplicasi hanya berdasarkan ID database. Jangan gabungkan pesanan
+      // berbeda berdasarkan nama/paket/waktu atau mempertahankan status lama.
+      const uniqueOrders = Array.from(
+        new Map(freshOrders.map((order) => [order.id, order])).values()
+      )
       setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
     } catch (error) {
