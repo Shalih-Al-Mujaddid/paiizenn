@@ -15,18 +15,18 @@ export default async function Home() {
   const { settings } = await getSiteData()
   return <SitePage brand={settings.brand} whatsapp={settings.whatsapp}>
     {settings.announcement && <div className="mb-6 rounded-xl border border-blue-400/20 bg-blue-950/30 px-4 py-3 text-center text-sm text-sky-200">{settings.announcement}</div>}
-    <section className="sonic-hero relative min-h-[420px] sm:min-h-[470px] p-6 sm:p-12 flex items-center">
+    <section className="sonic-hero home-hero relative min-h-[420px] sm:min-h-[470px] p-6 sm:p-12 flex items-center">
       <div className="sonic-orbit pointer-events-none" aria-hidden="true"><div className="sonic-core" /></div>
       <div className="sonic-mascot pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/sonic-blue-mascot.svg" alt="" className="h-full w-full object-contain drop-shadow-[0_22px_45px_rgba(0,110,255,.38)]" />
       </div>
       <div className="shadow-mascot pointer-events-none" aria-hidden="true"><img src="/sonic-shadow-mascot.svg" alt="" /></div>
-      <div className="relative z-10 max-w-2xl">
-        <span className="sonic-kicker">PAIIZENN CREATIVE SERVICE</span>
-        <h1 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white">{settings.hero_title || 'Jasa editing simpel, hasil maksimal.'}</h1>
-        <p className="mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">{settings.hero_desc || 'Pilih layanan, kirim bahan, dan biarkan PAIIZENN membantu kebutuhan editingmu.'}</p>
-        <div className="mt-8 flex flex-col sm:flex-row gap-3 max-w-sm">
+      <div className="relative z-10 max-w-2xl home-hero-content">
+        <span className="sonic-kicker home-hero-kicker">PAIIZENN CREATIVE SERVICE</span>
+        <h1 className="home-hero-title mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] text-white">{settings.hero_title || 'Jasa editing simpel, hasil maksimal.'}</h1>
+        <p className="home-hero-desc mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">{settings.hero_desc || 'Pilih layanan, kirim bahan, dan biarkan PAIIZENN membantu kebutuhan editingmu.'}</p>
+        <div className="home-hero-actions mt-8 flex flex-col sm:flex-row gap-3 max-w-sm">
           <Link href="/layanan" className="btn w-full sm:w-auto">Lihat Layanan <span>↗</span></Link>
           <Link href="/pesan" className="ghost w-full sm:w-auto">Pesan Sekarang</Link>
         </div>
