@@ -60,12 +60,13 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
   return (
     <div>
       {/* Category Tabs */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+      <div className="mb-6 sm:mb-8 -mx-4 px-4 overflow-x-auto">
+        <div className="flex w-max min-w-full sm:w-auto items-center justify-start sm:justify-center gap-2">
         {categories.map((cat) => (
           <button
             key={displayCategory(cat)}
             onClick={() => setActiveCategory(cat)}
-            className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+            className={`shrink-0 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
               activeCategory === cat
                 ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-lg shadow-blue-500/25 scale-105'
                 : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white border border-white/5'
@@ -74,16 +75,17 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
             {displayCategory(cat)}
           </button>
         ))}
+        </div>
       </div>
 
       {/* Grid of Packages */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {filteredPackages.map((x: any, idx: number) => {
           const isFeatured = idx === 1 || x.price >= 11000
           return (
             <div
               key={x.id}
-              className={`relative rounded-[22px] p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 ${
+              className={`relative rounded-2xl sm:rounded-[22px] p-4 sm:p-5 lg:p-6 transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 ${
                 isFeatured
                   ? 'glass-panel-glow border-sky-400/50 ring-1 ring-sky-400/20'
                   : 'glass-panel border-white/10 hover:border-sky-400/50 hover:shadow-xl hover:shadow-blue-500/10'
@@ -96,22 +98,22 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
               )}
 
               <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <span className="text-xs uppercase tracking-wider font-bold px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
                     {displayCategory(x.category)}
                   </span>
                   <span className="text-xs text-slate-400">Garansi Revisi</span>
                 </div>
 
-                <h3 className="text-xl font-extrabold text-white group-hover:text-sky-300 transition-colors">
+                <h3 className="text-lg sm:text-xl font-extrabold text-white leading-snug group-hover:text-sky-300 transition-colors">
                   {x.name}
                 </h3>
-                <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+                <p className="text-[13px] sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
                   {x.description || 'Pengerjaan profesional dengan standar industri terkini.'}
                 </p>
 
-                <div className="my-5 pt-4 border-t border-white/10">
-                  <div className="text-2xl font-black text-white" style={{ color: 'var(--accent)' }}>
+                <div className="my-4 pt-3 border-t border-white/10">
+                  <div className="text-xl sm:text-2xl font-black text-white" style={{ color: 'var(--accent)' }}>
                     {x.price == null ? CONFIRM : rp(x.price)}
                   </div>
                   <span className="text-xs text-slate-400 mt-0.5 block">
@@ -120,7 +122,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                 </div>
 
                 {/* Features list */}
-                <ul className="space-y-2 mb-6 text-xs text-slate-300">
+                <ul className="space-y-1.5 mb-4 sm:mb-5 text-xs text-slate-300">
                   {getFeatures(x).map((feat, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <svg
@@ -139,7 +141,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
 
               <button
                 onClick={() => handleSelectPackage(x.id)}
-                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
+                className={`w-full min-h-11 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
                   isFeatured
                     ? 'btn shadow-md shadow-cyan-500/30'
                     : 'ghost hover:bg-cyan-500/10 hover:border-cyan-400 text-white'
