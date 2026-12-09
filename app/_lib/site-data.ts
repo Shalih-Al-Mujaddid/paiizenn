@@ -20,7 +20,7 @@ export async function getSiteData() {
   try {
     const [
       { data: rows, error: settingsError },
-      { data: rowsPackages, error: packagesError },
+      { data: rowsPackages, error: dbPackagesError },
     ] = await Promise.all([
       db.from('settings').select('key,value'),
       db.from('packages').select('*').eq('status', 'active').order('sort'),
@@ -32,11 +32,11 @@ export async function getSiteData() {
       settings = Object.fromEntries(rows.map((row: any) => [row.key, row.value]))
     }
 
-    if (packagesError) {
-      console.error('[PAIIZENN] Failed to load public packages:', packagesError)
-      packagesError = packagesError.message
+    if (dbPackagesError) {
+      console.error('[PAIIZENN] Failed to load public packages:', dbPackagesError)
+      packagesError = dbPackagesError.message
     } else {
-      packages = rowsPackages.map((pkg: any) => ({
+      packages = (rowsPackages ?? []).map((pkg: any) => ({
         ...pkg,
         is_popular: pkg.is_popular === true || pkg.is_popular === 1 || String(pkg.is_popular).trim().toLowerCase() === 'true' || String(pkg.is_popular).trim() === '1',
       }))
