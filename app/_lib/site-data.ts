@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   whatsapp: '6288242311963',
   footer: '© PAIIZENN. Semua hak dilindungi.',
   announcement: '',
+  qris_image: '',
 }
 
 export async function getSiteData() {
