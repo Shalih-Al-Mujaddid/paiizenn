@@ -1188,6 +1188,7 @@ function PackagesTab({ say, role }: any) {
       status: 'active',
       sort: packages.length + 1,
       features: [],
+      is_popular: false,
     })
   }
 
@@ -1221,6 +1222,7 @@ function PackagesTab({ say, role }: any) {
         .map((feature: string) => String(feature).trim())
         .filter(Boolean),
       price,
+      is_popular: Boolean(editingPackage.is_popular),
       status: editingPackage.status || 'active',
       sort: Number(editingPackage.sort) || 0,
     }
@@ -1377,17 +1379,48 @@ function PackagesTab({ say, role }: any) {
               Deskripsi
               <textarea className="inp w-full" rows={3} value={editingPackage.description || ''} onChange={(e) => setEditingPackage((current: any) => ({ ...current, description: e.target.value }))} placeholder="Keterangan singkat paket (opsional)" />
             </label>
-            <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
-              Daftar Fitur Paket
-              <textarea
-                className="inp w-full"
-                rows={6}
-                value={Array.isArray(editingPackage.features) ? editingPackage.features.join('\n') : (editingPackage.features || '')}
-                onChange={(e) => setEditingPackage((current: any) => ({ ...current, features: e.target.value.split('\n') }))}
-                placeholder={'Satu fitur per baris\nContoh: Pemotongan & Ritme Dinamis'}
-              />
-              <span className="block text-[11px] font-normal text-slate-500">Tulis satu fitur per baris. Baris kosong akan diabaikan.</span>
-            </label>
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3">
+              <label className="flex items-center justify-between gap-3 cursor-pointer">
+                <span>
+                  <span className="block text-xs font-bold text-white">Tandai sebagai Populer</span>
+                  <span className="block text-[11px] text-slate-400 mt-0.5">Tampilkan label “Paling Populer” pada kartu paket ini.</span>
+                </span>
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-amber-400 shrink-0"
+                  checked={Boolean(editingPackage.is_popular)}
+                  onChange={(e) => setEditingPackage((current: any) => ({ ...current, is_popular: e.target.checked }))}
+                />
+              </label>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-300">Daftar Fitur Paket</span>
+                <button
+                  type="button"
+                  className="ghost text-xs px-3 py-2"
+                  onClick={() => setEditingPackage((current: any) => ({ ...current, features: [...(Array.isArray(current.features) ? current.features : []), ''] }))}
+                >+ Tambah Fitur</button>
+              </div>
+              {(Array.isArray(editingPackage.features) ? editingPackage.features : []).map((feature: string, index: number) => (
+                <div key={index} className="flex items-center gap-2">
+                  <span className="text-[11px] text-slate-500 w-5 text-center shrink-0">{index + 1}.</span>
+                  <input
+                    className="inp min-w-0 flex-1 text-xs"
+                    value={feature}
+                    onChange={(e) => setEditingPackage((current: any) => ({ ...current, features: current.features.map((item: string, i: number) => i === index ? e.target.value : item) }))}
+                    placeholder="Tulis fitur paket…"
+                  />
+                  <button
+                    type="button"
+                    className="ghost px-3 py-2 text-rose-300"
+                    aria-label="Hapus fitur"
+                    onClick={() => setEditingPackage((current: any) => ({ ...current, features: current.features.filter((_: string, i: number) => i !== index) }))}
+                  >✕</button>
+                </div>
+              ))}
+              <span className="block text-[11px] font-normal text-slate-500">Setiap fitur bisa diubah atau dihapus sendiri. Tambahkan baris baru jika diperlukan.</span>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block space-y-1.5 text-xs font-semibold text-slate-300">
                 Status
