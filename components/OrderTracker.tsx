@@ -27,7 +27,6 @@ export default function OrderTracker() {
   const [activeInvoice, setActiveInvoice] = useState<Order | null>(null)
   const [celebrationOrder, setCelebrationOrder] = useState<Order | null>(null)
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
-  const [videoDuration, setVideoDuration] = useState('Memuat durasi…')
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,15 +52,7 @@ export default function OrderTracker() {
   }
 
   function openDownloadCelebration(order: Order) {
-    setVideoDuration('Memuat durasi…')
     setCelebrationOrder(order)
-  }
-
-  function formatVideoDuration(seconds: number) {
-    if (!Number.isFinite(seconds) || seconds < 0) return '—:—'
-    const minutes = Math.floor(seconds / 60)
-    const remainingSeconds = Math.floor(seconds % 60)
-    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
   }
 
   async function confirmReceived(order: Order) {
@@ -273,12 +264,9 @@ export default function OrderTracker() {
                 autoPlay
                 playsInline
                 preload="metadata"
-                onLoadedMetadata={(event) => setVideoDuration(formatVideoDuration(event.currentTarget.duration))}
                 aria-label="Video ucapan terima kasih Sonic dan Shadow, diputar berulang"
               />
             </div>
-            <p className="mt-3 text-xs font-semibold text-sky-200">⟳ Diputar berulang · Durasi {videoDuration}</p>
-            <p className="mt-1 text-xs text-slate-400">Video berjalan otomatis dan tidak menyediakan kontrol untuk melompat ke bagian lain.</p>
             <h3 className="mt-4 text-2xl font-black text-white sm:text-3xl">YEAY, {celebrationOrder.customer}! 💙</h3>
             <p className="mt-2 text-sm font-semibold text-slate-200 sm:text-base">Terima kasih sudah mempercayakan karyamu kepada PAIIZENN.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
