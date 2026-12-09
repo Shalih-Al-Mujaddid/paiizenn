@@ -76,7 +76,13 @@ drop policy if exists s_read on settings;
 create policy s_read on settings for select using (true);
 
 drop policy if exists s_write on settings;
-create policy s_write on settings for all using (is_admin()) with check (is_admin());
+drop policy if exists s_insert on settings;
+drop policy if exists s_update on settings;
+drop policy if exists s_delete on settings;
+
+create policy s_insert on settings for insert with check (is_admin());
+create policy s_update on settings for update using (is_admin()) with check (is_admin());
+create policy s_delete on settings for delete using (is_admin());
 
 drop policy if exists p_read on packages;
 create policy p_read on packages for select using (status = 'active' or is_admin());
@@ -100,7 +106,7 @@ drop policy if exists o_del on orders;
 create policy o_del on orders for delete using (is_owner());
 
 drop policy if exists a_self on admins;
-create policy a_self on admins for select using (user_id = auth.uid());
+create policy a_self on admins for select using (user_id = (select auth.uid()));
 
 -- Pesanan publik dimasukkan lewat /api/orders (service role, harga dihitung di server).
 
