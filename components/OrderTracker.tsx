@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from 'react'
 import { rp, CONFIRM } from '@/lib/db'
-import ThankYouAnimation from '@/components/ThankYouAnimation'
 
 type Order = {
   id: string
@@ -229,7 +228,7 @@ export default function OrderTracker() {
                     <div className="min-w-0 flex-1">
                       <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
                       <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Sonic siap mengantarkan hasil editmu!</p>
-                      <p className="mt-1 text-[11px] text-slate-400">Klik Ambil Pesanan untuk melihat ucapan terima kasih dari Sonic.</p>
+                      <p className="mt-1 text-[11px] text-slate-400">Unduh hasil editmu, lalu konfirmasi jika file sudah kamu terima.</p>
                     </div>
                     <img src="/sonic-blue-fullbody.svg" alt="Sonic biru full-body" className="h-32 w-24 shrink-0 object-contain sm:h-36 sm:w-28" />
                   </div>
@@ -240,14 +239,14 @@ export default function OrderTracker() {
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                     {order.status === 'selesai' && order.final_file_link && !order.customer_received && order.receiptToken && (
                       <button type="button" onClick={() => confirmReceived(order)} disabled={confirmingOrderId === order.id} className="rounded-xl border border-sky-300/25 bg-sky-400/[.08] px-3.5 py-2.5 text-xs font-bold text-sky-100 disabled:opacity-50">
-                        {confirmingOrderId === order.id ? 'Menyimpan…' : '✓ Konfirmasi diterima'}
+                        {confirmingOrderId === order.id ? 'Menyimpan…' : '✓ Pesanan Sudah Diterima'}
                       </button>
                     )}
-                    {order.customer_received && <span className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-2.5 text-xs font-semibold text-emerald-300">✓ Sudah diterima</span>}
+                    {order.customer_received && <><span className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-2.5 text-xs font-semibold text-emerald-300">✓ Sudah diterima</span><button type="button" onClick={() => setCelebrationOrder(order)} className="rounded-xl border border-sky-300/25 bg-sky-400/[.08] px-3.5 py-2.5 text-xs font-bold text-sky-100">▶ Putar ucapan</button></>}
                     {order.status === 'selesai' && order.final_file_link && (
-                      <button type="button" onClick={() => openDownloadCelebration(order)} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20">
-                        💙 Ambil pesanan <span aria-hidden="true">↗</span>
-                      </button>
+                      <a href={getDownloadUrl(order.final_file_link)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20">
+                        ⬇ Unduh hasil edit <span aria-hidden="true">↗</span>
+                      </a>
                     )}
                   </div>
                 </div>
@@ -261,14 +260,23 @@ export default function OrderTracker() {
         <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-[#05070d]/[.97] p-4 backdrop-blur-xl">
           <div className="relative w-full max-w-2xl py-6 text-center">
             <span className="inline-block rounded-full border border-sky-400/40 bg-blue-950/70 px-4 py-2 text-[10px] font-black tracking-[.22em] text-sky-200">✨ SPECIAL DELIVERY ✨</span>
-            <ThankYouAnimation />
-            <div className="mx-auto mt-1 flex w-fit max-w-full items-center gap-2 rounded-2xl border border-sky-300/50 bg-blue-900/80 px-5 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-500/20">
-              <span className="text-xl">💬</span> Yeay! Pesananmu sudah sampai!
+            <div className="mt-5 overflow-hidden rounded-2xl border border-sky-300/25 bg-black shadow-2xl shadow-blue-500/20">
+              <video
+                key={celebrationOrder.id}
+                className="aspect-video w-full bg-black object-contain"
+                src="/videos/sonic-shadow-thank-you.mp4"
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                aria-label="Video ucapan terima kasih Sonic dan Shadow"
+              />
             </div>
+            <p className="mt-3 text-xs text-slate-400">Jika suara belum terdengar otomatis, tekan tombol putar pada video dan pastikan volume aktif.</p>
             <h3 className="mt-4 text-2xl font-black text-white sm:text-3xl">YEAY, {celebrationOrder.customer}! 💙</h3>
             <p className="mt-2 text-sm font-semibold text-slate-200 sm:text-base">Terima kasih sudah mempercayakan karyamu kepada PAIIZENN.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <a href={getDownloadUrl(celebrationOrder.final_file_link || '')} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Lanjut unduh video final</a>
+              <a href={getDownloadUrl(celebrationOrder.final_file_link || '')} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Unduh hasil edit</a>
               <button type="button" onClick={() => { window.speechSynthesis?.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
             </div>
           </div>
