@@ -1230,11 +1230,14 @@ function PackagesTab({ say, role }: any) {
     setSaving(true)
     try {
       const result = editingPackage.id
-        ? await db.from('packages').update(payload).eq('id', editingPackage.id)
-        : await db.from('packages').insert(payload)
+        ? await db.from('packages').update(payload).eq('id', editingPackage.id).select('id').maybeSingle()
+        : await db.from('packages').insert(payload).select('id').single()
 
       if (result.error) throw result.error
-      say(editingPackage.id ? 'Paket berhasil diperbarui.' : 'Paket baru berhasil ditambahkan.')
+      if (!result.data?.id) {
+        throw new Error('Tidak ada baris paket yang berhasil diubah. Periksa izin UPDATE/RLS admin pada tabel packages.')
+      }
+      say(editingPackage.id ? 'Paket berhasil diperbarui dan diverifikasi di database.' : 'Paket baru berhasil ditambahkan dan diverifikasi di database.')
       setEditingPackage(null)
       await load()
     } catch (err: any) {
