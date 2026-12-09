@@ -235,9 +235,13 @@ export default function OrderTracker() {
                     )}
                     {order.customer_received && <><span className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-2.5 text-xs font-semibold text-emerald-300">✓ Sudah diterima</span><button type="button" onClick={() => setCelebrationOrder(order)} className="rounded-xl border border-sky-300/25 bg-sky-400/[.08] px-3.5 py-2.5 text-xs font-bold text-sky-100">▶ Putar ucapan</button></>}
                     {order.status === 'selesai' && order.final_file_link && (
-                      <a href={getDownloadUrl(order.final_file_link)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20">
-                        ⬇ Unduh hasil edit <span aria-hidden="true">↗</span>
-                      </a>
+                      <button
+                        type="button"
+                        onClick={() => openDownloadCelebration(order)}
+                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20"
+                      >
+                        ✨ Lihat ucapan &amp; unduh hasil <span aria-hidden="true">↗</span>
+                      </button>
                     )}
                   </div>
                 </div>
