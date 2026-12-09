@@ -29,8 +29,9 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
     window.location.href = `/pesan?paket=${encodeURIComponent(pkgId)}`
   }
 
-  // Feature bullets generator based on category/price
+  // Utamakan fitur yang tersimpan pada data paket; fallback menjaga kompatibilitas data lama.
   const getFeatures = (p: any) => {
+    if (Array.isArray(p.features) && p.features.length > 0) return p.features
     if (p.category === 'Foto') {
       return [
         'Peningkatan Resolusi & Ketajaman AI',
