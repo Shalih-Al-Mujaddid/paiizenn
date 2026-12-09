@@ -9,7 +9,7 @@ export default function FloatingWhatsApp({ whatsapp }: { whatsapp: string }) {
   return (
     <div className="fixed right-3 sm:right-6 bottom-[calc(env(safe-area-inset-bottom)+12px)] sm:bottom-6 z-50 flex flex-col items-end">
       {isOpen && (
-        <div className="mb-3 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl p-4 glass-panel border border-cyan-500/30 shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="mb-3 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl p-4 glass-panel border border-cyan-500/30 shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
