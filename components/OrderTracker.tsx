@@ -51,9 +51,11 @@ export default function OrderTracker() {
       if (!response.ok) throw new Error(data.error || 'Gagal mencari data pesanan.')
 
       // Hindari kartu ganda jika respons lama/duplikat pernah tersimpan di cache.
-      const freshOrders = Array.isArray(data.orders) ? data.orders : []
-      const uniqueOrders = Array.from(
-        new Map(freshOrders.map((order: Order) => [order.id, order])).values()
+      const freshOrders: Order[] = Array.isArray(data.orders) ? (data.orders as Order[]) : []
+      const uniqueOrders: Order[] = Array.from(
+        new Map<string, Order>(
+          freshOrders.map((order): [string, Order] => [order.id, order])
+        ).values()
       )
       setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
