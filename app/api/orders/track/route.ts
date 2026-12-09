@@ -86,6 +86,11 @@ export async function GET(req: Request) {
 
   try {
     const db = createClient(supabaseUrl, serviceKey, {
+      // Pastikan query API selalu membaca status terbaru dari Supabase,
+      // tanpa Next.js Data Cache atau cache fetch perantara.
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+      },
       auth: { persistSession: false },
     })
 
