@@ -29,9 +29,8 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
     window.location.href = `/pesan?paket=${encodeURIComponent(pkgId)}`
   }
 
-  // Utamakan fitur yang tersimpan pada data paket; fallback menjaga kompatibilitas data lama.
+  // Pertahankan daftar fitur dan ritme kartu seperti desain katalog sebelumnya.
   const getFeatures = (p: any) => {
-    if (Array.isArray(p.features) && p.features.length > 0) return p.features
     if (p.category === 'Foto') {
       return [
         'Peningkatan Resolusi & Ketajaman AI',
@@ -92,13 +91,13 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                   : 'glass-panel border-white/10 hover:border-sky-400/50 hover:shadow-xl hover:shadow-blue-500/10'
               }`}
             >
+              {isFeatured && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md whitespace-nowrap z-10">
+                  ⭐ Paling Populer
+                </div>
+              )}
+
               <div>
-                {isFeatured && (
-                  <div className="mb-3 flex items-center gap-2 rounded-xl border border-amber-300/50 bg-amber-400/15 px-3 py-2 text-amber-200 shadow-[0_0_18px_rgba(251,191,36,0.12)]">
-                    <span className="text-base leading-none">⭐</span>
-                    <span className="text-xs font-black uppercase tracking-[0.12em]">Paling Populer</span>
-                  </div>
-                )}
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <span className="text-xs uppercase tracking-wider font-bold px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
                     {displayCategory(x.category)}
