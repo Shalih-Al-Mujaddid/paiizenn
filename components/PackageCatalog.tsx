@@ -29,8 +29,16 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
     window.location.href = `/pesan?paket=${encodeURIComponent(pkgId)}`
   }
 
-  // Pertahankan daftar fitur dan ritme kartu seperti desain katalog sebelumnya.
-  const getFeatures = (p: any) => {
+  // Gunakan fitur dari database agar perubahan admin tampil di katalog pelanggan.
+  // Fallback hanya dipakai untuk data lama yang belum memiliki kolom features.
+  const getFeatures = (p: any): string[] => {
+    if (Array.isArray(p.features)) {
+      return p.features
+        .filter((feature: unknown): feature is string => typeof feature === 'string')
+        .map((feature: string) => feature.trim())
+        .filter(Boolean)
+    }
+
     if (p.category === 'Foto') {
       return [
         'Peningkatan Resolusi & Ketajaman AI',
@@ -47,7 +55,6 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
         'Revisi Fleksibel sampai Cocok',
       ]
     }
-    // Default video
     return [
       'Pemotongan & Ritme Dinamis',
       'Color Grading Sinematik',
