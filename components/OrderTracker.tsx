@@ -53,15 +53,6 @@ export default function OrderTracker() {
 
   function openDownloadCelebration(order: Order) {
     setCelebrationOrder(order)
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const message = new SpeechSynthesisUtterance(
-      `Yeay, pesanan ${order.customer} sudah siap! Terima kasih sudah mempercayakan karya kamu kepada Paiizenn. Silakan unduh hasil editnya ya!`
-    )
-    message.lang = 'id-ID'
-    message.rate = 0.94
-    message.pitch = 1.08
-    window.speechSynthesis.speak(message)
   }
 
   async function confirmReceived(order: Order) {
