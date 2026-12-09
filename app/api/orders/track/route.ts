@@ -105,8 +105,13 @@ export async function GET(req: Request) {
     }
 
     const enriched = (data || []).map(enrichOrder)
+    const { data: qrisSetting } = await db
+      .from('settings')
+      .select('value')
+      .eq('key', 'qris_image')
+      .maybeSingle()
 
-    return NextResponse.json({ orders: enriched })
+    return NextResponse.json({ orders: enriched, qrisImage: qrisSetting?.value || '' })
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || 'Terjadi kesalahan sistem' },
