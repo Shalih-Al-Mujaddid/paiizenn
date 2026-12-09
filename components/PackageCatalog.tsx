@@ -71,7 +71,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                 : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white border border-white/5'
             }`}
           >
-            {cat}
+            {displayCategory(cat)}
           </button>
         ))}
       </div>
