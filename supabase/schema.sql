@@ -16,7 +16,9 @@ create table if not exists packages (
   description text not null default '',
   price integer check (price >= 0),
   status text not null default 'active' check (status in ('active', 'inactive', 'archived')),
-  sort int not null default 0
+  sort int not null default 0,
+  features text[] not null default '{}',
+  is_popular boolean not null default false
 );
 
 -- 3. Tabel Orders
@@ -120,14 +122,14 @@ insert into settings (key, value) values
   ('qris_note', 'Kirimkan struk / screenshot m-Banking agar pesanan langsung kami verifikasi.')
 on conflict (key) do nothing;
 
-insert into packages (name, category, description, price, sort) values
-  ('1 video', 'Video', 'Edit untuk 1 video', 5000, 1),
-  ('Kolaborasi 2 orang', 'Video', 'Edit video kolaborasi 2 orang', 8000, 2),
-  ('Kolaborasi 3 orang', 'Video', 'Edit video kolaborasi 3 orang', 11000, 3),
-  ('Kolaborasi 4 orang', 'Video', 'Edit video kolaborasi 4 orang', 13000, 4),
-  ('Kolaborasi 5 orang', 'Video', 'Edit video kolaborasi 5 orang', 15000, 5),
-  ('HD Foto', 'Foto', 'Peningkatan kualitas foto', null, 6),
-  ('Desain/Edit Logo', 'Desain', 'Desain atau edit logo', null, 7)
+insert into packages (name, category, description, price, sort, is_popular) values
+  ('1 video', 'Video', 'Edit untuk 1 video', 5000, 1, true),
+  ('Kolaborasi 2 orang', 'Video', 'Edit video kolaborasi 2 orang', 8000, 2, true),
+  ('Kolaborasi 3 orang', 'Video', 'Edit video kolaborasi 3 orang', 11000, 3, true),
+  ('Kolaborasi 4 orang', 'Video', 'Edit video kolaborasi 4 orang', 13000, 4, true),
+  ('Kolaborasi 5 orang', 'Video', 'Edit video kolaborasi 5 orang', 15000, 5, true),
+  ('HD Foto', 'Foto', 'Peningkatan kualitas foto', null, 6, false),
+  ('Desain/Edit Logo', 'Desain', 'Desain atau edit logo', null, 7, true)
 on conflict do nothing;
 
 -- 9. Setup Admin Pertama:
