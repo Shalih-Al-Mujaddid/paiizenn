@@ -145,7 +145,7 @@ export default function AIChatAssistant() {
   return (
     <div className="fixed left-3 sm:left-6 bottom-[calc(env(safe-area-inset-bottom)+12px)] sm:bottom-6 z-[60] flex flex-col items-start">
       {isOpen && (
-        <section className="mb-3 w-[min(92vw,25rem)] max-w-[calc(100vw-24px)] h-[min(590px,calc(100dvh-env(safe-area-inset-bottom)-104px))] rounded-[1.7rem] glass-panel border border-cyan-400/30 shadow-[0_25px_80px_rgba(2,132,199,.22)] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200" aria-label="Chat asisten virtual ZEN">
+        <section className="mb-3 w-[min(92vw,25rem)] max-w-[calc(100vw-24px)] h-[min(590px,calc(100dvh-112px))] rounded-[1.7rem] glass-panel border border-cyan-400/30 shadow-[0_25px_80px_rgba(2,132,199,.22)] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200" aria-label="Chat asisten virtual ZEN">
           <header className="px-4 py-3 bg-gradient-to-r from-slate-950 via-blue-950 to-cyan-950 border-b border-cyan-300/15 flex items-center gap-3">
             <ZenAvatar compact speaking={speaking} />
             <div className="min-w-0 flex-1">
