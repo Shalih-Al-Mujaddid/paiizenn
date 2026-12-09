@@ -23,7 +23,7 @@ export async function getSiteData() {
       { data: rowsPackages, error: dbPackagesError },
     ] = await Promise.all([
       db.from('settings').select('key,value'),
-      db.from('packages').select('*').eq('status', 'active').order('sort'),
+      db.from('packages').select('*').eq('status', 'active').order('created_at', { ascending: true }).order('id', { ascending: true }),
     ])
 
     if (settingsError) {
