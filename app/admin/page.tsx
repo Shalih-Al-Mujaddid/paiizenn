@@ -7,22 +7,13 @@ import { anon, rp, isSupabaseConfigured } from '@/lib/db'
 const db = anon()
 
 const FIELDS = [
-  ['brand', 'Nama Brand / Studio'],
-  ['tagline', 'Slogan / Tagline'],
-  ['hero_title', 'Judul Utama (Hero Headline)'],
-  ['hero_desc', 'Deskripsi Layanan (Hero Subtitle)'],
-  ['cta', 'Teks Tombol Aksi (CTA)'],
-  ['whatsapp', 'Nomor WhatsApp Admin (format: 6288242311963)'],
-  [
-    'wa_template',
-    'Template Pesanan WhatsApp ({nama} {paket} {jumlah} {total} {link} {catatan})',
-  ],
-  ['bank_bca', 'Rekening Bank BCA (contoh: 1234-5678-90 a.n PAIIZENN Creative)'],
-  ['bank_dana', 'Nomor E-Wallet / DANA / QRIS (contoh: 0882-4231-1963 a.n PAIIZENN)'],
-  ['qris_note', 'Petunjuk / Catatan Pembayaran QRIS & Transfer'],
-  ['footer', 'Teks Footer Hak Cipta'],
-  ['accent', 'Warna Aksen Hex (contoh: #22d3ee)'],
-  ['announcement', 'Teks Pengumuman Banner (Kosongkan bila tidak ada)'],
+  ['brand', 'Nama Brand'],
+  ['tagline', 'Slogan'],
+  ['hero_title', 'Judul Utama Website'],
+  ['hero_desc', 'Deskripsi Singkat'],
+  ['whatsapp', 'Nomor WhatsApp Admin'],
+  ['announcement', 'Pengumuman Banner'],
+  ['footer', 'Teks Footer'],
 ]
 
 export default function Admin() {
@@ -1446,6 +1437,8 @@ function PackagesTab({ say, role }: any) {
 // TAB 3: SETTINGS EDITOR
 function SettingsTab({ say }: any) {
   const [vals, setVals] = useState<Record<string, string>>({})
+  const [qrisFile, setQrisFile] = useState<File | null>(null)
+  const [qrisPreview, setQrisPreview] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
@@ -1453,11 +1446,15 @@ function SettingsTab({ say }: any) {
     async function loadSettings() {
       try {
         const { data, error } = await db.from('settings').select('key,value')
-        if (!error && data && data.length > 0) {
-          setVals(Object.fromEntries(data.map((r: any) => [r.key, r.value])))
+        if (error) throw error
+        if (data?.length) {
+          const next = Object.fromEntries(data.map((r: any) => [r.key, r.value]))
+          setVals(next)
+          setQrisPreview(next.qris_image || '')
         }
       } catch (err: any) {
         console.warn('Load settings error:', err)
+        say('Gagal memuat pengaturan: ' + (err.message || 'Periksa koneksi database.'))
       } finally {
         setLoading(false)
       }
@@ -1468,11 +1465,45 @@ function SettingsTab({ say }: any) {
   async function handleSave() {
     if (loading || saving) return
     setSaving(true)
-    const { error } = await db
-      .from('settings')
-      .upsert(FIELDS.map(([key]) => ({ key, value: vals[key] || '' })))
-    setSaving(false)
-    say(error ? 'Gagal menyimpan: ' + error.message : 'Pengaturan website berhasil diperbarui!')
+    try {
+      let nextVals = { ...vals }
+
+      if (qrisFile) {
+        const { data: sessionData, error: sessionError } = await db.auth.getSession()
+        if (sessionError || !sessionData.session?.access_token) {
+          throw new Error('Sesi admin berakhir. Silakan login kembali.')
+        }
+
+        const formData = new FormData()
+        formData.append('file', qrisFile)
+        const uploadResponse = await fetch('/api/admin/qris', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+          body: formData,
+        })
+        const uploadData = await uploadResponse.json()
+        if (!uploadResponse.ok || !uploadData.url) {
+          throw new Error(uploadData.error || 'Gagal mengunggah QRIS.')
+        }
+        nextVals.qris_image = uploadData.url
+      }
+
+      const rows = [
+        ...FIELDS.map(([key]) => ({ key, value: nextVals[key] || '' })),
+        { key: 'qris_image', value: nextVals.qris_image || '' },
+      ]
+      const { error } = await db.from('settings').upsert(rows, { onConflict: 'key' })
+      if (error) throw error
+
+      setVals(nextVals)
+      setQrisPreview(nextVals.qris_image || '')
+      setQrisFile(null)
+      say('Pengaturan website dan QRIS berhasil disimpan!')
+    } catch (err: any) {
+      say('Gagal menyimpan: ' + (err.message || 'Terjadi kesalahan.'))
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) {
@@ -1482,19 +1513,17 @@ function SettingsTab({ say }: any) {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-white">Pengaturan Umum Website</h2>
-        <p className="text-xs text-slate-400">
-          Ubah judul hero, nomor WhatsApp tujuan, teks tombol, dan template pesan secara instan.
-        </p>
+        <h2 className="text-xl font-bold text-white">Pengaturan Website</h2>
+        <p className="text-xs text-slate-400">Atur informasi utama website dan unggah QRIS pembayaran.</p>
       </div>
 
       <div className="grid gap-4">
         {FIELDS.map(([k, label]) => (
           <label key={k} className="grid gap-1.5 text-xs font-semibold text-slate-300">
             <span>{label}</span>
-            {k === 'wa_template' || k === 'hero_desc' ? (
+            {k === 'hero_desc' || k === 'announcement' ? (
               <textarea
-                className="inp font-mono text-xs"
+                className="inp text-xs"
                 rows={3}
                 value={vals[k] || ''}
                 onChange={(e) => setVals({ ...vals, [k]: e.target.value })}
@@ -1510,8 +1539,48 @@ function SettingsTab({ say }: any) {
         ))}
       </div>
 
+      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 className="text-sm font-bold text-white">QRIS Pembayaran</h3>
+          <p className="text-xs text-slate-400 mt-1">Unggah satu gambar QRIS. Gambar ini akan disimpan dan bisa digunakan pada halaman pembayaran.</p>
+        </div>
+
+        {qrisPreview ? (
+          <div className="rounded-xl border border-white/10 bg-black/30 p-3 flex justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qrisPreview} alt="QRIS pembayaran PAIIZENN" className="max-h-64 max-w-full object-contain rounded-lg" />
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-white/20 p-8 text-center text-xs text-slate-400">
+            QRIS belum diunggah.
+          </div>
+        )}
+
+        <label className="block text-xs font-semibold text-slate-300 space-y-2">
+          <span>Pilih foto QRIS</span>
+          <input
+            className="inp w-full"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              const file = e.target.files?.[0] || null
+              if (!file) return
+              if (file.size > 5 * 1024 * 1024) {
+                say('Ukuran gambar maksimal 5 MB.')
+                e.target.value = ''
+                return
+              }
+              setQrisFile(file)
+              setQrisPreview(URL.createObjectURL(file))
+            }}
+          />
+          <span className="block text-[11px] font-normal text-slate-500">Format JPG, PNG, atau WebP. Maksimal 5 MB.</span>
+        </label>
+        {qrisFile && <p className="text-xs text-cyan-300">Gambar baru dipilih: {qrisFile.name}. Klik Simpan Perubahan untuk mengunggahnya.</p>}
+      </section>
+
       <button className="btn px-6 py-3 font-bold text-sm" disabled={saving} onClick={handleSave}>
-        {saving ? 'Menyimpan Pengaturan…' : 'Simpan Perubahan'}
+        {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
       </button>
     </div>
   )
