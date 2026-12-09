@@ -674,6 +674,130 @@ function OrdersTab({ say, role }: any) {
         </div>
       </div>
 
+      {/* Mobile Order Cards */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="glass-panel rounded-2xl border border-white/10 p-6 text-center text-sm text-slate-400">
+            Memuat data pesanan…
+          </div>
+        ) : filteredOrders.length === 0 ? (
+          <div className="glass-panel rounded-2xl border border-white/10 p-6 text-center text-sm text-slate-400">
+            Belum ada pesanan yang cocok.
+          </div>
+        ) : filteredOrders.map((o) => {
+          const meta = getOrderMeta(o)
+          const cleanPhone = meta.phone ? cleanPhoneForWa(meta.phone) : ''
+          return (
+            <article key={o.id} className="glass-panel rounded-2xl border border-white/10 p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] text-slate-500">
+                    {new Date(o.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                  <h3 className="mt-1 text-sm font-bold text-white break-words">{o.customer}</h3>
+                  {meta.phone && (
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] text-slate-400">{meta.phone}</span>
+                      <a
+                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Halo Kak ${o.customer}, kami dari tim PAIIZENN terkait pesanan edit video paket *${o.package_name}*...`)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[10px] font-bold text-emerald-400"
+                      >💬 Chat WA</a>
+                    </div>
+                  )}
+                </div>
+                <span className="shrink-0 rounded-lg border border-cyan-500/20 bg-cyan-950/40 px-2.5 py-1 text-xs font-bold text-cyan-300">
+                  {o.needs_confirmation ? 'Konfirmasi' : rp(o.total)}
+                </span>
+              </div>
+
+              <div className="rounded-xl bg-white/[0.035] p-3">
+                <p className="text-xs font-semibold text-slate-200">{o.package_name}</p>
+                <p className="mt-0.5 text-[11px] text-slate-400">{o.qty}x item</p>
+                {meta.addons.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {meta.addons.map((ad: any, idx: number) => (
+                      <span key={idx} className="rounded-md border border-cyan-500/30 bg-cyan-950/80 px-1.5 py-0.5 text-[10px] text-cyan-300">
+                        {ad.name || ad}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {getProofUrl(o) ? (
+                  <button onClick={() => setSelectedProof(getProofUrl(o))} className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-left text-[11px] font-semibold text-emerald-300">
+                    🧾 Lihat Bukti TF
+                  </button>
+                ) : (
+                  <div className="rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-[11px] text-slate-500">Belum ada bukti TF</div>
+                )}
+                {o.ref_link ? (
+                  <a href={o.ref_link.startsWith('http') ? o.ref_link : `https://${o.ref_link}`} target="_blank" rel="noreferrer" className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-[11px] font-semibold text-cyan-300">
+                    📁 Buka Bahan
+                  </a>
+                ) : (
+                  <div className="rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-[11px] text-slate-500">Belum ada bahan</div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {meta.finalFile ? (
+                  <>
+                    <a href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`} target="_blank" rel="noreferrer" className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-[11px] font-bold text-cyan-300">
+                      🎬 Unduh Final
+                    </a>
+                    <button
+                      onClick={() => {
+                        setEditingDelivery({ id: o.id, customer: o.customer, packageName: o.package_name, phone: meta.phone, currentLink: meta.finalFile })
+                        setInputDeliveryLink(meta.finalFile)
+                      }}
+                      className="rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300"
+                    >Ganti Link</button>
+                    {meta.phone && (
+                      <button
+                        onClick={() => {
+                          const message = `Halo Kak ${o.customer}! 🎬\\n\\nPesanan edit video *${o.package_name}* Kakak telah SELESAI dikerjakan! 🎉\\n\\nLink unduhan file resolusi penuh:\\n${meta.finalFile}\\n\\nTerima kasih banyak telah mempercayakan project Anda kepada PAIIZENN! 🙏`
+                          window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank')
+                        }}
+                        className="rounded-lg border border-emerald-500/20 px-3 py-2 text-[11px] font-semibold text-emerald-400"
+                      >🔔 Notif WA</button>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setEditingDelivery({ id: o.id, customer: o.customer, packageName: o.package_name, phone: meta.phone, currentLink: '' })
+                      setInputDeliveryLink('')
+                    }}
+                    className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-semibold text-slate-200"
+                  >+ Set Link Final</button>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+                <label className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-slate-400">
+                  Status
+                  <select className="inp min-h-[36px] min-w-0 flex-1 text-xs" value={o.status} onChange={(e) => updateStatus(o.id, e.target.value)}>
+                    <option value="baru">⏳ Baru</option>
+                    <option value="diproses">⚙️ Diproses</option>
+                    <option value="selesai">✅ Selesai</option>
+                    <option value="dibatalkan">❌ Dibatalkan</option>
+                  </select>
+                </label>
+                {role === 'owner' && (
+                  <button onClick={() => deleteOrder(o.id)} className="rounded-lg border border-rose-500/20 px-3 py-2 text-[11px] font-semibold text-rose-400">
+                    Hapus
+                  </button>
+                )}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+
       {/* Orders Table */}
       <div className="glass-panel rounded-xl border border-white/10 overflow-hidden shadow-lg">
         <div className="overflow-x-auto">
