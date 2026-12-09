@@ -6,6 +6,12 @@ if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
   globalThis.WebSocket = class WebSocket {}
 }
 
+// Pastikan request Supabase selalu membaca data terbaru.
+// Next.js dapat membungkus fetch untuk caching; cache: 'no-store' menonaktifkannya
+// untuk seluruh request yang dibuat oleh client Supabase ini.
+const fetchNoStore: typeof fetch = (input, init) =>
+  fetch(input, { ...init, cache: 'no-store' })
+
 export const formatSupabaseUrl = (url: string | undefined): string => {
   if (!url) return ''
   let cleaned = url.trim()
@@ -33,6 +39,9 @@ export const anon = (): SupabaseClient => {
   const key = isSupabaseConfigured ? supabaseAnonKey : 'placeholder'
 
   clientInstance = createClient(url, key, {
+    global: {
+      fetch: fetchNoStore,
+    },
     auth: {
       persistSession: typeof window !== 'undefined',
       autoRefreshToken: typeof window !== 'undefined',
