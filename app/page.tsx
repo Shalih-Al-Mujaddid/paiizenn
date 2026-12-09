@@ -13,7 +13,7 @@ const shortcuts = [
 ]
 
 export default async function Home() {
-  const { settings, packages } = await getSiteData()
+  const { settings, packages, packagesError } = await getSiteData()
   return <SitePage brand={settings.brand} whatsapp={settings.whatsapp}>
     {settings.announcement && <div className="mb-6 rounded-xl border border-blue-400/20 bg-blue-950/30 px-4 py-3 text-center text-sm text-sky-200">{settings.announcement}</div>}
     <section className="sonic-hero home-hero relative min-h-[420px] sm:min-h-[470px] p-6 sm:p-12 flex items-center">
@@ -51,7 +51,7 @@ export default async function Home() {
         <h2 className="text-2xl sm:text-3xl font-black text-white mt-3">Layanan & Harga</h2>
         <p className="text-sm text-slate-400 mt-2">Paket dan harga terbaru dari PAIIZENN.</p>
       </div>
-      <PackageCatalog packages={packages} />
+      <PackageCatalog packages={packages} packagesError={packagesError} />
       <div className="text-center mt-7">
         <Link href="/layanan" className="ghost inline-flex px-5 py-3 rounded-xl">Lihat Semua Layanan ↗</Link>
       </div>
