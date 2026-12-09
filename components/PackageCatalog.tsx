@@ -82,7 +82,7 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
       {/* Grid of Packages */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {filteredPackages.map((x: any) => {
-          const isFeatured = x.is_popular === true
+          const isFeatured = x.is_popular === true || String(x.is_popular).toLowerCase() === 'true'
           return (
             <div
               key={x.id}
@@ -92,17 +92,18 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
                   : 'glass-panel border-white/10 hover:border-sky-400/50 hover:shadow-xl hover:shadow-blue-500/10'
               }`}
             >
-              {isFeatured && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
-                  ⭐ Paling Populer
-                </div>
-              )}
-
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                  <span className="text-xs uppercase tracking-wider font-bold px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
-                    {displayCategory(x.category)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs uppercase tracking-wider font-bold px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
+                      {displayCategory(x.category)}
+                    </span>
+                    {isFeatured && (
+                      <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-md">
+                        ⭐ Paling Populer
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs text-slate-400">Garansi Revisi</span>
                 </div>
 
