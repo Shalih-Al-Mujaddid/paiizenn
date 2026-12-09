@@ -11,6 +11,9 @@ export default function PackageCatalog({ packages }: { packages: any[] }) {
     ...Array.from(new Set(packages.map((p) => p.category || 'Video'))),
   ]
 
+  const displayCategory = (category: string) =>
+    category === 'Desain' ? 'Order AM' : category
+
   const filteredPackages =
     activeCategory === 'Semua'
       ? packages
