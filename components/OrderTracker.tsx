@@ -255,7 +255,7 @@ export default function OrderTracker() {
               <video
                 key={celebrationOrder.id}
                 className="aspect-video w-full bg-black object-contain"
-                src="/videos/sonic-shadow-thank-you.mp4"
+                src="/videos/gemini_generated_video_66fd882b.mp4"
                 controls
                 autoPlay
                 playsInline
