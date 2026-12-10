@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { rp, CONFIRM } from '@/lib/db'
+import { anon, rp, CONFIRM } from '@/lib/db'
 
 export interface AddOnItem {
   id: string
@@ -73,9 +73,13 @@ export default function OrderForm({
   const [step, setStep] = useState(0)
   const [err, setErr] = useState('')
   const [highlighted, setHighlighted] = useState(false)
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [uploadSession, setUploadSession] = useState<{ orderId: string; uploadToken: string; files: File[] } | null>(null)
+  const [uploadProgress, setUploadProgress] = useState('')
 
   const [orderSuccess, setOrderSuccess] = useState<{
     url: string
+    orderId: string
     customer: string
     customerPhone: string
     packageName: string
@@ -125,6 +129,53 @@ export default function OrderForm({
     )
   }
 
+  async function uploadOrderFiles(orderId: string, uploadToken: string, files: File[]) {
+    const failed: File[] = []
+    for (let index = 0; index < files.length; index++) {
+      const file = files[index]
+      setUploadProgress(`Mengunggah bahan ${index + 1}/${files.length}: ${file.name}`)
+      try {
+        const signResponse = await fetch('/api/orders/files/sign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId,
+            uploadToken,
+            fileName: file.name,
+            contentType: file.type,
+          }),
+        })
+        const signed = await signResponse.json()
+        if (!signResponse.ok) throw new Error(signed.error || 'Gagal menyiapkan unggahan.')
+        const { error } = await anon().storage
+          .from('order-uploads')
+          .uploadToSignedUrl(signed.path, signed.token, file, {
+            contentType: file.type,
+            upsert: false,
+          })
+        if (error) throw error
+      } catch (error) {
+        console.error('Order file upload failed:', error)
+        failed.push(file, ...files.slice(index + 1))
+        break
+      }
+    }
+    setUploadProgress('')
+    return failed
+  }
+
+  async function retryPendingUploads() {
+    if (!uploadSession) return
+    const remaining = await uploadOrderFiles(uploadSession.orderId, uploadSession.uploadToken, uploadSession.files)
+    if (remaining.length) {
+      setUploadSession({ ...uploadSession, files: remaining })
+    } else {
+      setUploadSession(null)
+      setSelectedFiles([])
+      setErr('')
+    }
+  }
+
   async function go(e: React.FormEvent) {
     e.preventDefault()
     setErr('')
@@ -154,8 +205,17 @@ export default function OrderForm({
       if (!r.ok) throw new Error(d.error || 'Gagal menyimpan pesanan')
 
       if (d.url) {
+        const orderId = String(d.orderId || d.order?.id || '')
+        const uploadToken = String(d.uploadToken || '')
+        let failedFiles: File[] = []
+        if (selectedFiles.length && orderId && uploadToken) {
+          failedFiles = await uploadOrderFiles(orderId, uploadToken, selectedFiles)
+          setUploadSession(failedFiles.length ? { orderId, uploadToken, files: failedFiles } : null)
+          if (!failedFiles.length) setSelectedFiles([])
+        }
         setOrderSuccess({
           url: d.url,
+          orderId,
           customer: f.customer,
           customerPhone: f.customerPhone,
           packageName: p?.name || 'Paket Layanan',
@@ -257,6 +317,37 @@ export default function OrderForm({
             <span>Catatan singkat <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
             <textarea className="inp" rows={3} maxLength={1000} placeholder="Tulis gaya edit atau arahan khusus jika ada..." value={f.notes} onChange={set('notes')} />
           </label>
+          <label className="grid gap-2 text-sm font-medium text-slate-300">
+            <span>Foto / video bahan edit <span className="text-xs font-normal text-slate-400">(opsional, jumlah bebas)</span></span>
+            <input
+              className="inp text-xs"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm,video/3gpp,video/x-m4v"
+              multiple
+              onChange={(event) => {
+                const incoming = Array.from(event.target.files || [])
+                if (incoming.length) setSelectedFiles((current) => [...current, ...incoming])
+                event.target.value = ''
+              }}
+            />
+            <span className="text-[11px] text-slate-500">Bisa pilih banyak file sekaligus dan menambah file lagi. Format foto dan video umum didukung.</span>
+            {selectedFiles.length > 0 && (
+              <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/20 p-3 grid gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-cyan-200">{selectedFiles.length} file dipilih</span>
+                  <button type="button" className="text-[11px] text-rose-300" onClick={() => setSelectedFiles([])}>Hapus semua</button>
+                </div>
+                <div className="max-h-36 overflow-y-auto grid gap-1.5">
+                  {selectedFiles.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                      <span className="min-w-0 truncate">{file.type.startsWith('video/') ? '🎬' : '🖼️'} {file.name}</span>
+                      <button type="button" className="shrink-0 text-rose-300" aria-label={`Hapus ${file.name}`} onClick={() => setSelectedFiles((current) => current.filter((_, i) => i !== index))}>✕</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </label>
           <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <summary className="cursor-pointer list-none flex items-center justify-between gap-2">
               <span className="text-sm font-bold text-white">✨ Tambahan opsional</span><span className="text-[11px] text-cyan-300">Buka jika perlu</span>
@@ -283,6 +374,7 @@ export default function OrderForm({
             <div className="flex justify-between gap-3"><span className="text-slate-400">Jumlah</span><b className="text-white">{f.qty} item</b></div>
             {f.link&&<div className="flex justify-between gap-3"><span className="text-slate-400">Link bahan</span><span className="text-cyan-300 text-right break-all max-w-[65%]">{f.link}</span></div>}
             {f.notes&&<div className="grid gap-1"><span className="text-slate-400">Catatan</span><span className="text-white whitespace-pre-wrap">{f.notes}</span></div>}
+            {selectedFiles.length>0&&<div className="flex justify-between gap-3"><span className="text-slate-400">Bahan terlampir</span><b className="text-cyan-300">{selectedFiles.length} file</b></div>}
             {selectedAddons.length>0&&<div className="border-t border-white/10 pt-2"><span className="text-slate-400 block mb-1">Tambahan</span>{selectedAddons.map(a=><div key={a.id} className="flex justify-between gap-2 text-cyan-300 text-xs"><span>{a.name}</span><span>+{rp(a.price)}</span></div>)}</div>}
             <div className="border-t border-white/10 pt-3 flex justify-between items-center gap-3"><span className="text-slate-300 font-semibold">Perkiraan total</span><b className="text-xl text-cyan-400">{total==null?CONFIRM:rp(total)}</b></div>
           </div>
@@ -343,6 +435,14 @@ export default function OrderForm({
               </div>
             </div>
 
+            {uploadSession && (
+              <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-left">
+                <p className="text-xs font-bold text-amber-200">Pesanan sudah tercatat, tetapi {uploadSession.files.length} file belum berhasil diunggah.</p>
+                <p className="mt-1 text-[11px] text-slate-400">Periksa koneksi lalu coba unggah ulang. Jangan membuat pesanan baru.</p>
+                {uploadProgress && <p className="mt-2 text-[11px] text-cyan-300">{uploadProgress}</p>}
+                <button type="button" onClick={retryPendingUploads} className="mt-3 w-full rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950">Coba unggah lagi</button>
+              </div>
+            )}
             <div className="flex flex-col gap-2.5">
               <a
                 href={orderSuccess.url}
