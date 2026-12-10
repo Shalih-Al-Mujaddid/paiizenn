@@ -1094,26 +1094,105 @@ function OrdersTab({ say, role }: any) {
       {selectedOrder && (() => {
         const detailMeta = getOrderMeta(selectedOrder)
         const detailNotes = cleanOrderNotes(selectedOrder.notes)
+        const proofUrl = getProofUrl(selectedOrder)
+        const detailStatus = selectedOrder.status || 'baru'
+        const statusLabel: Record<string, string> = {
+          baru: '⏳ Baru',
+          diproses: '⚙️ Diproses',
+          selesai: '✅ Selesai',
+          dibatalkan: '❌ Dibatalkan',
+        }
         return (
           <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" onClick={() => setSelectedOrder(null)}>
-            <section className="glass-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-cyan-400/35 p-5 sm:p-6 text-slate-200 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <section className="glass-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-cyan-400/35 p-4 sm:p-6 text-slate-200 shadow-2xl" onClick={(event) => event.stopPropagation()}>
               <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-                <div><p className="text-[10px] font-black tracking-widest text-cyan-300">DETAIL ORDER PAIIZENN</p><h3 className="mt-1 text-xl font-black text-white">{selectedOrder.customer}</h3><p className="mt-1 text-[11px] text-slate-400">#{String(selectedOrder.id).slice(0, 8).toUpperCase()} · {selectedOrder.created_at ? new Date(selectedOrder.created_at).toLocaleString('id-ID') : 'Tanggal tidak tersedia'}</p></div>
-                <button onClick={() => setSelectedOrder(null)} className="ghost px-3 py-2">✕</button>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black tracking-widest text-cyan-300">DETAIL PESANAN PAIIZENN</p>
+                  <h3 className="mt-1 text-xl font-black text-white break-words">{selectedOrder.customer || 'Pelanggan'}</h3>
+                  <p className="mt-1 text-[11px] text-slate-400">ID: #{String(selectedOrder.id).slice(0, 8).toUpperCase()} · {selectedOrder.created_at ? new Date(selectedOrder.created_at).toLocaleString('id-ID') : 'Tanggal tidak tersedia'}</p>
+                </div>
+                <button onClick={() => setSelectedOrder(null)} className="ghost shrink-0 px-3 py-2" aria-label="Tutup detail">✕</button>
               </div>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Nama pelanggan</p><p className="mt-1 text-sm font-bold text-white">{selectedOrder.customer || '—'}</p></div>
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Nomor WhatsApp</p><p className="mt-1 text-sm font-bold text-white">{detailMeta.phone || '—'}</p>{detailMeta.phone && <a className="mt-1 inline-block text-xs font-bold text-emerald-300" target="_blank" rel="noreferrer" href={`https://wa.me/${cleanPhoneForWa(detailMeta.phone)}`}>Chat pelanggan ↗</a>}</div>
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Paket layanan</p><p className="mt-1 text-sm font-bold text-white">{selectedOrder.package_name || '—'}</p></div>
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Jumlah item</p><p className="mt-1 text-sm font-bold text-white">{selectedOrder.qty ?? 1} item</p></div>
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-[10px] uppercase tracking-wide text-slate-500">Harga per item</p><p className="mt-1 text-sm font-bold text-white">{selectedOrder.unit_price == null ? 'Perlu konfirmasi admin' : rp(selectedOrder.unit_price)}</p></div>
-                <div className="rounded-xl border border-cyan-400/20 bg-cyan-950/20 p-3"><p className="text-[10px] uppercase tracking-wide text-cyan-300">Total pesanan</p><p className="mt-1 text-lg font-black text-cyan-200">{selectedOrder.total == null ? 'Perlu konfirmasi' : rp(selectedOrder.total)}</p></div>
+
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">Nama pelanggan</p>
+                  <p className="mt-1 text-sm font-bold text-white break-words">{selectedOrder.customer || '—'}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">WhatsApp</p>
+                  <p className="mt-1 text-sm font-bold text-white break-all">{detailMeta.phone || '—'}</p>
+                  {detailMeta.phone && <a className="mt-1 inline-block text-xs font-bold text-emerald-300" target="_blank" rel="noreferrer" href={`https://wa.me/${cleanPhoneForWa(detailMeta.phone)}`}>💬 Chat pelanggan ↗</a>}
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">Paket layanan</p>
+                  <p className="mt-1 text-sm font-bold text-white break-words">{selectedOrder.package_name || '—'}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">Jumlah pesanan</p>
+                  <p className="mt-1 text-sm font-bold text-white">{selectedOrder.qty ?? 1} item</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">Harga satuan</p>
+                  <p className="mt-1 text-sm font-bold text-white">{selectedOrder.unit_price == null ? 'Perlu konfirmasi' : rp(selectedOrder.unit_price)}</p>
+                </div>
+                <div className="rounded-xl border border-cyan-400/20 bg-cyan-950/20 p-3">
+                  <p className="text-[10px] uppercase tracking-wide text-cyan-300">Total biaya</p>
+                  <p className="mt-1 text-lg font-black text-cyan-200">{selectedOrder.needs_confirmation || selectedOrder.total == null ? 'Perlu konfirmasi' : rp(selectedOrder.total)}</p>
+                </div>
               </div>
-              <div className="mt-4 space-y-3">
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><p className="text-xs font-bold text-cyan-200">Link referensi konsep</p>{selectedOrder.ref_link ? <a className="mt-1 block break-all text-xs text-cyan-300 underline" href={selectedOrder.ref_link.startsWith('http') ? selectedOrder.ref_link : `https://${selectedOrder.ref_link}`} target="_blank" rel="noreferrer">{selectedOrder.ref_link}</a> : <p className="mt-1 text-xs text-slate-500">Pelanggan tidak memberikan link referensi.</p>}</div>
-                <div className="rounded-xl border border-amber-400/20 bg-amber-950/15 p-3"><p className="text-xs font-bold text-amber-300">Arahan / catatan pelanggan</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{detailNotes || 'Tidak ada catatan tambahan.'}</p></div>
-                <div className="rounded-xl border border-violet-400/20 bg-violet-950/15 p-3"><p className="text-xs font-bold text-violet-200">Bahan foto / video</p><p className="mt-1 text-xs text-slate-300">Buka daftar bahan untuk melihat pratinjau dan mengunduh file asli.</p><button onClick={() => { const order = selectedOrder; setSelectedOrder(null); showOrderFiles(order) }} className="mt-2 rounded-lg bg-violet-400/15 px-3 py-2 text-xs font-bold text-violet-200">🖼️ Lihat Foto / Video Pesanan</button></div>
-                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3"><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold text-white">Status pengerjaan</p><p className="mt-1 text-xs text-slate-400">Status saat ini: <b className="capitalize text-cyan-200">{selectedOrder.status || 'baru'}</b></p></div><select className="inp w-auto text-xs" value={selectedOrder.status || 'baru'} onChange={(event) => { const status = event.target.value; setSelectedOrder({ ...selectedOrder, status }); updateStatus(selectedOrder.id, status) }}><option value="baru">Baru</option><option value="diproses">Diproses</option><option value="selesai">Selesai</option><option value="dibatalkan">Dibatalkan</option></select></div></div>
+
+              {detailMeta.addons.length > 0 && (
+                <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-xs font-bold text-white">Tambahan pesanan</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {detailMeta.addons.map((addon: any, index: number) => (
+                      <span key={index} className="rounded-lg border border-cyan-500/20 bg-cyan-950/40 px-2.5 py-1 text-[11px] text-cyan-200">{addon.name || addon}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-bold text-white">Pembayaran</p>
+                  {proofUrl ? (
+                    <button onClick={() => setSelectedProof(proofUrl)} className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300">🧾 Lihat bukti pembayaran</button>
+                  ) : (
+                    <span className="text-[11px] text-slate-500">Belum ada bukti pembayaran</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-3 space-y-3">
+                <div className="rounded-xl border border-cyan-400/20 bg-cyan-950/15 p-3">
+                  <p className="text-xs font-bold text-cyan-200">Referensi konsep</p>
+                  {selectedOrder.ref_link ? <a className="mt-1 block break-all text-xs text-cyan-300 underline" href={selectedOrder.ref_link.startsWith('http') ? selectedOrder.ref_link : `https://${selectedOrder.ref_link}`} target="_blank" rel="noreferrer">{selectedOrder.ref_link}</a> : <p className="mt-1 text-xs text-slate-500">Pelanggan tidak memberikan link referensi.</p>}
+                </div>
+                <div className="rounded-xl border border-amber-400/20 bg-amber-950/15 p-3">
+                  <p className="text-xs font-bold text-amber-300">Arahan / catatan pelanggan</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{detailNotes || 'Tidak ada catatan tambahan.'}</p>
+                </div>
+                <div className="rounded-xl border border-violet-400/20 bg-violet-950/15 p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div><p className="text-xs font-bold text-violet-200">Bahan foto / video</p><p className="mt-1 text-[11px] text-slate-400">Buka pratinjau atau unduh file asli pelanggan.</p></div>
+                    <button onClick={() => { const order = selectedOrder; setSelectedOrder(null); showOrderFiles(order) }} className="shrink-0 rounded-lg bg-violet-400/15 px-3 py-2 text-[11px] font-bold text-violet-200">🖼️ Lihat bahan</button>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-xs font-bold text-white">Hasil / file final</p>
+                  {detailMeta.finalFile ? (
+                    <a className="mt-1 inline-block break-all text-xs font-semibold text-cyan-300 underline" href={detailMeta.finalFile.startsWith('http') ? detailMeta.finalFile : `https://${detailMeta.finalFile}`} target="_blank" rel="noreferrer">🎬 Buka file final ↗</a>
+                  ) : <p className="mt-1 text-xs text-slate-500">Link hasil edit belum ditambahkan.</p>}
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div><p className="text-xs font-bold text-white">Status pengerjaan</p><p className="mt-1 text-[11px] text-slate-400">Status saat ini: <b className="text-cyan-200">{statusLabel[detailStatus] || detailStatus}</b></p></div>
+                    <select className="inp w-full sm:w-auto text-xs" value={detailStatus} onChange={(event) => { const status = event.target.value; setSelectedOrder({ ...selectedOrder, status }); updateStatus(selectedOrder.id, status) }}>
+                      <option value="baru">⏳ Baru</option><option value="diproses">⚙️ Diproses</option><option value="selesai">✅ Selesai</option><option value="dibatalkan">❌ Dibatalkan</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               <button onClick={() => setSelectedOrder(null)} className="btn mt-4 w-full py-2.5 text-sm font-bold">Tutup Detail</button>
             </section>
