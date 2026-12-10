@@ -361,63 +361,38 @@ export default function OrderTracker() {
       {downloadError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[90] mx-auto max-w-xl rounded-xl border border-rose-400/30 bg-rose-950/95 p-3 text-sm text-rose-200 shadow-xl">{downloadError}<button type="button" onClick={() => setDownloadError('')} className="ml-3 font-bold underline">Tutup</button></div>}
 
       {paymentOrder && (
-        <div className="fixed inset-0 z-[75] min-h-screen overflow-y-auto bg-[#050b18] text-white">
-          <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
-            <button
-              type="button"
-              onClick={() => setPaymentOrder(null)}
-              className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-300 transition hover:bg-white/[.06] hover:text-white md:left-8 md:top-8"
-            >
-              <span aria-hidden="true">←</span>Kembali
-            </button>
-
-            <div className="grid w-full max-w-4xl grid-cols-1 items-center gap-8 rounded-3xl border border-slate-800/70 bg-[#0b1324]/90 p-6 shadow-2xl shadow-black/40 md:grid-cols-2 md:p-10">
-              <section className="flex min-w-0 flex-col items-center justify-center text-center">
-                <div className="mb-5">
-                  <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/[.07] px-3 py-1 text-[10px] font-black tracking-[.2em] text-cyan-200">QRIS PAIIZENN</span>
-                  <p className="mt-2 text-sm text-slate-400">Pindai kode untuk membayar pesananmu.</p>
-                </div>
-                {qrisImage ? (
-                  <img src={qrisImage} alt="QRIS pembayaran PAIIZENN" className="mx-auto max-h-[42dvh] w-auto max-w-[280px] rounded-2xl object-contain shadow-2xl" />
-                ) : (
-                  <div className="flex min-h-56 w-full max-w-[280px] items-center justify-center px-5 text-sm text-slate-400">QRIS belum tersedia. Silakan hubungi admin PAIIZENN.</div>
-                )}
-                <button type="button" onClick={saveQrisImage} disabled={!qrisImage} className="mt-5 inline-flex w-full max-w-[280px] items-center justify-center gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/[.08] px-4 py-3 text-sm font-bold text-cyan-200 transition hover:bg-cyan-400/[.15] disabled:cursor-not-allowed disabled:opacity-40">
-                  <span aria-hidden="true">⬇️</span>Simpan Gambar QRIS
-                </button>
+        <div className="fixed inset-0 z-[75] overflow-y-auto bg-[#050b18] text-white">
+          <div className="min-h-[100dvh] flex flex-col justify-between p-4 md:items-center md:justify-center md:p-8">
+            <header className="flex items-center justify-between">
+              <button type="button" onClick={() => setPaymentOrder(null)} className="inline-flex items-center gap-2 rounded-full py-2 pr-3 text-sm font-semibold text-slate-300 hover:text-white"><span aria-hidden="true">←</span>Kembali</button>
+              <span className="rounded-full border border-cyan-400/20 bg-cyan-400/[.07] px-3 py-1 text-[10px] font-black tracking-[.2em] text-cyan-200">QRIS PAIIZENN</span>
+            </header>
+            <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-4 py-3 md:grid md:grid-cols-2 md:items-center md:gap-10 md:py-8">
+              <section className="flex min-w-0 flex-col items-center text-center">
+                <p className="mb-3 text-sm text-slate-400">Pindai kode untuk membayar pesananmu.</p>
+                {qrisImage ? <img src={qrisImage} alt="QRIS pembayaran PAIIZENN" className="mx-auto w-[215px] max-h-[34dvh] rounded-2xl object-contain shadow-xl md:w-[280px] md:max-h-[42dvh]" /> : <div className="flex min-h-48 w-[215px] items-center justify-center text-sm text-slate-400">QRIS belum tersedia. Silakan hubungi admin PAIIZENN.</div>}
               </section>
-
-              <section className="min-w-0 text-left">
-                <span className="text-[10px] font-black tracking-[.2em] text-cyan-300">PEMBAYARAN PAIIZENN</span>
-                <h3 className="mt-2 text-2xl font-black sm:text-3xl">Selesaikan Pembayaran</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">Periksa detail pesanan dan pastikan nominal transfer sesuai tagihan.</p>
-
-                <div className="mt-7 space-y-4">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Nama pemesan</p>
-                    <p className="mt-1 break-words text-base font-bold text-white">{paymentOrder.customer}</p>
+              <section className="min-w-0">
+                <div className="hidden md:block">
+                  <span className="text-[10px] font-black tracking-[.2em] text-cyan-300">PEMBAYARAN PAIIZENN</span>
+                  <h3 className="mt-2 text-2xl font-black sm:text-3xl">Selesaikan Pembayaran</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">Periksa detail pesanan dan pastikan nominal transfer sesuai tagihan.</p>
+                  <p className="mt-5 text-sm font-bold text-white">{paymentOrder.customer} · {paymentOrder.package_name} · {paymentOrder.qty} item</p>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-y border-slate-800/80 py-3 md:mt-5 md:py-5">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Total Pembayaran</p>
+                    <p className="mt-1 text-2xl font-black text-cyan-400 md:text-4xl">{paymentOrder.needs_confirmation ? CONFIRM : rp(paymentOrder.total)}</p>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Paket pesanan</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-200">{paymentOrder.package_name} · {paymentOrder.qty} item</p>
-                  </div>
-                  <div className="border-y border-slate-800/80 py-5">
-                    <p className="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Total pembayaran</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-3">
-                      <p className="text-3xl font-bold text-cyan-400 sm:text-4xl">{paymentOrder.needs_confirmation ? CONFIRM : rp(paymentOrder.total)}</p>
-                      <button type="button" onClick={copyPaymentTotal} disabled={paymentOrder.needs_confirmation} className="rounded-lg border border-cyan-400/25 bg-cyan-400/[.08] px-3 py-2 text-xs font-bold text-cyan-200 transition hover:bg-cyan-400/[.15] disabled:cursor-not-allowed disabled:opacity-40">
-                        {copiedPaymentTotal ? '✓ Tersalin' : 'Salin'}
-                      </button>
-                    </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button type="button" onClick={saveQrisImage} disabled={!qrisImage} className="inline-flex rounded-lg border border-cyan-400/25 bg-cyan-400/[.08] px-2.5 py-2 text-[11px] font-bold text-cyan-200 disabled:opacity-40">Simpan QR</button>
+                    <button type="button" onClick={copyPaymentTotal} disabled={paymentOrder.needs_confirmation} className="rounded-lg border border-cyan-400/25 bg-cyan-400/[.08] px-3 py-2 text-[11px] font-bold text-cyan-200 disabled:opacity-40">{copiedPaymentTotal ? '✓ Tersalin' : 'Salin'}</button>
                   </div>
                 </div>
-
-                <p className="mt-5 text-xs leading-relaxed text-slate-400">Pembayaran belum diverifikasi otomatis. Hasil unduhan akan dibuka setelah admin mengonfirmasi pembayaranmu.</p>
-                <button type="button" onClick={openWhatsappPayment} disabled={!adminWhatsapp} className="mt-6 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 px-5 py-4 text-sm font-black text-white shadow-lg shadow-emerald-950/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
-                  💬 Kirim Bukti Transfer ke WA
-                </button>
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-400">Pembayaran belum diverifikasi otomatis. Hasil unduhan akan dibuka setelah admin mengonfirmasi pembayaranmu.</p>
+                <button type="button" onClick={openWhatsappPayment} disabled={!adminWhatsapp} className="mt-4 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/30 disabled:opacity-50 md:mt-6 md:px-5 md:py-4">💬 Kirim Bukti Transfer ke WA</button>
               </section>
-            </div>
+            </main>
           </div>
         </div>
       )}
