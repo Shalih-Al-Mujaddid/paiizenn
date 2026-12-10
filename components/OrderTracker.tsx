@@ -49,7 +49,9 @@ export default function OrderTracker() {
         const data = await response.json()
         if (!active) return
         const latestOrders = Array.isArray(data.orders) ? data.orders as Order[] : []
-        const uniqueOrders = Array.from(new Map(latestOrders.map((order) => [order.id, order])).values())
+        const uniqueOrders: Order[] = Array.from(
+          new Map<string, Order>(latestOrders.map((order): [string, Order] => [order.id, order])).values()
+        )
         setResults(uniqueOrders)
         setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
       } catch {
@@ -86,8 +88,9 @@ export default function OrderTracker() {
 
       // Deduplicasi hanya berdasarkan ID database. Jangan gabungkan pesanan
       // berbeda berdasarkan nama/paket/waktu atau mempertahankan status lama.
-      const uniqueOrders = Array.from(
-        new Map((Array.isArray(data.orders) ? data.orders : []).map((order: Order) => [order.id, order])).values()
+      const searchedOrders: Order[] = Array.isArray(data.orders) ? data.orders as Order[] : []
+      const uniqueOrders: Order[] = Array.from(
+        new Map<string, Order>(searchedOrders.map((order): [string, Order] => [order.id, order])).values()
       )
       setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
