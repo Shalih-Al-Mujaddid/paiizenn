@@ -53,13 +53,17 @@ export async function GET(req: Request) {
 
     const signedFiles = await Promise.all(files.map(async (file: any) => {
       const path = `${orderId}/${file.name}`
-      const { data, error } = await db.storage.from('order-uploads').createSignedUrl(path, 60 * 60)
-      return error || !data?.signedUrl ? null : {
+      const [{ data, error }, { data: downloadData, error: downloadError }] = await Promise.all([
+        db.storage.from('order-uploads').createSignedUrl(path, 60 * 60),
+        db.storage.from('order-uploads').createSignedUrl(path, 60 * 60, { download: file.name }),
+      ])
+      return error || !data?.signedUrl || downloadError || !downloadData?.signedUrl ? null : {
         name: file.name,
         size: file.metadata?.size ?? null,
         contentType: file.metadata?.mimetype ?? null,
         createdAt: file.created_at ?? null,
         url: data.signedUrl,
+        downloadUrl: downloadData.signedUrl,
       }
     }))
 
