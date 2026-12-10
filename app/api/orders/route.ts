@@ -145,7 +145,8 @@ export async function POST(req: Request) {
     )
   }
 
-  const uploadToken = createHmac('sha256', serviceKey).update(`${createdOrderId}:order-uploads`).digest('hex')
+  const uploadExpiresAt = Date.now() + 2 * 60 * 60 * 1000
+  const uploadToken = createHmac('sha256', serviceKey).update(`${createdOrderId}:order-uploads:${uploadExpiresAt}`).digest('hex')
 
   const { data: s } = await db.from('settings').select('key,value')
   const c: Record<string, string> = Object.fromEntries(
@@ -181,6 +182,7 @@ export async function POST(req: Request) {
     url: `https://wa.me/${waNumber}?text=${encodeURIComponent(m)}`,
     orderId: createdOrderId,
     uploadToken,
+    uploadExpiresAt,
     order: {
       id: createdOrderId,
       customer,
