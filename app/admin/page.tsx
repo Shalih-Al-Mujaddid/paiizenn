@@ -785,16 +785,14 @@ function OrdersTab({ say, role }: any) {
                 </select>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-y border-white/[0.08] py-2.5">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-slate-100">{o.package_name || 'Paket tidak tersedia'}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">
-                    {o.qty ?? 1} item{ o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item` }
-                  </p>
+              <div className="flex min-w-0 items-center justify-between gap-2 border-y border-white/[0.08] py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold leading-5 text-white" title={o.package_name || 'Paket tidak tersedia'}>{o.package_name || 'Paket tidak tersedia'}</p>
+                  <p className="mt-0.5 truncate text-[10px] leading-4 text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
                 </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-[9px] uppercase tracking-wide text-slate-500">Total</p>
-                  <p className="text-sm font-black text-cyan-300">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
+                <div className="shrink-0 rounded-lg border border-cyan-400/20 bg-cyan-400/[0.07] px-2.5 py-1.5 text-right">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/60">Total</p>
+                  <p className="whitespace-nowrap text-xs font-black leading-4 text-cyan-300">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
                 </div>
               </div>
 
@@ -822,12 +820,12 @@ function OrdersTab({ say, role }: any) {
         <div className="overflow-x-auto">
           <table className="orders-table w-full min-w-[1040px] table-fixed border-separate border-spacing-0 text-xs">
             <colgroup>
-              <col style={{ width: '140px' }} />
-              <col style={{ width: '205px' }} />
-              <col style={{ width: '230px' }} />
+              <col style={{ width: '130px' }} />
               <col style={{ width: '190px' }} />
-              <col style={{ width: '155px' }} />
-              <col style={{ width: '120px' }} />
+              <col style={{ width: '270px' }} />
+              <col style={{ width: '170px' }} />
+              <col style={{ width: '150px' }} />
+              <col style={{ width: '130px' }} />
             </colgroup>
             <thead className="sticky top-0 z-10 bg-[#101827] text-left text-[10px] uppercase tracking-[0.1em] text-slate-400 font-bold">
               <tr>
@@ -859,13 +857,16 @@ function OrdersTab({ say, role }: any) {
                         <a href={`https://wa.me/${cleanPhone}`} target="_blank" rel="noreferrer" className="mt-1 inline-block max-w-full truncate text-[10px] text-emerald-300 hover:underline">{meta.phone} · Chat WA</a>
                       ) : <p className="mt-1 text-[10px] text-slate-500">Nomor WA —</p>}
                     </td>
-                    <td className="px-4 py-3.5 align-middle">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-slate-100" title={o.package_name || 'Paket tidak tersedia'}>{o.package_name || 'Paket tidak tersedia'}</p>
-                          <p className="mt-1 truncate text-[10px] text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
+                    <td className="px-3 py-2.5 align-middle">
+                      <div className="flex min-w-0 items-center justify-between gap-2.5">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-bold leading-5 text-white" title={o.package_name || 'Paket tidak tersedia'}>{o.package_name || 'Paket tidak tersedia'}</p>
+                          <p className="mt-0.5 truncate text-[10px] leading-4 text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
                         </div>
-                        <p className="shrink-0 text-right text-xs font-extrabold text-cyan-300" title="Total pembayaran">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
+                        <div className="shrink-0 rounded-lg border border-cyan-400/20 bg-cyan-400/[0.07] px-2.5 py-1.5 text-right">
+                          <p className="text-[9px] font-semibold uppercase tracking-wider text-cyan-200/60">Total</p>
+                          <p className="whitespace-nowrap text-xs font-black leading-4 text-cyan-300" title="Total pembayaran">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
+                        </div>
                       </div>
                     </td>
                     <td className="px-4 py-3.5 align-middle">
