@@ -409,9 +409,10 @@ function OrdersTab({ say, role }: any) {
 
   const prevOrdersCount = useRef<number | null>(null)
 
-  // Kunci halaman admin saat modal detail terbuka; hanya konten modal yang boleh di-scroll.
+  // Kunci halaman admin saat modal detail atau bahan pesanan terbuka.
+  // Scroll hanya aktif di dalam modal, lalu posisi halaman dipulihkan saat modal ditutup.
   useEffect(() => {
-    if (!selectedOrder) return
+    if (!selectedOrder && !filesForOrder) return
 
     const body = document.body
     const scrollY = window.scrollY
@@ -440,7 +441,7 @@ function OrdersTab({ say, role }: any) {
       body.style.overflow = previousStyles.overflow
       window.scrollTo(0, scrollY)
     }
-  }, [selectedOrder])
+  }, [selectedOrder, filesForOrder])
 
   const playChime = () => {
     try {
