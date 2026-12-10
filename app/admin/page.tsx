@@ -786,7 +786,7 @@ function OrdersTab({ say, role }: any) {
               {o.notes && (
                 <div className="rounded-xl border border-amber-500/15 bg-amber-950/15 p-3">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-amber-300">Arahan / Catatan Pelanggan</p>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{String(o.notes).replace(/\\[No\\. WA:[^\\]]*\\]/gi, '').replace(/\\[Add-Ons:[^\\]]*\\]/gi, '').replace(/\\[Bukti TF:[^\\]]*\\]/gi, '').trim() || 'Tidak ada catatan tambahan.'}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{String(o.notes).replace(/\[[^\]]*\]/g, '').trim() || 'Tidak ada catatan tambahan.'}</p>
                 </div>
               )}
 
@@ -979,7 +979,7 @@ function OrdersTab({ say, role }: any) {
                           <span className="text-[10px] text-slate-500">Tidak ada link referensi</span>
                         )}
                         {o.notes ? (
-                          <p className="mt-2 max-w-[240px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-amber-200/90">{String(o.notes).replace(/\\[No\\. WA:[^\\]]*\\]/gi, '').replace(/\\[Add-Ons:[^\\]]*\\]/gi, '').replace(/\\[Bukti TF:[^\\]]*\\]/gi, '').trim() || 'Tidak ada arahan tambahan.'}</p>
+                          <p className="mt-2 max-w-[240px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-amber-200/90">{String(o.notes).replace(/\[[^\]]*\]/g, '').trim() || 'Tidak ada arahan tambahan.'}</p>
                         ) : (
                           <span className="mt-2 block text-[10px] text-slate-500">Tidak ada catatan tambahan</span>
                         )}
