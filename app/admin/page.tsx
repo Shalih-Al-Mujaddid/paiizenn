@@ -966,7 +966,7 @@ function OrdersTab({ say, role }: any) {
                             </svg>
                           </a>
                         ) : (
-                          <span className="text-slate-500">-</span>
+                          <span className="text-[10px] text-violet-300/80">File unggahan ada di tombol Foto / Video</span>
                         )}
                       </td>
 
@@ -1144,17 +1144,33 @@ function OrdersTab({ say, role }: any) {
             ) : orderFiles.length === 0 ? (
               <p className="py-8 text-center text-sm text-slate-400">Belum ada foto atau video yang diunggah untuk pesanan ini.</p>
             ) : (
-              <div className="max-h-[60vh] overflow-y-auto grid gap-2">
-                {orderFiles.map((file, index) => (
-                  <div key={file.name || index} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-                    <span className="text-xl">{String(file.contentType || '').startsWith('video/') ? '🎬' : '🖼️'}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-white">{file.name}</p>
-                      <p className="text-[10px] text-slate-500">{file.size ? `${(Number(file.size) / (1024 * 1024)).toFixed(1)} MB` : 'File pesanan'}</p>
+              <div className="max-h-[65vh] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {orderFiles.map((file, index) => {
+                  const type = String(file.contentType || '').toLowerCase()
+                  const isVideo = type.startsWith('video/') || /\\.(mp4|mov|webm|3gp|m4v)$/i.test(file.name || '')
+                  const isImage = type.startsWith('image/') || /\\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name || '')
+                  return (
+                    <div key={file.name || index} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-white/[.03]">
+                      <div className="flex aspect-video items-center justify-center overflow-hidden bg-black/40">
+                        {isImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={file.url} alt={file.name || 'Foto bahan pesanan'} className="h-full w-full object-contain" loading="lazy" />
+                        ) : isVideo ? (
+                          <video src={file.url} controls preload="metadata" className="h-full w-full object-contain" />
+                        ) : (
+                          <span className="text-3xl">📎</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 p-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-white">{file.name}</p>
+                          <p className="text-[10px] text-slate-500">{file.size ? `${(Number(file.size) / (1024 * 1024)).toFixed(1)} MB` : 'File pesanan'}</p>
+                        </div>
+                        <a href={file.url} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-violet-500/15 px-3 py-2 text-[11px] font-bold text-violet-200">Buka ↗</a>
+                      </div>
                     </div>
-                    <a href={file.url} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-violet-500/15 px-3 py-2 text-[11px] font-bold text-violet-200">Buka</a>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             )}
             <button onClick={() => setFilesForOrder(null)} className="ghost mt-4 w-full rounded-xl py-2.5 text-xs">Tutup</button>
