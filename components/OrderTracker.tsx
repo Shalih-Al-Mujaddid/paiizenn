@@ -29,6 +29,8 @@ export default function OrderTracker() {
   const [copiedPaymentTotal, setCopiedPaymentTotal] = useState(false)
   const [downloadingOrderId, setDownloadingOrderId] = useState('')
   const [downloadError, setDownloadError] = useState('')
+  const [thankYouVideo, setThankYouVideo] = useState('')
+  const [pendingDownloadUrl, setPendingDownloadUrl] = useState('')
 
   const hasResults = results !== null
 
@@ -130,7 +132,8 @@ export default function OrderTracker() {
       })
       const data = await response.json()
       if (!response.ok || !data.url) throw new Error(data.error || 'Unduhan belum dapat dibuka.')
-      window.location.assign(data.url)
+      setPendingDownloadUrl(data.url)
+      setThankYouVideo('/videos/gemini_generated_video_66fd882b.mp4')
     } catch (error) {
       setDownloadError(error instanceof Error ? error.message : 'Gagal membuka hasil pesanan.')
     } finally {
@@ -355,6 +358,31 @@ export default function OrderTracker() {
               </article>
             ))
           )}
+        </div>
+      )}
+
+      {thankYouVideo && pendingDownloadUrl && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#030817]/95 p-4 backdrop-blur-md">
+          <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-sky-400/30 bg-[#08152b] p-4 text-center shadow-2xl shadow-sky-950/50 sm:p-6">
+            <p className="mb-3 text-xs font-black tracking-[.25em] text-sky-300">PAIIZENN</p>
+            <h3 className="mb-4 text-xl font-black text-white sm:text-2xl">Terima kasih sudah memesan! 💙</h3>
+            <video
+              className="mx-auto max-h-[58vh] w-full rounded-2xl bg-black object-contain"
+              src={thankYouVideo}
+              autoPlay
+              playsInline
+              controls
+              onEnded={() => window.location.assign(pendingDownloadUrl)}
+            />
+            <p className="mt-3 text-xs text-slate-400">Hasil editmu sedang disiapkan. Unduhan akan terbuka setelah video selesai.</p>
+            <button
+              type="button"
+              onClick={() => window.location.assign(pendingDownloadUrl)}
+              className="mt-4 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-5 py-3 text-sm font-black text-slate-950"
+            >
+              Lanjut unduh hasil edit
+            </button>
+          </div>
         </div>
       )}
 
