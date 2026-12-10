@@ -428,7 +428,6 @@ export default function OrderTracker() {
             </div>
             <div className="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
               <div className="flex justify-between gap-3"><span className="text-slate-400">Pelanggan</span><strong className="text-right text-white">{activeInvoice.customer}</strong></div>
-              {activeInvoice.customer_phone && <div className="flex justify-between gap-3"><span className="text-slate-400">No. WhatsApp</span><span className="font-mono text-cyan-300">{activeInvoice.customer_phone}</span></div>}
               <div className="flex justify-between gap-3"><span className="text-slate-400">Status</span><span className="font-semibold capitalize text-cyan-300">{activeInvoice.status}</span></div>
             </div>
             <div className="overflow-hidden rounded-xl border border-white/10">
