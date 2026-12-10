@@ -313,18 +313,15 @@ export default function OrderTracker() {
                 )}
 
                 {order.status === 'selesai' && (
-                  <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-sky-300/25 bg-blue-950/40 p-3 sm:p-4">
-                    <div className="min-w-0 flex-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
-                      <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Hasil editmu sudah selesai!</p>
-                      <p className="mt-1 text-[11px] text-slate-400">
-                        {order.payment_status === 'lunas' ? 'Pembayaran terverifikasi. Hasil edit siap diunduh.' :
-                         order.payment_status === 'ditolak' ? 'Bukti pembayaran ditolak. Silakan hubungi admin.' :
-                         order.payment_status === 'menunggu_verifikasi' ? 'Bukti pembayaran sedang diperiksa admin.' :
-                         'Selesaikan pembayaran terlebih dahulu untuk membuka unduhan.'}
-                      </p>
-                    </div>
-                    <img src="/sonic-blue-fullbody.svg" alt="Sonic biru full-body" className="h-32 w-24 shrink-0 object-contain sm:h-36 sm:w-28" />
+                  <div className="relative mt-4 overflow-hidden rounded-2xl border border-sky-300/25 bg-blue-950/40 p-3 sm:p-4">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
+                    <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Hasil editmu sudah selesai!</p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      {order.payment_status === 'lunas' ? 'Pembayaran terverifikasi. Hasil edit siap diunduh.' :
+                       order.payment_status === 'ditolak' ? 'Bukti pembayaran ditolak. Silakan hubungi admin.' :
+                       order.payment_status === 'menunggu_verifikasi' ? 'Bukti pembayaran sedang diperiksa admin.' :
+                       'Selesaikan pembayaran terlebih dahulu untuk membuka unduhan.'}
+                    </p>
                   </div>
                 )}
 
