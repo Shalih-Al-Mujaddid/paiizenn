@@ -757,56 +757,43 @@ function OrdersTab({ say, role }: any) {
         </div>
       </section>
 
-      {/* Mobile: kartu ringkas, detail lain tetap di modal */}
-      <div className="md:hidden space-y-2.5">
-        {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 text-center text-sm text-slate-400">Memuat pesanan…</div>
-        ) : filteredOrders.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 text-center text-sm text-slate-400">Belum ada pesanan yang cocok.</div>
-        ) : filteredOrders.map((o) => {
+      {/* Mobile: kartu pesanan ringkas dan mudah dijangkau */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {loading ? <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 text-center text-sm text-slate-400">Memuat pesanan…</div> : filteredOrders.length === 0 ? <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 text-center text-sm text-slate-400">Belum ada pesanan yang cocok.</div> : filteredOrders.map((o) => {
           const meta = getOrderMeta(o)
-          const statusStyles: Record<string, string> = {
-            baru: 'border-blue-400/20 bg-blue-400/10 text-blue-300',
-            diproses: 'border-amber-400/20 bg-amber-400/10 text-amber-300',
-            selesai: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
-            dibatalkan: 'border-rose-400/20 bg-rose-400/10 text-rose-300',
-          }
+          const statusStyles: Record<string, string> = { baru: 'border-blue-400/20 bg-blue-400/10 text-blue-300', diproses: 'border-amber-400/20 bg-amber-400/10 text-amber-300', selesai: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300', dibatalkan: 'border-rose-400/20 bg-rose-400/10 text-rose-300' }
+          const hasNotes = Boolean(cleanOrderNotes(o.notes)), hasReference = Boolean(o.ref_link)
           return (
-            <article key={o.id} className="rounded-2xl border border-white/10 bg-[#0b1425]/80 p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[10px] text-slate-500">
-                    {new Date(o.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' })}
-                    {' · '}
-                    {new Date(o.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' })}
-                  </p>
-                  <h4 className="mt-1 truncate text-sm font-bold text-white">{o.customer || 'Pelanggan'}</h4>
+            <article key={o.id} className="min-w-0 rounded-2xl border border-white/10 bg-[#0b1425]/80 p-3">
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <h4 className="truncate text-sm font-bold text-white">{o.customer || 'Pelanggan'}</h4>
+                  <p className="mt-1 text-[10px] text-slate-500">{new Date(o.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' })} · {new Date(o.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' })} WITA</p>
                 </div>
-                <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusStyles[o.status] || statusStyles.baru}`}>
-                  {o.status === 'diproses' ? 'Diproses' : o.status === 'selesai' ? 'Selesai' : o.status === 'dibatalkan' ? 'Dibatalkan' : 'Baru'}
-                </span>
+                <select aria-label={`Status pesanan ${o.customer || ''}`} className={`max-w-[118px] shrink-0 rounded-lg border bg-[#101d31] px-2 py-2 text-[10px] font-bold outline-none ${statusStyles[o.status] || statusStyles.baru}`} value={o.status || 'baru'} onChange={(e) => updateStatus(o.id, e.target.value)}>
+                  <option value="baru">Baru</option><option value="diproses">Diproses</option><option value="selesai">Selesai</option><option value="dibatalkan">Dibatalkan</option>
+                </select>
               </div>
-
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+              <div className="mt-2.5 flex min-w-0 items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold text-white">{o.package_name || 'Paket tidak tersedia'}</p>
-                  <p className="mt-1 text-[10px] text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {hasNotes && <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[9px] font-semibold text-amber-300">Ada arahan</span>}
+                    {hasReference && <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-[9px] font-semibold text-cyan-300">Referensi</span>}
+                    {!hasNotes && !hasReference && <span className="text-[9px] text-slate-600">Tanpa arahan tambahan</span>}
+                  </div>
                 </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Total</p>
-                  <p className="mt-0.5 whitespace-nowrap text-sm font-black text-cyan-300">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
-                </div>
+                <div className="shrink-0 text-right"><p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Total</p><p className="text-sm font-black text-cyan-300">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p></div>
               </div>
-
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-2.5">
-                <div className="flex min-w-0 items-center gap-1.5 text-[10px]">
-                  {meta.finalFile ? (
-                    <><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /><a href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`} target="_blank" rel="noreferrer" className="truncate text-emerald-300 hover:underline">File final tersedia</a></>
-                  ) : (
-                    <><span className="h-1.5 w-1.5 rounded-full bg-slate-500" /><span className="text-slate-500">File final belum tersedia</span></>
-                  )}
-                </div>
-                <button onClick={() => setSelectedOrder(o)} className="shrink-0 rounded-lg border border-cyan-400/20 bg-cyan-400/[0.07] px-3 py-2 text-[10px] font-bold text-cyan-200">Detail Pesanan</button>
+              <button onClick={() => setSelectedOrder(o)} className="mt-2.5 w-full rounded-lg border border-cyan-400/20 bg-cyan-400/[0.07] px-3 py-2 text-[10px] font-bold text-cyan-200">Detail Pesanan</button>
+              <div className="mt-2.5 flex items-center gap-2 border-t border-white/[0.07] pt-2.5">
+                {meta.phone ? <a href={`https://wa.me/${cleanPhoneForWa(meta.phone)}`} target="_blank" rel="noreferrer" className="flex min-w-0 flex-1 items-center justify-center rounded-lg bg-emerald-500/15 px-2 py-2.5 text-[10px] font-bold text-emerald-300">Chat WA</a> : <span className="flex min-w-0 flex-1 items-center justify-center rounded-lg bg-white/[0.04] px-2 py-2.5 text-[10px] text-slate-600">WA tidak ada</span>}
+                {meta.finalFile ? <>
+                  <a href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`} target="_blank" rel="noreferrer" className="flex min-w-0 flex-1 items-center justify-center rounded-lg bg-cyan-400/10 px-2 py-2.5 text-[10px] font-bold text-cyan-200">Unduh Final</a>
+                  {meta.phone && <button onClick={() => { const message = `Halo Kak ${o.customer || ''}! 🎬 Pesanan PAIIZENN sudah selesai. Silakan cek status pesanan di website untuk melanjutkan pembayaran dan mengunduh hasil setelah dikonfirmasi admin.`; window.open(`https://wa.me/${cleanPhoneForWa(meta.phone)}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer') }} className="flex min-w-0 flex-1 items-center justify-center rounded-lg bg-violet-400/10 px-2 py-2.5 text-[10px] font-bold text-violet-200">Kirim Notif WA</button>}
+                </> : <button onClick={() => { setEditingDelivery({ id: o.id, customer: o.customer || 'Pelanggan', packageName: o.package_name || 'Pesanan', phone: meta.phone, currentLink: '' }); setInputDeliveryLink('') }} className="flex min-w-0 flex-1 items-center justify-center rounded-lg bg-cyan-500 px-2 py-2.5 text-[10px] font-bold text-slate-950">+ Set Link Final</button>}
+                {role === 'owner' && <button onClick={() => deleteOrder(o.id)} aria-label="Hapus pesanan" className="shrink-0 rounded-lg px-2.5 py-2 text-sm text-rose-300 hover:bg-rose-500/10">🗑</button>}
               </div>
             </article>
           )
@@ -908,8 +895,8 @@ function OrdersTab({ say, role }: any) {
           dibatalkan: '❌ Dibatalkan',
         }
         return (
-          <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overscroll-contain" onClick={() => setSelectedOrder(null)}>
-            <section className="glass-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl border border-cyan-400/35 p-4 sm:p-6 text-slate-200 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain" onClick={() => setSelectedOrder(null)}>
+            <section className="glass-panel w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-3xl border border-cyan-400/35 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 text-slate-200 shadow-2xl" onClick={(event) => event.stopPropagation()}>
               <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="min-w-0">
                   <p className="text-[10px] font-black tracking-widest text-cyan-300">DETAIL PESANAN PAIIZENN</p>
