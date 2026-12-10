@@ -476,7 +476,7 @@ function OrdersTab({ say, role }: any) {
     return { phone, finalFile, addons }
   }
 
-  const cleanOrderNotes = (raw: string) => String(raw || '').replace(/\[(?:No\\. WA|Bukti TF|File Final|Hasil Selesai|Download|Add-Ons):[^\\]]*\]/gi, '').trim()
+  const cleanOrderNotes = (raw: string) => String(raw || '').replace(/\[(?:No\. WA|Bukti TF|File Final|Hasil Selesai|Download|Add-Ons):[^\]]*\]/gi, '').trim()
 
   const cleanPhoneForWa = (raw: string) => {
     let digits = raw.replace(/\D/g, '')
@@ -790,7 +790,7 @@ function OrdersTab({ say, role }: any) {
               {o.notes && (
                 <div className="rounded-xl border border-amber-500/15 bg-amber-950/15 p-3">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-amber-300">Arahan / Catatan Pelanggan</p>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{String(o.notes).replace(/\[[^\]]*\]/g, '').trim() || 'Tidak ada catatan tambahan.'}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{cleanOrderNotes(o.notes) || 'Tidak ada catatan tambahan.'}</p>
                 </div>
               )}
 
@@ -928,9 +928,8 @@ function OrdersTab({ say, role }: any) {
                         <div className="font-semibold text-slate-200">{o.package_name}</div>
                         <div className="text-slate-400">{o.qty}x item</div>
                         <div className="text-[10px] text-slate-500">Harga satuan: {o.unit_price == null ? 'Perlu konfirmasi' : rp(o.unit_price)}</div>
+                        <button onClick={() => setSelectedOrder(o)} className="mt-2 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-[10px] font-bold text-cyan-200">📋 Detail Pesanan</button>
                       </td>
-
-                      <button onClick={() => setSelectedOrder(o)} className="mt-2 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-[10px] font-bold text-cyan-200">📋 Detail Pesanan</button>
 
                       {/* Total Biaya */}
                       <td className="p-2 font-bold text-cyan-400 whitespace-nowrap">
@@ -976,7 +975,7 @@ function OrdersTab({ say, role }: any) {
                           <span className="text-[10px] text-slate-500">Tidak ada link referensi</span>
                         )}
                         {o.notes ? (
-                          <p className="mt-2 max-w-[240px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-amber-200/90">{String(o.notes).replace(/\[[^\]]*\]/g, '').trim() || 'Tidak ada arahan tambahan.'}</p>
+                          <p className="mt-2 max-w-[240px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-amber-200/90">{cleanOrderNotes(o.notes) || 'Tidak ada arahan tambahan.'}</p>
                         ) : (
                           <span className="mt-2 block text-[10px] text-slate-500">Tidak ada catatan tambahan</span>
                         )}
