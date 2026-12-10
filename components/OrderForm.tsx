@@ -4,45 +4,6 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { anon, rp, CONFIRM } from '@/lib/db'
 
-export interface AddOnItem {
-  id: string
-  name: string
-  desc: string
-  price: number
-  icon: string
-}
-
-export const AVAILABLE_ADDONS: AddOnItem[] = [
-  {
-    id: 'express_rush',
-    name: 'Prioritas Antrean',
-    desc: 'Masuk antrean prioritas; estimasi pengerjaan dikonfirmasi admin.',
-    price: 5000,
-    icon: '⚡',
-  },
-  {
-    id: 'custom_thumbnail',
-    name: 'Desain Cover / Thumbnail',
-    desc: 'Thumbnail YouTube / Cover Reels menarik & memikat penonton',
-    price: 3000,
-    icon: '🎨',
-  },
-  {
-    id: 'project_source',
-    name: 'File Mentahan Project',
-    desc: 'Dapatkan file editable master untuk arsip jangka panjang Anda',
-    price: 5000,
-    icon: '📂',
-  },
-  {
-    id: 'unlimited_revisions',
-    name: '1 Sesi Revisi Tambahan',
-    desc: 'Tambahan satu kali revisi di luar revisi yang termasuk dalam paket.',
-    price: 3000,
-    icon: '🔄',
-  },
-]
-
 export default function OrderForm({
   packages,
   cta,
@@ -67,7 +28,6 @@ export default function OrderForm({
     link: '',
     notes: '',
   })
-  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const submitLock = useRef(false)
   const [step, setStep] = useState(0)
@@ -85,7 +45,6 @@ export default function OrderForm({
     packageName: string
     total: number | null
     qty: number
-    addons: AddOnItem[]
     createdAt: string
   } | null>(null)
 
@@ -111,22 +70,14 @@ export default function OrderForm({
   const activePackageId = f.packageId || packages[0]?.id || ''
   const p = packages.find((x) => x.id === activePackageId) || packages[0]
 
-  const selectedAddons = AVAILABLE_ADDONS.filter((a) => selectedAddonIds.includes(a.id))
-  const addonsTotal = selectedAddons.reduce((sum, item) => sum + item.price, 0)
   const baseTotal = p && p.price != null ? p.price * (Number(f.qty) || 1) : null
-  const total = baseTotal != null ? baseTotal + addonsTotal : null
+  const total = baseTotal
 
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value })
 
   const updateQty = (delta: number) => {
     const newQty = Math.max(1, Math.min(100, (Number(f.qty) || 1) + delta))
     setF({ ...f, qty: newQty })
-  }
-
-  const toggleAddon = (id: string) => {
-    setSelectedAddonIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    )
   }
 
   async function uploadOrderFiles(orderId: string, uploadToken: string, uploadExpiresAt: number, files: File[]) {
@@ -199,7 +150,7 @@ export default function OrderForm({
           ...f,
           packageId: selectedPkgId,
           qty: Number(f.qty),
-          addons: selectedAddons,
+          addons: [],
         }),
       })
       const d = await r.json()
@@ -223,7 +174,7 @@ export default function OrderForm({
           packageName: p?.name || 'Paket Layanan',
           total: d.order?.total ?? total,
           qty: Number(f.qty) || 1,
-          addons: d.order?.addons || selectedAddons,
+          addons: [],
           createdAt: new Date().toLocaleString('id-ID', {
             dateStyle: 'medium',
             timeStyle: 'short',
@@ -364,21 +315,6 @@ export default function OrderForm({
               </div>
             )}
           </div>
-          <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-            <summary className="cursor-pointer list-none flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-white">✨ Tambahan opsional</span><span className="text-[11px] text-cyan-300">Buka jika perlu</span>
-            </summary>
-            <p className="text-xs text-slate-400 my-3">nggak wajib dipilih. harga tambahan terlihat sebelum dikirim.</p>
-            <div className="grid gap-2">
-              {AVAILABLE_ADDONS.map((addon)=>{
-                const checked=selectedAddonIds.includes(addon.id)
-                return <button key={addon.id} type="button" onClick={()=>toggleAddon(addon.id)} className={`p-3 rounded-xl border flex items-start gap-3 text-left ${checked?'border-cyan-400 bg-cyan-950/40':'border-white/10 bg-panel/60'}`}>
-                  <span className={`w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${checked?'bg-cyan-500 text-slate-950 border-cyan-400':'border-white/20'}`}>{checked?'✓':''}</span>
-                  <span className="flex-1 min-w-0"><span className="flex justify-between gap-2 text-xs font-bold text-white"><span>{addon.icon} {addon.name}</span><span className="text-cyan-400 whitespace-nowrap">+{rp(addon.price)}</span></span><span className="block text-[11px] text-slate-400 mt-1">{addon.desc}</span></span>
-                </button>
-              })}
-            </div>
-          </details>
         </section>}
 
         {step===3 && <section className="grid gap-4">
@@ -391,7 +327,6 @@ export default function OrderForm({
             {f.link&&<div className="grid gap-1"><span className="text-slate-400">Link referensi konsep</span><a href={f.link} target="_blank" rel="noreferrer" className="break-all text-cyan-300 underline">{f.link}</a></div>}
             {f.notes&&<div className="grid gap-1"><span className="text-slate-400">Catatan</span><span className="text-white whitespace-pre-wrap">{f.notes}</span></div>}
             {selectedFiles.length>0&&<div className="flex justify-between gap-3"><span className="text-slate-400">Bahan terlampir</span><b className="text-cyan-300">{selectedFiles.length} file</b></div>}
-            {selectedAddons.length>0&&<div className="border-t border-white/10 pt-2"><span className="text-slate-400 block mb-1">Tambahan</span>{selectedAddons.map(a=><div key={a.id} className="flex justify-between gap-2 text-cyan-300 text-xs"><span>{a.name}</span><span>+{rp(a.price)}</span></div>)}</div>}
             <div className="border-t border-white/10 pt-3 flex justify-between items-center gap-3"><span className="text-slate-300 font-semibold">Perkiraan total</span><b className="text-xl text-cyan-400">{total==null?CONFIRM:rp(total)}</b></div>
           </div>
           <p className="text-xs text-slate-400">belum perlu bayar sekarang. admin akan mengonfirmasi harga akhir dan metode pembayaran lewat WhatsApp.</p>
@@ -432,17 +367,6 @@ export default function OrderForm({
                 <span className="text-slate-400">Jumlah:</span>
                 <span className="font-bold text-white">{orderSuccess.qty}x item</span>
               </div>
-              {orderSuccess.addons.length > 0 && (
-                <div className="border-t border-white/5 pt-1.5 text-cyan-300">
-                  <span className="text-slate-400 block mb-0.5">Add-Ons:</span>
-                  {orderSuccess.addons.map((a) => (
-                    <div key={a.id} className="flex justify-between">
-                      <span>• {a.name}</span>
-                      <span>+{rp(a.price)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
               <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-bold">
                 <span className="text-slate-300">Total:</span>
                 <span className="text-cyan-400">
@@ -542,16 +466,6 @@ export default function OrderForm({
                       {baseTotal == null ? CONFIRM : rp(baseTotal)}
                     </td>
                   </tr>
-                  {orderSuccess.addons.map((a) => (
-                    <tr key={a.id}>
-                      <td className="p-2.5 text-slate-300">
-                        {a.icon} {a.name}
-                      </td>
-                      <td className="p-2.5 text-right font-mono text-cyan-300">
-                        +{rp(a.price)}
-                      </td>
-                    </tr>
-                  ))}
                   <tr className="bg-white/[0.03] font-bold text-sm">
                     <td className="p-2.5 text-white">TOTAL AKHIR</td>
                     <td className="p-2.5 text-right font-mono text-cyan-400">
