@@ -31,9 +31,12 @@ function enrichOrder(o: any) {
   }
 
   const customerReceived = typeof o.notes === 'string' && /\[Diterima Pelanggan:\s*[^\]]+\]/i.test(o.notes)
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || ''
   const receiptToken = !customerReceived && serviceKey
     ? createHmac('sha256', serviceKey).update(String(o.id)).digest('hex')
+    : null
+  const downloadToken = serviceKey
+    ? createHmac('sha256', serviceKey).update(`paiizenn-download:${o.id}`).digest('hex')
     : null
 
   return {
@@ -49,6 +52,7 @@ function enrichOrder(o: any) {
     addons,
     customer_received: customerReceived,
     receiptToken,
+    downloadToken,
   }
 }
 
