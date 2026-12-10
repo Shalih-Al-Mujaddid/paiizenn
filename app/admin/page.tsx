@@ -886,7 +886,7 @@ function OrdersTab({ say, role }: any) {
       </div>
 
       {/* Orders Table */}
-      <div className="glass-panel rounded-xl border border-white/10 overflow-hidden shadow-lg">
+      <div className="hidden md:block glass-panel rounded-xl border border-white/10 overflow-hidden shadow-lg">
         <div className="overflow-x-auto">
           <table className="orders-table w-full min-w-[1180px] table-fixed border-separate border-spacing-0 text-xs">
             <colgroup>
