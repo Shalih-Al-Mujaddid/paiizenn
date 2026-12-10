@@ -12,7 +12,6 @@ export const dynamic = 'force-dynamic'
 
 function enrichOrder(o: any) {
   let customerPhone = o.customer_phone || ''
-  let finalFileLink = o.final_file_link || ''
   let addons = o.addons || []
 
   if (typeof addons === 'string') {
@@ -27,10 +26,6 @@ function enrichOrder(o: any) {
     if (!customerPhone) {
       const m = o.notes.match(/\[No\. WA:\s*([^\]]+)\]/i)
       if (m) customerPhone = m[1].trim()
-    }
-    if (!finalFileLink) {
-      const m = o.notes.match(/\[(?:File Final|Hasil Selesai|Download):\s*(https?:\/\/[^\]]+)\]/i)
-      if (m) finalFileLink = m[1].trim()
     }
     if (addons.length === 0) {
       const m = o.notes.match(/\[Add-Ons:\s*([^\]]+)\]/i)
@@ -56,7 +51,7 @@ function enrichOrder(o: any) {
     status: o.status,
     created_at: o.created_at,
     customer_phone: customerPhone,
-    final_file_link: finalFileLink,
+    payment_status: o.payment_status || 'belum_bayar',
     addons,
     customer_received: customerReceived,
     receiptToken,
@@ -98,7 +93,7 @@ export async function GET(req: Request) {
     const [ordersResult, qrisResult] = await Promise.all([
       db
         .from('orders')
-        .select('id, customer, package_name, qty, total, needs_confirmation, status, created_at, customer_phone, final_file_link, addons, notes')
+        .select('id, customer, package_name, qty, total, needs_confirmation, status, payment_status, created_at, customer_phone, addons, notes')
         .ilike('customer', `%${q}%`)
         .order('created_at', { ascending: false })
         .limit(6),
