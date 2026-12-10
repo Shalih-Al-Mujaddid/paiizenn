@@ -595,6 +595,10 @@ function OrdersTab({ say, role }: any) {
   }
 
   async function updatePaymentStatus(order: any, paymentStatus: 'menunggu_verifikasi' | 'lunas' | 'ditolak') {
+    if (paymentStatus === 'lunas') {
+      if (order.status !== 'selesai') { say('Pembayaran baru bisa dikonfirmasi setelah pesanan selesai.'); return }
+      if (!window.confirm('Pastikan bukti pembayaran sudah diperiksa dan dana benar-benar masuk dengan nominal yang sesuai. Konfirmasi sebagai LUNAS?')) return
+    }
     try {
       const { data: userData, error: userError } = await db.auth.getUser()
       if (userError || !userData.user) throw new Error('Sesi admin tidak valid. Silakan login kembali.')
