@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { rp, CONFIRM } from '@/lib/db'
 
 type Order = {
@@ -30,6 +30,38 @@ export default function OrderTracker() {
   const [qrisImage, setQrisImage] = useState('')
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
 
+  // Perbarui status otomatis setiap 5 detik setelah pelanggan melakukan pencarian.
+  useEffect(() => {
+    const name = query.trim()
+    if (results === null || name.length < 2) return
+
+    let active = true
+    const refresh = async () => {
+      try {
+        const response = await fetch(`/api/orders/track?q=${encodeURIComponent(name)}&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' },
+        })
+        if (!response.ok) return
+        const data = await response.json()
+        if (!active) return
+        const latestOrders = Array.isArray(data.orders) ? data.orders as Order[] : []
+        const uniqueOrders = Array.from(new Map(latestOrders.map((order) => [order.id, order])).values())
+        setResults(uniqueOrders)
+        setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
+      } catch {
+        // Pertahankan data terakhir jika jaringan sedang bermasalah.
+      }
+    }
+
+    const timer = window.setInterval(refresh, 5000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [query, results === null])
+
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = query.trim()
@@ -53,7 +85,7 @@ export default function OrderTracker() {
       // Deduplicasi hanya berdasarkan ID database. Jangan gabungkan pesanan
       // berbeda berdasarkan nama/paket/waktu atau mempertahankan status lama.
       const uniqueOrders = Array.from(
-        new Map(freshOrders.map((order) => [order.id, order])).values()
+        new Map((Array.isArray(data.orders) ? data.orders : []).map((order: Order) => [order.id, order])).values()
       )
       setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
