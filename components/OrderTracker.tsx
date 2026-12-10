@@ -111,11 +111,12 @@ export default function OrderTracker() {
       const objectUrl = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = objectUrl
-      link.download = 'PAIIZENN-QRIS'
+      const extension = blob.type === 'image/jpeg' ? 'jpg' : (blob.type.split('/')[1] || 'png')
+      link.download = `PAIIZENN-QRIS.${extension}`
       document.body.appendChild(link)
       link.click()
       link.remove()
-      URL.revokeObjectURL(objectUrl)
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
     } catch {
       window.open(qrisImage, '_blank', 'noopener,noreferrer')
     }
@@ -139,7 +140,7 @@ export default function OrderTracker() {
 
   function openWhatsappPayment() {
     if (!paymentOrder || !adminWhatsapp) return
-    const phone = adminWhatsapp.replace(/\\D/g, '')
+    const phone = adminWhatsapp.replace(/\D/g, '')
     const totalText = paymentOrder.needs_confirmation ? 'Menunggu konfirmasi nominal dari admin' : rp(paymentOrder.total)
     const message = [
       'Halo Admin PAIIZENN, saya ingin mengirim bukti pembayaran.',
@@ -149,7 +150,7 @@ export default function OrderTracker() {
       `ID pesanan: ${paymentOrder.id}`,
       '',
       'Berikut saya lampirkan bukti transfernya. Terima kasih.'
-    ].join('\\n')
+    ].join('\n')
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
   }
 
