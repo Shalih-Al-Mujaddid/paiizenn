@@ -15,10 +15,11 @@ export async function POST(req: Request) {
     const body = await req.json()
     const orderId = String(body.orderId || '').trim()
     const uploadToken = String(body.uploadToken || '').trim()
+    const uploadExpiresAt = Number(body.uploadExpiresAt || 0)
     const contentType = String(body.contentType || '').toLowerCase()
     const fileName = String(body.fileName || 'file').slice(0, 180)
 
-    if (!/^[0-9a-f-]{36}$/i.test(orderId) || !/^[0-9a-f]{64}$/i.test(uploadToken)) {
+    if (!/^[0-9a-f-]{36}$/i.test(orderId) || !/^[0-9a-f]{64}$/i.test(uploadToken) || !Number.isSafeInteger(uploadExpiresAt) || uploadExpiresAt < Date.now() || uploadExpiresAt > Date.now() + 2 * 60 * 60 * 1000 + 60_000) {
       return NextResponse.json({ error: 'Sesi unggah tidak valid.' }, { status: 400 })
     }
     if (!ALLOWED_TYPES.has(contentType)) {
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Penyimpanan belum dikonfigurasi.' }, { status: 500 })
     }
 
-    const expected = createHmac('sha256', serviceKey).update(`${orderId}:order-uploads`).digest()
+    const expected = createHmac('sha256', serviceKey).update(`${orderId}:order-uploads:${uploadExpiresAt}`).digest()
     const supplied = Buffer.from(uploadToken, 'hex')
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
       return NextResponse.json({ error: 'Izin unggah tidak cocok.' }, { status: 403 })
