@@ -594,6 +594,29 @@ function OrdersTab({ say, role }: any) {
     say('Status pesanan berhasil diperbarui dan diverifikasi di database.')
   }
 
+  async function updatePaymentStatus(order: any, paymentStatus: 'menunggu_verifikasi' | 'lunas' | 'ditolak') {
+    try {
+      const { data: userData, error: userError } = await db.auth.getUser()
+      if (userError || !userData.user) throw new Error('Sesi admin tidak valid. Silakan login kembali.')
+      const update = {
+        payment_status: paymentStatus,
+        payment_verified_at: paymentStatus === 'lunas' ? new Date().toISOString() : null,
+        payment_verified_by: paymentStatus === 'lunas' ? userData.user.id : null,
+      }
+      const { data, error } = await db.from('orders').update(update).eq('id', order.id)
+        .select('id, payment_status, payment_verified_at, payment_verified_by').maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Status pembayaran tidak berubah. Periksa izin admin.')
+      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, ...data } : item))
+      setSelectedOrder((current: any) => current?.id === order.id ? { ...current, ...data } : current)
+      say(paymentStatus === 'lunas' ? 'Pembayaran dikonfirmasi LUNAS. Unduhan kini terbuka untuk pelanggan.' :
+        paymentStatus === 'ditolak' ? 'Bukti pembayaran ditolak. Unduhan tetap terkunci.' :
+        'Pembayaran ditandai menunggu verifikasi.')
+    } catch (error: any) {
+      say('Gagal memperbarui pembayaran: ' + (error?.message || 'Terjadi kesalahan.'))
+    }
+  }
+
   async function saveFinalFile(openWaAfter: boolean = false) {
     if (!editingDelivery) return
     const link = inputDeliveryLink.trim()
@@ -625,7 +648,7 @@ function OrdersTab({ say, role }: any) {
 
       if (openWaAfter && editingDelivery.phone) {
         const cleanNum = cleanPhoneForWa(editingDelivery.phone)
-        const message = `Halo Kak ${editingDelivery.customer}! 🎬\n\nPesanan edit video *${editingDelivery.packageName}* Kakak telah SELESAI dikerjakan! 🎉\n\nBerikut link download hasil video resolusi penuh:\n${link}\n\nTerima kasih banyak telah mempercayakan karya Anda kepada PAIIZENN. Semoga puas dengan hasil editannya ya! 🙏`
+        const message = `Halo Kak ${editingDelivery.customer}! 🎬\n\nPesanan edit video *${editingDelivery.packageName}* Kakak telah SELESAI dikerjakan! 🎉\n\nSilakan buka website PAIIZENN dan lacak pesanan untuk menyelesaikan pembayaran. Setelah pembayaran diverifikasi admin, tombol unduh hasil akan otomatis terbuka.\n\nTerima kasih telah mempercayakan karya Anda kepada PAIIZENN. 🙏`
         window.open(`https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`, '_blank')
       }
 
@@ -931,6 +954,21 @@ function OrdersTab({ say, role }: any) {
                 </div>
               )}
 
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-white">Status Pembayaran</p>
+                    <p className="mt-1 text-[11px] text-slate-400">Status: <b className={selectedOrder.payment_status === 'lunas' ? 'text-emerald-300' : selectedOrder.payment_status === 'ditolak' ? 'text-rose-300' : 'text-amber-300'}>{selectedOrder.payment_status === 'lunas' ? 'LUNAS' : selectedOrder.payment_status === 'ditolak' ? 'DITOLAK' : selectedOrder.payment_status === 'menunggu_verifikasi' ? 'MENUNGGU VERIFIKASI' : 'BELUM BAYAR'}</b></p>
+                    {selectedOrder.payment_verified_at && <p className="mt-1 text-[10px] text-slate-500">Diverifikasi: {new Date(selectedOrder.payment_verified_at).toLocaleString('id-ID', { timeZone: 'Asia/Makassar' })} WITA</p>}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => updatePaymentStatus(selectedOrder, 'menunggu_verifikasi')} className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[10px] font-bold text-amber-200">Menunggu</button>
+                    <button type="button" onClick={() => updatePaymentStatus(selectedOrder, 'ditolak')} className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[10px] font-bold text-rose-200">Tolak</button>
+                    <button type="button" onClick={() => updatePaymentStatus(selectedOrder, 'lunas')} disabled={selectedOrder.payment_status === 'lunas'} className="rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-slate-950 disabled:opacity-50">✓ Konfirmasi Lunas</button>
+                  </div>
+                </div>
+                {selectedOrder.payment_status === 'lunas' && <p className="mt-2 text-[10px] text-emerald-300">Hasil unduhan pelanggan sudah dibuka.</p>}
+              </div>
               <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
