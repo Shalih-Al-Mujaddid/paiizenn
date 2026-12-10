@@ -94,13 +94,22 @@ export async function GET(req: Request) {
       auth: { persistSession: false },
     })
 
-    const { data, error } = await db
-      .from('orders')
-      .select('*')
-      .ilike('customer', `%${q}%`)
-      .order('created_at', { ascending: false })
-      .limit(6)
+    // Ambil hanya kolom yang dipakai tracker dan jalankan query QRIS paralel.
+    const [ordersResult, qrisResult] = await Promise.all([
+      db
+        .from('orders')
+        .select('id, customer, package_name, qty, total, needs_confirmation, status, created_at, customer_phone, final_file_link, addons, notes')
+        .ilike('customer', `%${q}%`)
+        .order('created_at', { ascending: false })
+        .limit(6),
+      db
+        .from('settings')
+        .select('value')
+        .eq('key', 'qris_image')
+        .maybeSingle(),
+    ])
 
+    const { data, error } = ordersResult
     if (error) {
       const cleanMsg =
         typeof error.message === 'string' && error.message.startsWith('<!DOCTYPE')
@@ -110,14 +119,10 @@ export async function GET(req: Request) {
     }
 
     const enriched = (data || []).map(enrichOrder)
-    const { data: qrisSetting } = await db
-      .from('settings')
-      .select('value')
-      .eq('key', 'qris_image')
-      .maybeSingle()
+    const qrisImage = qrisResult.data?.value || ''
 
     return NextResponse.json(
-      { orders: enriched, qrisImage: qrisSetting?.value || '' },
+      { orders: enriched, qrisImage },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', Pragma: 'no-cache', Expires: '0' } }
     )
   } catch (err: any) {
