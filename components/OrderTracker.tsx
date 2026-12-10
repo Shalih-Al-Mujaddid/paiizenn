@@ -241,7 +241,7 @@ export default function OrderTracker() {
                 <div className="relative mt-4 flex flex-col gap-3 border-t border-white/[.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <button type="button" onClick={() => setActiveInvoice(order)} className="self-start text-xs font-semibold text-slate-400 hover:text-white">🧾 Lihat tanda terima</button>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    {order.status === 'selesai' && order.final_file_link && (
+                    {order.status === 'selesai' && (
                       <button
                         type="button"
                         onClick={() => setPaymentOrder(order)}
