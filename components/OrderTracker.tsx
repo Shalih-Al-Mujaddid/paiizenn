@@ -93,6 +93,7 @@ export default function OrderTracker() {
       )
       setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
+      setAdminWhatsapp(typeof data.whatsapp === 'string' ? data.whatsapp : '')
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Terjadi kesalahan saat melacak pesanan.')
     } finally {
