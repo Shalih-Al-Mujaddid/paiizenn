@@ -38,8 +38,14 @@ create table if not exists orders (
   customer_phone text,
   addons jsonb,
   final_file_link text,
+  payment_status text not null default 'belum_bayar' check (payment_status in ('belum_bayar', 'menunggu_verifikasi', 'lunas', 'ditolak')),
+  payment_verified_at timestamptz,
+  payment_verified_by uuid references auth.users(id) on delete set null,
+  payment_note text,
   status text not null default 'baru' check (status in ('baru', 'diproses', 'selesai', 'dibatalkan'))
 );
+
+create index if not exists orders_payment_status_idx on orders(payment_status);
 
 -- 4. Tabel Admins (menghubungkan ke auth.users)
 create table if not exists admins (

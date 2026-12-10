@@ -1,12 +1,11 @@
 import Link from 'next/link'
 import SitePage from '@/components/SitePage'
 import { getSiteData } from '@/app/_lib/site-data'
-import PackageCatalog from '@/components/PackageCatalog'
 
 export const dynamic = 'force-dynamic'
 
 const shortcuts = [
-  { href: '/layanan', icon: '✦', title: 'Layanan & Harga', desc: 'Pilih jasa dan lihat harga.' },
+  { href: '/layanan', icon: '✦', title: 'Layanan', desc: 'Lihat pilihan layanan dan harga.' },
   { href: '/portofolio', icon: '▣', title: 'Portofolio', desc: 'Lihat contoh hasil editing.' },
   { href: '/lacak', icon: '⌕', title: 'Cek Pesanan', desc: 'Pantau status pesananmu.' },
   { href: '/bantuan', icon: '?', title: 'Bantuan', desc: 'Temukan jawaban atau hubungi admin.' },
@@ -43,17 +42,6 @@ export default async function Home() {
           <h3 className="text-white font-bold mt-4 group-hover:text-sky-300">{item.title}</h3>
           <p className="text-sm text-slate-400 mt-1">{item.desc}</p>
         </Link>)}
-      </div>
-    </section>
-    <section className="py-8 sm:py-12">
-      <div className="text-center mb-7">
-        <span className="sonic-kicker">PAKET PILIHAN</span>
-        <h2 className="text-2xl sm:text-3xl font-black text-white mt-3">Layanan & Harga</h2>
-        <p className="text-sm text-slate-400 mt-2">Paket dan harga terbaru dari PAIIZENN.</p>
-      </div>
-      <PackageCatalog packages={packages} packagesError={packagesError} />
-      <div className="text-center mt-7">
-        <Link href="/layanan" className="ghost inline-flex px-5 py-3 rounded-xl">Lihat Semua Layanan ↗</Link>
       </div>
     </section>
     <section className="glass-panel rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">

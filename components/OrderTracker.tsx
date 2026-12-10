@@ -6,7 +6,6 @@ import { rp, CONFIRM } from '@/lib/db'
 type Order = {
   id: string
   customer: string
-  customer_phone?: string
   package_name: string
   qty: number
   status: string
@@ -14,7 +13,8 @@ type Order = {
   total: number
   needs_confirmation?: boolean
   addons?: Array<any>
-  final_file_link?: string
+  payment_status?: 'belum_bayar' | 'menunggu_verifikasi' | 'lunas' | 'ditolak'
+  downloadToken?: string
 }
 
 export default function OrderTracker() {
@@ -25,6 +25,12 @@ export default function OrderTracker() {
   const [activeInvoice, setActiveInvoice] = useState<Order | null>(null)
   const [paymentOrder, setPaymentOrder] = useState<Order | null>(null)
   const [qrisImage, setQrisImage] = useState('')
+  const [adminWhatsapp, setAdminWhatsapp] = useState('')
+  const [copiedPaymentTotal, setCopiedPaymentTotal] = useState(false)
+  const [downloadingOrderId, setDownloadingOrderId] = useState('')
+  const [downloadError, setDownloadError] = useState('')
+  const [thankYouVideo, setThankYouVideo] = useState('')
+  const [pendingDownloadUrl, setPendingDownloadUrl] = useState('')
 
   const hasResults = results !== null
 
@@ -50,6 +56,8 @@ export default function OrderTracker() {
         )
         setResults(uniqueOrders)
         setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
+      setAdminWhatsapp(typeof data.whatsapp === 'string' ? data.whatsapp : '')
+        setAdminWhatsapp(typeof data.whatsapp === 'string' ? data.whatsapp : '')
       } catch {
         // Pertahankan data terakhir jika jaringan sedang bermasalah.
       }
@@ -61,6 +69,15 @@ export default function OrderTracker() {
       window.clearInterval(timer)
     }
   }, [query, hasResults])
+
+  // Tutup tampilan QRIS otomatis ketika polling mendeteksi admin sudah mengonfirmasi lunas.
+  useEffect(() => {
+    if (!paymentOrder) return
+    const latestOrder = results?.find((order) => order.id === paymentOrder.id)
+    if (latestOrder?.payment_status === 'lunas') {
+      setPaymentOrder(null)
+    }
+  }, [results, paymentOrder])
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -90,11 +107,94 @@ export default function OrderTracker() {
       )
       setResults(uniqueOrders)
       setQrisImage(typeof data.qrisImage === 'string' ? data.qrisImage : '')
+      setAdminWhatsapp(typeof data.whatsapp === 'string' ? data.whatsapp : '')
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : 'Terjadi kesalahan saat melacak pesanan.')
     } finally {
       setLoading(false)
     }
+  }
+
+
+  async function downloadOrder(order: Order) {
+    if (!order.downloadToken) {
+      setDownloadError('Sesi unduhan belum siap. Silakan muat ulang status pesanan.')
+      return
+    }
+    setDownloadingOrderId(order.id)
+    setDownloadError('')
+    try {
+      const response = await fetch('/api/orders/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ orderId: order.id, downloadToken: order.downloadToken }),
+      })
+      const data = await response.json()
+      if (!response.ok || !data.url) throw new Error(data.error || 'Unduhan belum dapat dibuka.')
+      setPendingDownloadUrl(data.url)
+      setThankYouVideo('/videos/gemini_generated_video_66fd882b.mp4')
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'Gagal membuka hasil pesanan.')
+    } finally {
+      setDownloadingOrderId('')
+    }
+  }
+
+  async function saveQrisImage() {
+    if (!qrisImage) return
+    try {
+      const response = await fetch(qrisImage)
+      if (!response.ok) throw new Error('Gagal mengunduh QRIS')
+      const blob = await response.blob()
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      const extension = blob.type === 'image/jpeg' ? 'jpg' : (blob.type.split('/')[1] || 'png')
+      link.download = `PAIIZENN-QRIS.${extension}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    } catch {
+      window.open(qrisImage, '_blank', 'noopener,noreferrer')
+    }
+  }
+
+  async function copyPaymentTotal() {
+    if (!paymentOrder || paymentOrder.needs_confirmation) return
+    try {
+      await navigator.clipboard.writeText(String(paymentOrder.total))
+      setCopiedPaymentTotal(true)
+      window.setTimeout(() => setCopiedPaymentTotal(false), 1800)
+    } catch {
+      const field = document.createElement('textarea')
+      field.value = String(paymentOrder.total)
+      field.style.position = 'fixed'
+      field.style.opacity = '0'
+      document.body.appendChild(field)
+      field.select()
+      document.execCommand('copy')
+      field.remove()
+      setCopiedPaymentTotal(true)
+      window.setTimeout(() => setCopiedPaymentTotal(false), 1800)
+    }
+  }
+
+  function openWhatsappPayment() {
+    if (!paymentOrder || !adminWhatsapp) return
+    const phone = adminWhatsapp.replace(/\D/g, '')
+    const totalText = paymentOrder.needs_confirmation ? 'Menunggu konfirmasi nominal dari admin' : rp(paymentOrder.total)
+    const message = [
+      'Halo Admin PAIIZENN, saya ingin mengirim bukti pembayaran.',
+      '',
+      `Nama pemesan: ${paymentOrder.customer}`,
+      `Total tagihan: ${totalText}`,
+      `ID pesanan: ${paymentOrder.id}`,
+      '',
+      'Berikut saya lampirkan bukti transfernya. Terima kasih.'
+    ].join('\n')
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
   }
 
   function getEstimatedCompletion(order: Order) {
@@ -227,27 +327,30 @@ export default function OrderTracker() {
                   </div>
                 )}
 
-                {order.status === 'selesai' && order.final_file_link && (
-                  <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-sky-300/25 bg-blue-950/40 p-3 sm:p-4">
-                    <div className="min-w-0 flex-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
-                      <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Hasil editmu sudah selesai!</p>
-                      <p className="mt-1 text-[11px] text-slate-400">Silakan lanjutkan pembayaran melalui tombol di bawah.</p>
-                    </div>
-                    <img src="/sonic-blue-fullbody.svg" alt="Sonic biru full-body" className="h-32 w-24 shrink-0 object-contain sm:h-36 sm:w-28" />
+                {order.status === 'selesai' && (
+                  <div className="relative mt-4 overflow-hidden rounded-2xl border border-sky-300/25 bg-blue-950/40 p-3 sm:p-4">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
+                    <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Hasil editmu sudah selesai!</p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      {order.payment_status === 'lunas' ? 'Pembayaran terverifikasi. Hasil edit siap diunduh.' :
+                       order.payment_status === 'ditolak' ? 'Bukti pembayaran ditolak. Silakan hubungi admin.' :
+                       order.payment_status === 'menunggu_verifikasi' ? 'Bukti pembayaran sedang diperiksa admin.' :
+                       'Selesaikan pembayaran terlebih dahulu untuk membuka unduhan.'}
+                    </p>
                   </div>
                 )}
 
                 <div className="relative mt-4 flex flex-col gap-3 border-t border-white/[.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <button type="button" onClick={() => setActiveInvoice(order)} className="self-start text-xs font-semibold text-slate-400 hover:text-white">🧾 Lihat tanda terima</button>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    {order.status === 'selesai' && order.final_file_link && (
-                      <button
-                        type="button"
-                        onClick={() => setPaymentOrder(order)}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20"
-                      >
+                    {order.status === 'selesai' && order.payment_status !== 'lunas' && (
+                      <button type="button" onClick={() => setPaymentOrder(order)} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20">
                         💳 Lihat QR &amp; bayar <span aria-hidden="true">↗</span>
+                      </button>
+                    )}
+                    {order.status === 'selesai' && order.payment_status === 'lunas' && (
+                      <button type="button" onClick={() => downloadOrder(order)} disabled={downloadingOrderId === order.id} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-green-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/20 disabled:opacity-50">
+                        {downloadingOrderId === order.id ? 'Menyiapkan…' : '⬇ Unduh hasil'}
                       </button>
                     )}
                   </div>
@@ -258,27 +361,66 @@ export default function OrderTracker() {
         </div>
       )}
 
+      {thankYouVideo && pendingDownloadUrl && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#030817]/95 p-4 backdrop-blur-md">
+          <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-sky-400/30 bg-[#08152b] p-4 text-center shadow-2xl shadow-sky-950/50 sm:p-6">
+            <p className="mb-3 text-xs font-black tracking-[.25em] text-sky-300">PAIIZENN</p>
+            <h3 className="mb-4 text-xl font-black text-white sm:text-2xl">Terima kasih sudah memesan! 💙</h3>
+            <video
+              className="mx-auto max-h-[58vh] w-full rounded-2xl bg-black object-contain"
+              src={thankYouVideo}
+              autoPlay
+              playsInline
+              controls
+              onEnded={() => window.location.assign(pendingDownloadUrl)}
+            />
+            <p className="mt-3 text-xs text-slate-400">Hasil editmu sedang disiapkan. Unduhan akan terbuka setelah video selesai.</p>
+            <button
+              type="button"
+              onClick={() => window.location.assign(pendingDownloadUrl)}
+              className="mt-4 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-5 py-3 text-sm font-black text-slate-950"
+            >
+              Lanjut unduh hasil edit
+            </button>
+          </div>
+        </div>
+      )}
+
+      {downloadError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[90] mx-auto max-w-xl rounded-xl border border-rose-400/30 bg-rose-950/95 p-3 text-sm text-rose-200 shadow-xl">{downloadError}<button type="button" onClick={() => setDownloadError('')} className="ml-3 font-bold underline">Tutup</button></div>}
+
       {paymentOrder && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center overflow-y-auto bg-[#05070d]/[.97] p-4 backdrop-blur-xl">
-          <div className="w-full max-w-md rounded-3xl border border-cyan-400/25 bg-[#071329] p-5 text-center shadow-2xl shadow-cyan-950/40 sm:p-6">
-            <span className="inline-flex rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-[10px] font-black tracking-[.2em] text-cyan-200">PEMBAYARAN PAIIZENN</span>
-            <h3 className="mt-3 text-xl font-black text-white">Selesaikan pembayaranmu</h3>
-            <p className="mt-1 text-sm text-slate-400">Scan QRIS di bawah menggunakan aplikasi pembayaran yang mendukung QRIS.</p>
-            <div className="mt-5 rounded-2xl border border-white/10 bg-white p-3">
-              {qrisImage ? (
-                <img src={qrisImage} alt="QRIS pembayaran PAIIZENN" className="mx-auto max-h-[320px] w-full max-w-[320px] object-contain" />
-              ) : (
-                <div className="flex min-h-56 items-center justify-center rounded-xl bg-slate-100 px-5 text-sm font-semibold text-slate-600">QRIS belum tersedia. Silakan hubungi admin PAIIZENN.</div>
-              )}
-            </div>
-            <div className="mt-4 rounded-xl border border-cyan-400/15 bg-cyan-400/[.06] p-3 text-left">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">Total pembayaran</span>
-                <strong className="text-lg font-black text-cyan-200">{paymentOrder.needs_confirmation ? CONFIRM : rp(paymentOrder.total)}</strong>
-              </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">Pastikan nominal pembayaran sesuai tagihan. QRIS ini hanya menampilkan tujuan pembayaran; status uang masuk belum diverifikasi otomatis. Unduhan hasil akan dibuka setelah pembayaran dikonfirmasi.</p>
-            </div>
-            <button type="button" onClick={() => setPaymentOrder(null)} className="mt-5 w-full rounded-xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm font-bold text-white hover:bg-white/10">Tutup</button>
+        <div className="fixed inset-0 z-[75] overflow-y-auto bg-[#050b18] text-white">
+          <div className="min-h-[100dvh] flex flex-col justify-between p-4 md:items-center md:justify-center md:p-8">
+            <header className="flex items-center justify-between">
+              <button type="button" onClick={() => setPaymentOrder(null)} className="inline-flex items-center gap-2 rounded-full py-2 pr-3 text-sm font-semibold text-slate-300 hover:text-white"><span aria-hidden="true">←</span>Kembali</button>
+              <span className="rounded-full border border-cyan-400/20 bg-cyan-400/[.07] px-3 py-1 text-[10px] font-black tracking-[.2em] text-cyan-200">QRIS PAIIZENN</span>
+            </header>
+            <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-4 py-3 md:grid md:grid-cols-2 md:items-center md:gap-10 md:py-8">
+              <section className="flex min-w-0 flex-col items-center text-center">
+                <p className="mb-3 text-sm text-slate-400">Pindai kode untuk membayar pesananmu.</p>
+                {qrisImage ? <img src={qrisImage} alt="QRIS pembayaran PAIIZENN" className="mx-auto w-[215px] max-h-[34dvh] rounded-2xl object-contain shadow-xl md:w-[280px] md:max-h-[42dvh]" /> : <div className="flex min-h-48 w-[215px] items-center justify-center text-sm text-slate-400">QRIS belum tersedia. Silakan hubungi admin PAIIZENN.</div>}
+              </section>
+              <section className="min-w-0">
+                <div className="hidden md:block">
+                  <span className="text-[10px] font-black tracking-[.2em] text-cyan-300">PEMBAYARAN PAIIZENN</span>
+                  <h3 className="mt-2 text-2xl font-black sm:text-3xl">Selesaikan Pembayaran</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">Periksa detail pesanan dan pastikan nominal transfer sesuai tagihan.</p>
+                  <p className="mt-5 text-sm font-bold text-white">{paymentOrder.customer} · {paymentOrder.package_name} · {paymentOrder.qty} item</p>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-y border-slate-800/80 py-3 md:mt-5 md:py-5">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Total Pembayaran</p>
+                    <p className="mt-1 text-2xl font-black text-cyan-400 md:text-4xl">{paymentOrder.needs_confirmation ? CONFIRM : rp(paymentOrder.total)}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button type="button" onClick={saveQrisImage} disabled={!qrisImage} className="inline-flex rounded-lg border border-cyan-400/25 bg-cyan-400/[.08] px-2.5 py-2 text-[11px] font-bold text-cyan-200 disabled:opacity-40">Simpan QR</button>
+                    <button type="button" onClick={copyPaymentTotal} disabled={paymentOrder.needs_confirmation} className="rounded-lg border border-cyan-400/25 bg-cyan-400/[.08] px-3 py-2 text-[11px] font-bold text-cyan-200 disabled:opacity-40">{copiedPaymentTotal ? '✓ Tersalin' : 'Salin'}</button>
+                  </div>
+                </div>
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-400">Pembayaran belum diverifikasi otomatis. Hasil unduhan akan dibuka setelah admin mengonfirmasi pembayaranmu.</p>
+                <button type="button" onClick={openWhatsappPayment} disabled={!adminWhatsapp} className="mt-4 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/30 disabled:opacity-50 md:mt-6 md:px-5 md:py-4">💬 Kirim Bukti Transfer ke WA</button>
+              </section>
+            </main>
           </div>
         </div>
       )}
@@ -298,7 +440,6 @@ export default function OrderTracker() {
             </div>
             <div className="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
               <div className="flex justify-between gap-3"><span className="text-slate-400">Pelanggan</span><strong className="text-right text-white">{activeInvoice.customer}</strong></div>
-              {activeInvoice.customer_phone && <div className="flex justify-between gap-3"><span className="text-slate-400">No. WhatsApp</span><span className="font-mono text-cyan-300">{activeInvoice.customer_phone}</span></div>}
               <div className="flex justify-between gap-3"><span className="text-slate-400">Status</span><span className="font-semibold capitalize text-cyan-300">{activeInvoice.status}</span></div>
             </div>
             <div className="overflow-hidden rounded-xl border border-white/10">

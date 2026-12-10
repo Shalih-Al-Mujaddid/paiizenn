@@ -11,8 +11,6 @@ if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
 export const dynamic = 'force-dynamic'
 
 function enrichOrder(o: any) {
-  let customerPhone = o.customer_phone || ''
-  let finalFileLink = o.final_file_link || ''
   let addons = o.addons || []
 
   if (typeof addons === 'string') {
@@ -24,14 +22,6 @@ function enrichOrder(o: any) {
   }
 
   if (typeof o.notes === 'string') {
-    if (!customerPhone) {
-      const m = o.notes.match(/\[No\. WA:\s*([^\]]+)\]/i)
-      if (m) customerPhone = m[1].trim()
-    }
-    if (!finalFileLink) {
-      const m = o.notes.match(/\[(?:File Final|Hasil Selesai|Download):\s*(https?:\/\/[^\]]+)\]/i)
-      if (m) finalFileLink = m[1].trim()
-    }
     if (addons.length === 0) {
       const m = o.notes.match(/\[Add-Ons:\s*([^\]]+)\]/i)
       if (m) {
@@ -41,9 +31,12 @@ function enrichOrder(o: any) {
   }
 
   const customerReceived = typeof o.notes === 'string' && /\[Diterima Pelanggan:\s*[^\]]+\]/i.test(o.notes)
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || ''
   const receiptToken = !customerReceived && serviceKey
     ? createHmac('sha256', serviceKey).update(String(o.id)).digest('hex')
+    : null
+  const downloadToken = serviceKey
+    ? createHmac('sha256', serviceKey).update(`paiizenn-download:${o.id}`).digest('hex')
     : null
 
   return {
@@ -55,11 +48,11 @@ function enrichOrder(o: any) {
     needs_confirmation: o.needs_confirmation,
     status: o.status,
     created_at: o.created_at,
-    customer_phone: customerPhone,
-    final_file_link: finalFileLink,
+    payment_status: o.payment_status || 'belum_bayar',
     addons,
     customer_received: customerReceived,
     receiptToken,
+    downloadToken,
   }
 }
 
@@ -98,15 +91,14 @@ export async function GET(req: Request) {
     const [ordersResult, qrisResult] = await Promise.all([
       db
         .from('orders')
-        .select('id, customer, package_name, qty, total, needs_confirmation, status, created_at, customer_phone, final_file_link, addons, notes')
+        .select('id, customer, package_name, qty, total, needs_confirmation, status, payment_status, created_at, customer_phone, addons, notes')
         .ilike('customer', `%${q}%`)
         .order('created_at', { ascending: false })
         .limit(6),
       db
         .from('settings')
-        .select('value')
-        .eq('key', 'qris_image')
-        .maybeSingle(),
+        .select('key,value')
+        .in('key', ['qris_image', 'whatsapp']),
     ])
 
     const { data, error } = ordersResult
@@ -119,10 +111,12 @@ export async function GET(req: Request) {
     }
 
     const enriched = (data || []).map(enrichOrder)
-    const qrisImage = qrisResult.data?.value || ''
+    const settings = Object.fromEntries((qrisResult.data || []).map((row: any) => [row.key, row.value]))
+    const qrisImage = settings.qris_image || ''
+    const whatsapp = settings.whatsapp || ''
 
     return NextResponse.json(
-      { orders: enriched, qrisImage },
+      { orders: enriched, qrisImage, whatsapp },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', Pragma: 'no-cache', Expires: '0' } }
     )
   } catch (err: any) {
