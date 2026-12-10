@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { createHmac } from 'crypto'
 import { rp, CONFIRM, formatSupabaseUrl } from '@/lib/db'
 
 if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
@@ -100,8 +101,9 @@ export async function POST(req: Request) {
   }
   const formattedNotes = noteParts.length > 0 ? noteParts.join('\n\n') : null
 
-  // Simpan pesanan dengan fallback adaptif (jika kolom baru belum dimigrasi di Supabase)
-  let insErr: any = null
+  // Simpan pesanan dan ambil ID agar bahan unggahan dapat ditempatkan di folder privat pesanan ini.
+  let createdOrderId = ''
+  let insertError: any = null
   const baseOrder = {
     customer,
     package_id: p.id,
@@ -114,7 +116,6 @@ export async function POST(req: Request) {
     notes: formattedNotes,
   }
 
-  // 1. Coba simpan dengan kolom lengkap
   const fullPayload: any = {
     ...baseOrder,
     customer_phone: customerPhone || null,
@@ -122,27 +123,29 @@ export async function POST(req: Request) {
     payment_proof: paymentProof || null,
   }
 
-  const res1 = await db.from('orders').insert(fullPayload)
-  if (res1.error) {
-    // 2. Jika gagal karena kolom belum ada, simpan dengan payment_proof saja
-    const partialPayload: any = {
-      ...baseOrder,
-      payment_proof: paymentProof || null,
-    }
-    const res2 = await db.from('orders').insert(partialPayload)
-    if (res2.error) {
-      // 3. Fallback murni ke skema awal dasar
-      const res3 = await db.from('orders').insert(baseOrder)
-      insErr = res3.error
+  const res1 = await db.from('orders').insert(fullPayload).select('id').single()
+  if (!res1.error && res1.data?.id) {
+    createdOrderId = res1.data.id
+  } else {
+    const partialPayload: any = { ...baseOrder, payment_proof: paymentProof || null }
+    const res2 = await db.from('orders').insert(partialPayload).select('id').single()
+    if (!res2.error && res2.data?.id) {
+      createdOrderId = res2.data.id
+    } else {
+      const res3 = await db.from('orders').insert(baseOrder).select('id').single()
+      if (!res3.error && res3.data?.id) createdOrderId = res3.data.id
+      else insertError = res3.error || res2.error || res1.error
     }
   }
 
-  if (insErr) {
+  if (!createdOrderId) {
     return NextResponse.json(
-      { error: 'Gagal menyimpan pesanan: ' + insErr.message },
+      { error: 'Gagal menyimpan pesanan: ' + (insertError?.message || 'ID pesanan tidak diterima database') },
       { status: 500 }
     )
   }
+
+  const uploadToken = createHmac('sha256', serviceKey).update(`${createdOrderId}:order-uploads`).digest('hex')
 
   const { data: s } = await db.from('settings').select('key,value')
   const c: Record<string, string> = Object.fromEntries(
@@ -176,7 +179,10 @@ export async function POST(req: Request) {
 
   return NextResponse.json({
     url: `https://wa.me/${waNumber}?text=${encodeURIComponent(m)}`,
+    orderId: createdOrderId,
+    uploadToken,
     order: {
+      id: createdOrderId,
       customer,
       packageName: p.name,
       qty,
