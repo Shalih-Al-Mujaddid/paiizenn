@@ -402,6 +402,9 @@ function OrdersTab({ say, role }: any) {
   const [editingDelivery, setEditingDelivery] = useState<{ id: string; customer: string; packageName: string; phone: string; currentLink: string } | null>(null)
   const [inputDeliveryLink, setInputDeliveryLink] = useState('')
   const [savingDelivery, setSavingDelivery] = useState(false)
+  const [filesForOrder, setFilesForOrder] = useState<any | null>(null)
+  const [orderFiles, setOrderFiles] = useState<any[]>([])
+  const [loadingOrderFiles, setLoadingOrderFiles] = useState(false)
 
   const prevOrdersCount = useRef<number | null>(null)
 
@@ -509,6 +512,28 @@ function OrdersTab({ say, role }: any) {
     const interval = setInterval(load, 20000)
     return () => clearInterval(interval)
   }, [])
+
+  async function showOrderFiles(order: any) {
+    setFilesForOrder(order)
+    setOrderFiles([])
+    setLoadingOrderFiles(true)
+    try {
+      const { data: sessionData } = await db.auth.getSession()
+      const accessToken = sessionData.session?.access_token
+      if (!accessToken) throw new Error('Sesi admin berakhir. Silakan login kembali.')
+      const response = await fetch(`/api/admin/orders/files?orderId=${encodeURIComponent(order.id)}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: 'no-store',
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Gagal memuat bahan pesanan.')
+      setOrderFiles(Array.isArray(data.files) ? data.files : [])
+    } catch (error: any) {
+      say(error.message || 'Gagal memuat bahan pesanan.')
+    } finally {
+      setLoadingOrderFiles(false)
+    }
+  }
 
   async function updateStatus(id: string, status: string) {
     const { data, error } = await db
@@ -735,7 +760,7 @@ function OrdersTab({ say, role }: any) {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {getProofUrl(o) ? (
                   <button onClick={() => setSelectedProof(getProofUrl(o))} className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-left text-[11px] font-semibold text-emerald-300">
                     🧾 Lihat Bukti TF
@@ -750,6 +775,9 @@ function OrdersTab({ say, role }: any) {
                 ) : (
                   <div className="rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-[11px] text-slate-500">Belum ada bahan</div>
                 )}
+                <button onClick={() => showOrderFiles(o)} className="rounded-lg border border-violet-500/25 bg-violet-500/10 px-3 py-2 text-left text-[11px] font-semibold text-violet-300">
+                  🖼️ Foto / Video
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -922,6 +950,9 @@ function OrdersTab({ say, role }: any) {
 
                       {/* Bahan Mentah */}
                       <td className="p-2 text-xs max-w-xs break-all">
+                        <button onClick={() => showOrderFiles(o)} className="mb-2 rounded-lg border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[11px] font-semibold text-violet-300">
+                          🖼️ Foto / Video
+                        </button>
                         {o.ref_link ? (
                           <a
                             href={o.ref_link.startsWith('http') ? o.ref_link : `https://${o.ref_link}`}
@@ -1093,6 +1124,40 @@ function OrdersTab({ say, role }: any) {
                 Batal
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Bahan Foto / Video Pesanan */}
+      {filesForOrder && (
+        <div className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="max-w-xl w-full glass-panel p-5 sm:p-6 rounded-3xl border border-violet-500/40 shadow-2xl text-slate-200">
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 mb-4">
+              <div>
+                <h3 className="font-bold text-white">Bahan Pesanan</h3>
+                <p className="text-[11px] text-slate-400">{filesForOrder.customer} · #{String(filesForOrder.id).slice(0, 8).toUpperCase()}</p>
+              </div>
+              <button onClick={() => setFilesForOrder(null)} className="text-slate-400 hover:text-white">✕</button>
+            </div>
+            {loadingOrderFiles ? (
+              <p className="py-8 text-center text-sm text-slate-400">Memuat foto dan video…</p>
+            ) : orderFiles.length === 0 ? (
+              <p className="py-8 text-center text-sm text-slate-400">Belum ada foto atau video yang diunggah untuk pesanan ini.</p>
+            ) : (
+              <div className="max-h-[60vh] overflow-y-auto grid gap-2">
+                {orderFiles.map((file, index) => (
+                  <div key={file.name || index} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                    <span className="text-xl">{String(file.contentType || '').startsWith('video/') ? '🎬' : '🖼️'}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-white">{file.name}</p>
+                      <p className="text-[10px] text-slate-500">{file.size ? `${(Number(file.size) / (1024 * 1024)).toFixed(1)} MB` : 'File pesanan'}</p>
+                    </div>
+                    <a href={file.url} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-violet-500/15 px-3 py-2 text-[11px] font-bold text-violet-200">Buka</a>
+                  </div>
+                ))}
+              </div>
+            )}
+            <button onClick={() => setFilesForOrder(null)} className="ghost mt-4 w-full rounded-xl py-2.5 text-xs">Tutup</button>
           </div>
         </div>
       )}
