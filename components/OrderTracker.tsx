@@ -15,8 +15,6 @@ type Order = {
   needs_confirmation?: boolean
   addons?: Array<any>
   final_file_link?: string
-  customer_received?: boolean
-  receiptToken?: string | null
 }
 
 export default function OrderTracker() {
@@ -25,10 +23,8 @@ export default function OrderTracker() {
   const [results, setResults] = useState<Order[] | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [activeInvoice, setActiveInvoice] = useState<Order | null>(null)
-  const [celebrationOrder, setCelebrationOrder] = useState<Order | null>(null)
   const [paymentOrder, setPaymentOrder] = useState<Order | null>(null)
   const [qrisImage, setQrisImage] = useState('')
-  const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
 
   const hasResults = results !== null
 
@@ -101,35 +97,6 @@ export default function OrderTracker() {
     }
   }
 
-  function openDownloadCelebration(order: Order) {
-    setCelebrationOrder(order)
-  }
-
-  async function confirmReceived(order: Order) {
-    if (!order.receiptToken || confirmingOrderId) return
-    setConfirmingOrderId(order.id)
-    setErrorMsg('')
-    try {
-      const response = await fetch('/api/orders/received', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: order.id, token: order.receiptToken }),
-      })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Gagal mengonfirmasi penerimaan.')
-      setResults((current) =>
-        (current || []).map((item) =>
-          item.id === order.id ? { ...item, customer_received: true, receiptToken: null } : item
-        )
-      )
-      openDownloadCelebration({ ...order, customer_received: true, receiptToken: null })
-    } catch (error) {
-      setErrorMsg(error instanceof Error ? error.message : 'Terjadi kesalahan saat mengonfirmasi pesanan.')
-    } finally {
-      setConfirmingOrderId(null)
-    }
-  }
-
   function getEstimatedCompletion(order: Order) {
     if (order.status === 'selesai') return 'Telah selesai ✓'
     if (order.status === 'dibatalkan') return 'Pesanan dibatalkan'
@@ -165,10 +132,6 @@ export default function OrderTracker() {
         {labels[status] || status}
       </span>
     )
-  }
-
-  function getDownloadUrl(link: string) {
-    return link.startsWith('http://') || link.startsWith('https://') ? link : `https://${link}`
   }
 
   return (
@@ -268,8 +231,8 @@ export default function OrderTracker() {
                   <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-sky-300/25 bg-blue-950/40 p-3 sm:p-4">
                     <div className="min-w-0 flex-1">
                       <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
-                      <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Sonic siap mengantarkan hasil editmu!</p>
-                      <p className="mt-1 text-[11px] text-slate-400">Unduh hasil editmu, lalu konfirmasi jika file sudah kamu terima.</p>
+                      <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Hasil editmu sudah selesai!</p>
+                      <p className="mt-1 text-[11px] text-slate-400">Silakan lanjutkan pembayaran melalui tombol di bawah.</p>
                     </div>
                     <img src="/sonic-blue-fullbody.svg" alt="Sonic biru full-body" className="h-32 w-24 shrink-0 object-contain sm:h-36 sm:w-28" />
                   </div>
@@ -278,12 +241,6 @@ export default function OrderTracker() {
                 <div className="relative mt-4 flex flex-col gap-3 border-t border-white/[.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <button type="button" onClick={() => setActiveInvoice(order)} className="self-start text-xs font-semibold text-slate-400 hover:text-white">🧾 Lihat tanda terima</button>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    {order.status === 'selesai' && order.final_file_link && !order.customer_received && order.receiptToken && (
-                      <button type="button" onClick={() => confirmReceived(order)} disabled={confirmingOrderId === order.id} className="rounded-xl border border-sky-300/25 bg-sky-400/[.08] px-3.5 py-2.5 text-xs font-bold text-sky-100 disabled:opacity-50">
-                        {confirmingOrderId === order.id ? 'Menyimpan…' : '✓ Pesanan Sudah Diterima'}
-                      </button>
-                    )}
-                    {order.customer_received && <><span className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-2.5 text-xs font-semibold text-emerald-300">✓ Sudah diterima</span><button type="button" onClick={() => setCelebrationOrder(order)} className="rounded-xl border border-sky-300/25 bg-sky-400/[.08] px-3.5 py-2.5 text-xs font-bold text-sky-100">▶ Putar ucapan</button></>}
                     {order.status === 'selesai' && order.final_file_link && (
                       <button
                         type="button"
@@ -322,32 +279,6 @@ export default function OrderTracker() {
               <p className="mt-2 text-[11px] leading-relaxed text-slate-400">Pastikan nominal pembayaran sesuai tagihan. QRIS ini hanya menampilkan tujuan pembayaran; status uang masuk belum diverifikasi otomatis. Unduhan hasil akan dibuka setelah pembayaran dikonfirmasi.</p>
             </div>
             <button type="button" onClick={() => setPaymentOrder(null)} className="mt-5 w-full rounded-xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm font-bold text-white hover:bg-white/10">Tutup</button>
-          </div>
-        </div>
-      )}
-
-      {celebrationOrder && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-[#05070d]/[.97] p-4 backdrop-blur-xl">
-          <div className="relative w-full max-w-2xl py-6 text-center">
-            <span className="inline-block rounded-full border border-sky-400/40 bg-blue-950/70 px-4 py-2 text-[10px] font-black tracking-[.22em] text-sky-200">✨ SPECIAL DELIVERY ✨</span>
-            <div className="mt-5 overflow-hidden rounded-2xl border border-sky-300/25 bg-black shadow-2xl shadow-blue-500/20">
-              <video
-                key={celebrationOrder.id}
-                className="aspect-video w-full bg-black object-contain"
-                src="/videos/gemini_generated_video_66fd882b.mp4"
-                loop
-                autoPlay
-                playsInline
-                preload="metadata"
-                aria-label="Video ucapan terima kasih Sonic dan Shadow, diputar berulang"
-              />
-            </div>
-            <h3 className="mt-4 text-2xl font-black text-white sm:text-3xl">YEAY, {celebrationOrder.customer}! 💙</h3>
-            <p className="mt-2 text-sm font-semibold text-slate-200 sm:text-base">Terima kasih sudah mempercayakan karyamu kepada PAIIZENN.</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <a href={getDownloadUrl(celebrationOrder.final_file_link || '')} target="_blank" rel="noreferrer" className="btn px-5 py-3 text-sm font-bold">⬇️ Unduh hasil edit</a>
-              <button type="button" onClick={() => { window.speechSynthesis?.cancel(); setCelebrationOrder(null) }} className="ghost px-5 py-3 text-sm">Tutup</button>
-            </div>
           </div>
         </div>
       )}
