@@ -630,8 +630,11 @@ function OrdersTab({ say, role }: any) {
     const matchStatus = filterStatus === 'semua' ? true : o.status === filterStatus
     const matchSearch =
       search === '' ||
-      o.customer.toLowerCase().includes(search.toLowerCase()) ||
-      o.package_name.toLowerCase().includes(search.toLowerCase())
+      String(o.customer || '').toLowerCase().includes(search.toLowerCase()) ||
+      String(o.package_name || '').toLowerCase().includes(search.toLowerCase()) ||
+      String(getOrderMeta(o).phone || '').toLowerCase().includes(search.toLowerCase()) ||
+      String(o.ref_link || '').toLowerCase().includes(search.toLowerCase()) ||
+      String(o.notes || '').toLowerCase().includes(search.toLowerCase())
     return matchStatus && matchSearch
   })
 
@@ -667,7 +670,7 @@ function OrdersTab({ say, role }: any) {
           <input
             type="text"
             className="inp text-sm pl-10"
-            placeholder="Cari nama pelanggan, nomor WA, atau paket..."
+            placeholder="Cari nama, WhatsApp, paket, referensi, atau catatan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -770,7 +773,7 @@ function OrdersTab({ say, role }: any) {
                 )}
                 {o.ref_link ? (
                   <a href={o.ref_link.startsWith('http') ? o.ref_link : `https://${o.ref_link}`} target="_blank" rel="noreferrer" className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-[11px] font-semibold text-cyan-300">
-                    📁 Buka Bahan
+                    🔗 Referensi Konsep
                   </a>
                 ) : (
                   <div className="rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-[11px] text-slate-500">Belum ada link referensi</div>
@@ -779,6 +782,13 @@ function OrdersTab({ say, role }: any) {
                   🖼️ Foto / Video
                 </button>
               </div>
+
+              {o.notes && (
+                <div className="rounded-xl border border-amber-500/15 bg-amber-950/15 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-amber-300">Arahan / Catatan Pelanggan</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-200">{String(o.notes).replace(/\\[No\\. WA:[^\\]]*\\]/gi, '').replace(/\\[Add-Ons:[^\\]]*\\]/gi, '').replace(/\\[Bukti TF:[^\\]]*\\]/gi, '').trim() || 'Tidak ada catatan tambahan.'}</p>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-2">
                 {meta.finalFile ? (
@@ -846,7 +856,7 @@ function OrdersTab({ say, role }: any) {
                 <th className="p-2">Paket &amp; Add-Ons</th>
                 <th className="p-2">Total Biaya</th>
                 <th className="p-2">Bukti TF</th>
-                <th className="p-2">Bahan Pesanan &amp; Referensi</th>
+                <th className="p-2">Bahan, Referensi &amp; Arahan</th>
                 <th className="p-2">Hasil / File Final</th>
                 <th className="p-2">Status</th>
                 {role === 'owner' && <th className="p-2">Aksi</th>}
@@ -966,7 +976,12 @@ function OrdersTab({ say, role }: any) {
                             </svg>
                           </a>
                         ) : (
-                          <span className="text-[10px] text-violet-300/80">File unggahan ada di tombol Foto / Video</span>
+                          <span className="text-[10px] text-slate-500">Tidak ada link referensi</span>
+                        )}
+                        {o.notes ? (
+                          <p className="mt-2 max-w-[240px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-amber-200/90">{String(o.notes).replace(/\\[No\\. WA:[^\\]]*\\]/gi, '').replace(/\\[Add-Ons:[^\\]]*\\]/gi, '').replace(/\\[Bukti TF:[^\\]]*\\]/gi, '').trim() || 'Tidak ada arahan tambahan.'}</p>
+                        ) : (
+                          <span className="mt-2 block text-[10px] text-slate-500">Tidak ada catatan tambahan</span>
                         )}
                       </td>
 
