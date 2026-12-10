@@ -14,7 +14,7 @@ type Order = {
   total: number
   needs_confirmation?: boolean
   addons?: Array<any>
-  final_file_link?: string
+  payment_status?: 'belum_bayar' | 'menunggu_verifikasi' | 'lunas' | 'ditolak'
 }
 
 export default function OrderTracker() {
@@ -27,6 +27,8 @@ export default function OrderTracker() {
   const [qrisImage, setQrisImage] = useState('')
   const [adminWhatsapp, setAdminWhatsapp] = useState('')
   const [copiedPaymentTotal, setCopiedPaymentTotal] = useState(false)
+  const [downloadingOrderId, setDownloadingOrderId] = useState('')
+  const [downloadError, setDownloadError] = useState('')
 
   const hasResults = results !== null
 
@@ -102,6 +104,30 @@ export default function OrderTracker() {
     }
   }
 
+
+  async function downloadOrder(order: Order) {
+    if (!order.customer_phone) {
+      setDownloadError('Nomor WhatsApp pesanan tidak ditemukan. Hubungi admin untuk bantuan.')
+      return
+    }
+    setDownloadingOrderId(order.id)
+    setDownloadError('')
+    try {
+      const response = await fetch('/api/orders/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ orderId: order.id, customerPhone: order.customer_phone }),
+      })
+      const data = await response.json()
+      if (!response.ok || !data.url) throw new Error(data.error || 'Unduhan belum dapat dibuka.')
+      window.location.assign(data.url)
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'Gagal membuka hasil pesanan.')
+    } finally {
+      setDownloadingOrderId('')
+    }
+  }
 
   async function saveQrisImage() {
     if (!qrisImage) return
@@ -289,12 +315,17 @@ export default function OrderTracker() {
                   </div>
                 )}
 
-                {order.status === 'selesai' && order.final_file_link && (
+                {order.status === 'selesai' && (
                   <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-sky-300/25 bg-blue-950/40 p-3 sm:p-4">
                     <div className="min-w-0 flex-1">
                       <span className="text-[10px] font-black uppercase tracking-widest text-sky-300">Your edit is ready</span>
                       <p className="mt-1 text-sm font-extrabold text-white sm:text-base">Hasil editmu sudah selesai!</p>
-                      <p className="mt-1 text-[11px] text-slate-400">Silakan lanjutkan pembayaran melalui tombol di bawah.</p>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        {order.payment_status === 'lunas' ? 'Pembayaran terverifikasi. Hasil edit siap diunduh.' :
+                         order.payment_status === 'ditolak' ? 'Bukti pembayaran ditolak. Silakan hubungi admin.' :
+                         order.payment_status === 'menunggu_verifikasi' ? 'Bukti pembayaran sedang diperiksa admin.' :
+                         'Selesaikan pembayaran terlebih dahulu untuk membuka unduhan.'}
+                      </p>
                     </div>
                     <img src="/sonic-blue-fullbody.svg" alt="Sonic biru full-body" className="h-32 w-24 shrink-0 object-contain sm:h-36 sm:w-28" />
                   </div>
@@ -303,13 +334,14 @@ export default function OrderTracker() {
                 <div className="relative mt-4 flex flex-col gap-3 border-t border-white/[.08] pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <button type="button" onClick={() => setActiveInvoice(order)} className="self-start text-xs font-semibold text-slate-400 hover:text-white">🧾 Lihat tanda terima</button>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    {order.status === 'selesai' && (
-                      <button
-                        type="button"
-                        onClick={() => setPaymentOrder(order)}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20"
-                      >
+                    {order.status === 'selesai' && order.payment_status !== 'lunas' && (
+                      <button type="button" onClick={() => setPaymentOrder(order)} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-blue-500/20">
                         💳 Lihat QR &amp; bayar <span aria-hidden="true">↗</span>
+                      </button>
+                    )}
+                    {order.status === 'selesai' && order.payment_status === 'lunas' && (
+                      <button type="button" onClick={() => downloadOrder(order)} disabled={downloadingOrderId === order.id} className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-green-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/20 disabled:opacity-50">
+                        {downloadingOrderId === order.id ? 'Menyiapkan…' : '⬇ Unduh hasil'}
                       </button>
                     )}
                   </div>
@@ -319,6 +351,8 @@ export default function OrderTracker() {
           )}
         </div>
       )}
+
+      {downloadError && <div role="alert" className="fixed bottom-4 left-4 right-4 z-[90] mx-auto max-w-xl rounded-xl border border-rose-400/30 bg-rose-950/95 p-3 text-sm text-rose-200 shadow-xl">{downloadError}<button type="button" onClick={() => setDownloadError('')} className="ml-3 font-bold underline">Tutup</button></div>}
 
       {paymentOrder && (
         <div className="fixed inset-0 z-[75] min-h-screen overflow-y-auto bg-[#050b18] text-white">
