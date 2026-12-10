@@ -409,6 +409,39 @@ function OrdersTab({ say, role }: any) {
 
   const prevOrdersCount = useRef<number | null>(null)
 
+  // Kunci halaman admin saat modal detail terbuka; hanya konten modal yang boleh di-scroll.
+  useEffect(() => {
+    if (!selectedOrder) return
+
+    const body = document.body
+    const scrollY = window.scrollY
+    const previousStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    }
+
+    body.style.position = 'fixed'
+    body.style.top = `-${scrollY}px`
+    body.style.left = '0'
+    body.style.right = '0'
+    body.style.width = '100%'
+    body.style.overflow = 'hidden'
+
+    return () => {
+      body.style.position = previousStyles.position
+      body.style.top = previousStyles.top
+      body.style.left = previousStyles.left
+      body.style.right = previousStyles.right
+      body.style.width = previousStyles.width
+      body.style.overflow = previousStyles.overflow
+      window.scrollTo(0, scrollY)
+    }
+  }, [selectedOrder])
+
   const playChime = () => {
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
@@ -983,8 +1016,8 @@ function OrdersTab({ say, role }: any) {
           dibatalkan: '❌ Dibatalkan',
         }
         return (
-          <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" onClick={() => setSelectedOrder(null)}>
-            <section className="glass-panel w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-cyan-400/35 p-4 sm:p-6 text-slate-200 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overscroll-contain" onClick={() => setSelectedOrder(null)}>
+            <section className="glass-panel w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl border border-cyan-400/35 p-4 sm:p-6 text-slate-200 shadow-2xl" onClick={(event) => event.stopPropagation()}>
               <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="min-w-0">
                   <p className="text-[10px] font-black tracking-widest text-cyan-300">DETAIL PESANAN PAIIZENN</p>
