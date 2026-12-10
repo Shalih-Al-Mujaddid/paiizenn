@@ -866,20 +866,20 @@ function OrdersTab({ say, role }: any) {
               <col style={{ width: '170px' }} />
               {role === 'owner' && <col style={{ width: '120px' }} />}
             </colgroup>
-            <thead className="sticky top-0 z-10 bg-slate-900 border-b border-white/10 text-left text-[11px] uppercase leading-snug text-slate-300 font-bold tracking-[0.08em] shadow-sm">
+            <thead className="sticky top-0 z-10 bg-[#101827] text-left text-[10px] uppercase leading-snug text-slate-300 font-bold tracking-[0.08em] shadow-sm">
               <tr>
-                <th className="px-4 py-4 align-middle">Tanggal</th>
-                <th className="px-3 py-4 align-middle">Pelanggan &amp; WhatsApp</th>
-                <th className="px-3 py-4 align-middle">Paket &amp; Jumlah</th>
-                <th className="px-3 py-4 align-middle">Total Biaya</th>
-                <th className="px-3 py-4 align-middle">Bukti Pembayaran (jika ada)</th>
-                <th className="px-3 py-4 align-middle">Bahan, Referensi &amp; Arahan</th>
-                <th className="px-3 py-4 align-middle">Hasil / File Final</th>
-                <th className="px-3 py-4 align-middle">Status</th>
-                {role === 'owner' && <th className="px-3 py-4 align-middle">Aksi</th>}
+                <th className="px-4 py-3 align-middle">Tanggal</th>
+                <th className="px-4 py-3 align-middle">Pelanggan &amp; WhatsApp</th>
+                <th className="px-4 py-3 align-middle">Paket &amp; Jumlah</th>
+                <th className="px-4 py-3 align-middle">Total Biaya</th>
+                <th className="px-4 py-3 align-middle">Bukti Pembayaran (jika ada)</th>
+                <th className="px-4 py-3 align-middle">Bahan, Referensi &amp; Arahan</th>
+                <th className="px-4 py-3 align-middle">Hasil / File Final</th>
+                <th className="px-4 py-3 align-middle">Status</th>
+                {role === 'owner' && <th className="px-4 py-3 align-middle">Aksi</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/10">
               {loading ? (
                 <tr>
                   <td colSpan={role === 'owner' ? 9 : 8} className="p-8 text-center text-slate-400">
@@ -897,8 +897,8 @@ function OrdersTab({ say, role }: any) {
                   const meta = getOrderMeta(o)
                   const cleanPhone = meta.phone ? cleanPhoneForWa(meta.phone) : ''
                   return (
-                    <tr key={o.id} className="hover:bg-sky-400/[0.045] transition-colors align-middle">
-                      <td className="px-3 py-4 align-middle text-xs text-slate-300 whitespace-nowrap">
+                    <tr key={o.id} className="hover:bg-sky-400/[0.045] even:bg-white/[0.015] transition-colors align-middle">
+                      <td className="px-4 py-3 align-middle text-xs text-slate-300 whitespace-nowrap">
                         {new Date(o.created_at).toLocaleString('id-ID', {
                           day: 'numeric',
                           month: 'short',
@@ -908,7 +908,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Pelanggan & WA */}
-                      <td className="px-4 py-4 align-middle font-bold text-white">
+                      <td className="px-4 py-3 align-middle font-bold text-white">
                         <div className="text-xs">{o.customer}</div>
                         {meta.phone ? (
                           <div className="flex items-center gap-1.5 mt-1">
@@ -935,7 +935,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Paket & Add-Ons */}
-                      <td className="px-4 py-4 align-middle text-xs">
+                      <td className="px-4 py-3 align-middle text-xs">
                         <div className="font-semibold text-slate-200">{o.package_name}</div>
                         <div className="text-slate-400">{o.qty}x item</div>
                         <div className="text-[10px] text-slate-500">Harga satuan: {o.unit_price == null ? 'Perlu konfirmasi' : rp(o.unit_price)}</div>
@@ -943,7 +943,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Total Biaya */}
-                      <td className="px-3 py-4 align-middle font-bold text-cyan-400 whitespace-nowrap">
+                      <td className="px-4 py-3 align-middle font-bold text-cyan-400 whitespace-nowrap">
                         {o.needs_confirmation ? (
                           <span className="text-amber-400 text-xs">Perlu Konfirmasi</span>
                         ) : (
@@ -952,7 +952,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Bukti TF */}
-                      <td className="px-3 py-4 align-middle text-xs">
+                      <td className="px-4 py-3 align-middle text-xs">
                         {getProofUrl(o) ? (
                           <button
                             onClick={() => setSelectedProof(getProofUrl(o))}
@@ -966,7 +966,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Bahan Mentah */}
-                      <td className="px-4 py-4 align-middle text-xs break-words leading-relaxed">
+                      <td className="px-4 py-3 align-middle text-xs break-words leading-relaxed">
                         <button onClick={() => showOrderFiles(o)} className="mb-2 rounded-lg border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[11px] font-semibold text-violet-300">
                           🖼️ Foto / Video
                         </button>
@@ -993,7 +993,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Hasil / File Final */}
-                      <td className="px-3 py-4 align-middle text-xs">
+                      <td className="px-4 py-3 align-middle text-xs">
                         {meta.finalFile ? (
                           <div className="space-y-1.5">
                             <a
@@ -1057,7 +1057,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Status Selector */}
-                      <td className="px-3 py-4 align-middle">
+                      <td className="px-4 py-3 align-middle">
                         <select
                           className="inp w-full max-w-[150px] text-xs py-2 px-2.5 min-h-[38px] font-medium"
                           value={o.status}
@@ -1071,7 +1071,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {role === 'owner' && (
-                        <td className="px-3 py-4 align-middle">
+                        <td className="px-4 py-3 align-middle">
                           <button
                             onClick={() => deleteOrder(o.id)}
                             className="ghost w-full max-w-[92px] text-xs text-rose-400 hover:border-rose-400 px-3 py-2 min-h-[38px] rounded-lg"
