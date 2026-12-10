@@ -1181,7 +1181,7 @@ function OrdersTab({ say, role }: any) {
                           <p className="truncate text-xs font-semibold text-white">{file.name}</p>
                           <p className="text-[10px] text-slate-500">{file.size ? `${(Number(file.size) / (1024 * 1024)).toFixed(1)} MB` : 'File pesanan'}</p>
                         </div>
-                        <a href={file.url} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-violet-500/15 px-3 py-2 text-[11px] font-bold text-violet-200">Buka ↗</a>
+                        <a href={file.downloadUrl || file.url} download={file.name} className="shrink-0 rounded-lg bg-cyan-500/15 px-3 py-2 text-[11px] font-bold text-cyan-200">⬇ Download</a>
                       </div>
                     </div>
                   )
