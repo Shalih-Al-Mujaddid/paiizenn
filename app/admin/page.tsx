@@ -639,7 +639,7 @@ function OrdersTab({ say, role }: any) {
       String(o.ref_link || '').toLowerCase().includes(search.toLowerCase()) ||
       String(o.notes || '').toLowerCase().includes(search.toLowerCase())
     return matchStatus && matchSearch
-  })
+  });
 
   return (
     <div className="space-y-6">
