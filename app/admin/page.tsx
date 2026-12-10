@@ -892,7 +892,7 @@ function OrdersTab({ say, role }: any) {
             <colgroup>
               <col style={{ width: '135px' }} />
               <col style={{ width: '220px' }} />
-              <col style={{ width: '245px' }} />
+              <col style={{ width: '275px' }} />
               <col style={{ width: '250px' }} />
               <col style={{ width: '155px' }} />
               <col style={{ width: '105px' }} />
@@ -939,16 +939,26 @@ function OrdersTab({ say, role }: any) {
                     </td>
 
                     <td className="px-4 py-4 align-top">
-                      <div className="flex flex-col items-start gap-1.5">
-                        <span className="text-xs font-bold text-slate-100 break-words">{o.package_name || 'Paket tidak tersedia'}</span>
-                        <span className="text-[11px] text-slate-400">{o.qty ?? 1} item · {o.unit_price == null ? 'Harga satuan perlu konfirmasi' : `${rp(o.unit_price)} / item`}</span>
-                        <span className="text-sm font-black text-cyan-300">{o.needs_confirmation || o.total == null ? 'Perlu Konfirmasi' : rp(o.total)}</span>
+                      <div className="flex min-w-0 flex-col items-start gap-2">
+                        <div className="w-full min-w-0">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Paket</span>
+                          <span className="mt-0.5 block break-words text-xs font-bold leading-relaxed text-slate-100">{o.package_name || 'Paket tidak tersedia'}</span>
+                        </div>
+                        <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-relaxed text-slate-400">
+                          <span className="whitespace-nowrap">{o.qty ?? 1} item</span>
+                          <span className="text-slate-600">•</span>
+                          <span>{o.unit_price == null ? 'Harga satuan perlu konfirmasi' : `${rp(o.unit_price)} / item`}</span>
+                        </div>
+                        <div className="w-full border-t border-white/[0.08] pt-2">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Total pembayaran</span>
+                          <span className="mt-0.5 block break-words text-base font-black leading-tight text-cyan-300">{o.needs_confirmation || o.total == null ? 'Perlu Konfirmasi' : rp(o.total)}</span>
+                        </div>
                         <div className="flex flex-wrap gap-1">
                           {proof && <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-300">🧾 Ada bukti</span>}
                           {hasExtraNotes && <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[9px] font-semibold text-amber-300">📝 Ada arahan</span>}
                           {o.ref_link && <span className="rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[9px] font-semibold text-cyan-300">🔗 Referensi</span>}
                         </div>
-                        <button onClick={() => setSelectedOrder(o)} className="mt-1 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-[10px] font-bold text-cyan-200 whitespace-nowrap">📋 Detail Pesanan</button>
+                        <button onClick={() => setSelectedOrder(o)} className="rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-[10px] font-bold text-cyan-200 whitespace-nowrap">📋 Detail Pesanan</button>
                       </div>
                     </td>
 
