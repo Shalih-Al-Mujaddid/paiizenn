@@ -39,7 +39,8 @@ export async function POST(req: Request) {
     }
 
     const extension = (fileName.match(/\.([a-z0-9]{1,8})$/i)?.[1] || 'bin').toLowerCase()
-    const path = `${orderId}/${randomUUID()}.${extension}`
+    const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_').slice(-100) || `file.${extension}`
+    const path = `${orderId}/${randomUUID()}-${safeName}`
     const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
     const { data, error } = await db.storage.from('order-uploads').createSignedUploadUrl(path)
 
