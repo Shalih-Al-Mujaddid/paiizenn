@@ -6,7 +6,6 @@ import { rp, CONFIRM } from '@/lib/db'
 type Order = {
   id: string
   customer: string
-  customer_phone?: string
   package_name: string
   qty: number
   status: string
@@ -106,10 +105,8 @@ export default function OrderTracker() {
 
 
   async function downloadOrder(order: Order) {
-    if (!order.customer_phone) {
-      setDownloadError('Nomor WhatsApp pesanan tidak ditemukan. Hubungi admin untuk bantuan.')
-      return
-    }
+    const customerPhone = window.prompt('Masukkan nomor WhatsApp yang digunakan saat memesan:')?.trim() || ''
+    if (!customerPhone) return
     setDownloadingOrderId(order.id)
     setDownloadError('')
     try {
@@ -117,7 +114,7 @@ export default function OrderTracker() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
-        body: JSON.stringify({ orderId: order.id, customerPhone: order.customer_phone }),
+        body: JSON.stringify({ orderId: order.id, customerPhone }),
       })
       const data = await response.json()
       if (!response.ok || !data.url) throw new Error(data.error || 'Unduhan belum dapat dibuka.')
