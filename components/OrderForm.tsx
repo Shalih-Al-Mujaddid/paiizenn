@@ -315,37 +315,48 @@ export default function OrderForm({
             <span>Catatan singkat <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
             <textarea className="inp" rows={3} maxLength={1000} placeholder="Tulis gaya edit atau arahan khusus jika ada..." value={f.notes} onChange={set('notes')} />
           </label>
-          <label className="grid gap-2 text-sm font-medium text-slate-300">
-            <span>Foto / video bahan edit <span className="text-xs font-normal text-slate-400">(opsional, jumlah bebas)</span></span>
-            <input
-              className="inp text-xs"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm,video/3gpp,video/x-m4v"
-              multiple
-              onChange={(event) => {
-                const incoming = Array.from(event.target.files || [])
-                if (incoming.length) setSelectedFiles((current) => [...current, ...incoming])
-                event.target.value = ''
-              }}
-            />
-            <span className="text-[11px] text-slate-500">Bisa pilih banyak file sekaligus dan menambah file lagi. Format foto dan video umum didukung.</span>
+          <div className="grid gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold text-slate-200">Bahan foto / video <span className="text-xs font-normal text-slate-500">(opsional)</span></span>
+              <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-bold text-cyan-200">MULTI FILE</span>
+            </div>
+            <label className="group relative flex min-h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-cyan-400/35 bg-gradient-to-br from-cyan-950/35 via-slate-900/60 to-blue-950/30 p-6 text-center transition-all hover:border-cyan-300/70 hover:bg-cyan-900/20">
+              <input
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm,video/3gpp,video/x-m4v"
+                multiple
+                aria-label="Pilih foto atau video bahan edit"
+                onChange={(event) => {
+                  const incoming = Array.from(event.target.files || [])
+                  if (incoming.length) setSelectedFiles((current) => [...current, ...incoming])
+                  event.target.value = ''
+                }}
+              />
+              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 text-3xl shadow-lg shadow-cyan-950/40 transition-transform group-hover:-translate-y-1">⇧</span>
+              <span className="text-sm font-bold text-white">Pilih foto atau video</span>
+              <span className="mt-1 text-xs text-slate-400">Klik untuk memilih dari perangkat kamu</span>
+              <span className="mt-3 rounded-full bg-white/[0.06] px-3 py-1 text-[10px] text-slate-400">Bisa pilih banyak file · jumlah bebas</span>
+            </label>
+            <p className="text-[11px] leading-relaxed text-slate-500">File dikirim langsung ke penyimpanan privat PAIIZENN. Tidak perlu mengunggah ke Google Drive.</p>
             {selectedFiles.length > 0 && (
-              <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/20 p-3 grid gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-cyan-200">{selectedFiles.length} file dipilih</span>
-                  <button type="button" className="text-[11px] text-rose-300" onClick={() => setSelectedFiles([])}>Hapus semua</button>
+              <div className="overflow-hidden rounded-2xl border border-cyan-400/20 bg-slate-950/50">
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-3 py-3">
+                  <span className="text-xs font-bold text-cyan-200">{selectedFiles.length} file siap diunggah</span>
+                  <button type="button" className="text-[11px] font-semibold text-rose-300 hover:text-rose-200" onClick={() => setSelectedFiles([])}>Hapus semua</button>
                 </div>
-                <div className="max-h-36 overflow-y-auto grid gap-1.5">
+                <div className="max-h-40 overflow-y-auto divide-y divide-white/[0.06]">
                   {selectedFiles.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-                      <span className="min-w-0 truncate">{file.type.startsWith('video/') ? '🎬' : '🖼️'} {file.name}</span>
-                      <button type="button" className="shrink-0 text-rose-300" aria-label={`Hapus ${file.name}`} onClick={() => setSelectedFiles((current) => current.filter((_, i) => i !== index))}>✕</button>
+                    <div key={index} className="flex items-center gap-3 px-3 py-2.5 text-[11px] text-slate-300">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-base">{file.type.startsWith('video/') ? '🎬' : '🖼️'}</span>
+                      <span className="min-w-0 flex-1 truncate">{file.name}<span className="block text-[10px] text-slate-500">{(file.size / (1024 * 1024)).toFixed(1)} MB</span></span>
+                      <button type="button" className="shrink-0 rounded-lg px-2 py-1 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300" aria-label={`Hapus ${file.name}`} onClick={() => setSelectedFiles((current) => current.filter((_, i) => i !== index))}>✕</button>
                     </div>
                   ))}
                 </div>
               </div>
             )}
-          </label>
+          </div>
           <details className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <summary className="cursor-pointer list-none flex items-center justify-between gap-2">
               <span className="text-sm font-bold text-white">✨ Tambahan opsional</span><span className="text-[11px] text-cyan-300">Buka jika perlu</span>
