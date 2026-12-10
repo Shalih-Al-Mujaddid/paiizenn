@@ -67,6 +67,15 @@ export default function OrderTracker() {
     }
   }, [query, hasResults])
 
+  // Tutup tampilan QRIS otomatis ketika polling mendeteksi admin sudah mengonfirmasi lunas.
+  useEffect(() => {
+    if (!paymentOrder) return
+    const latestOrder = results?.find((order) => order.id === paymentOrder.id)
+    if (latestOrder?.payment_status === 'lunas') {
+      setPaymentOrder(null)
+    }
+  }, [results, paymentOrder])
+
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = query.trim()
