@@ -104,9 +104,8 @@ export async function GET(req: Request) {
         .limit(6),
       db
         .from('settings')
-        .select('value')
-        .eq('key', 'qris_image')
-        .maybeSingle(),
+        .select('key,value')
+        .in('key', ['qris_image', 'whatsapp']),
     ])
 
     const { data, error } = ordersResult
@@ -119,10 +118,12 @@ export async function GET(req: Request) {
     }
 
     const enriched = (data || []).map(enrichOrder)
-    const qrisImage = qrisResult.data?.value || ''
+    const settings = Object.fromEntries((qrisResult.data || []).map((row: any) => [row.key, row.value]))
+    const qrisImage = settings.qris_image || ''
+    const whatsapp = settings.whatsapp || ''
 
     return NextResponse.json(
-      { orders: enriched, qrisImage },
+      { orders: enriched, qrisImage, whatsapp },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', Pragma: 'no-cache', Expires: '0' } }
     )
   } catch (err: any) {
