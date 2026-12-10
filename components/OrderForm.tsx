@@ -173,7 +173,7 @@ export default function OrderForm({
           packageName: p?.name || 'Paket Layanan',
           total: d.order?.total ?? total,
           qty: Number(f.qty) || 1,
-          addons: [],
+
           createdAt: new Date().toLocaleString('id-ID', {
             dateStyle: 'medium',
             timeStyle: 'short',
