@@ -14,6 +14,7 @@ type Order = {
   needs_confirmation?: boolean
   addons?: Array<any>
   payment_status?: 'belum_bayar' | 'menunggu_verifikasi' | 'lunas' | 'ditolak'
+  downloadToken?: string
 }
 
 export default function OrderTracker() {
@@ -114,8 +115,10 @@ export default function OrderTracker() {
 
 
   async function downloadOrder(order: Order) {
-    const customerPhone = window.prompt('Masukkan nomor WhatsApp yang digunakan saat memesan:')?.trim() || ''
-    if (!customerPhone) return
+    if (!order.downloadToken) {
+      setDownloadError('Sesi unduhan belum siap. Silakan muat ulang status pesanan.')
+      return
+    }
     setDownloadingOrderId(order.id)
     setDownloadError('')
     try {
@@ -123,7 +126,7 @@ export default function OrderTracker() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
-        body: JSON.stringify({ orderId: order.id, customerPhone }),
+        body: JSON.stringify({ orderId: order.id, downloadToken: order.downloadToken }),
       })
       const data = await response.json()
       if (!response.ok || !data.url) throw new Error(data.error || 'Unduhan belum dapat dibuka.')
