@@ -854,21 +854,21 @@ function OrdersTab({ say, role }: any) {
       {/* Orders Table */}
       <div className="glass-panel rounded-xl border border-white/10 overflow-hidden shadow-lg">
         <div className="overflow-x-auto">
-          <table className="orders-table w-full min-w-[1500px] table-fixed text-xs">
+          <table className="orders-table w-full min-w-[1640px] table-fixed border-separate border-spacing-0 text-xs">
             <colgroup>
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '14%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '9%' }} />
-              <col style={{ width: '18%' }} />
-              <col style={{ width: '13%' }} />
-              <col style={{ width: '10%' }} />
-              {role === 'owner' && <col style={{ width: '8%' }} />}
+              <col style={{ width: '130px' }} />
+              <col style={{ width: '240px' }} />
+              <col style={{ width: '190px' }} />
+              <col style={{ width: '120px' }} />
+              <col style={{ width: '170px' }} />
+              <col style={{ width: '280px' }} />
+              <col style={{ width: '220px' }} />
+              <col style={{ width: '170px' }} />
+              {role === 'owner' && <col style={{ width: '120px' }} />}
             </colgroup>
-            <thead className="bg-slate-900/95 border-b border-white/10 text-left text-[10px] uppercase leading-tight text-slate-400 font-bold tracking-[0.12em]">
+            <thead className="sticky top-0 z-10 bg-slate-900 border-b border-white/10 text-left text-[11px] uppercase leading-snug text-slate-300 font-bold tracking-[0.08em] shadow-sm">
               <tr>
-                <th className="px-3 py-4 align-middle">Tanggal</th>
+                <th className="px-4 py-4 align-middle">Tanggal</th>
                 <th className="px-3 py-4 align-middle">Pelanggan &amp; WhatsApp</th>
                 <th className="px-3 py-4 align-middle">Paket &amp; Jumlah</th>
                 <th className="px-3 py-4 align-middle">Total Biaya</th>
@@ -897,7 +897,7 @@ function OrdersTab({ say, role }: any) {
                   const meta = getOrderMeta(o)
                   const cleanPhone = meta.phone ? cleanPhoneForWa(meta.phone) : ''
                   return (
-                    <tr key={o.id} className="hover:bg-white/[0.02] transition-colors align-top">
+                    <tr key={o.id} className="hover:bg-sky-400/[0.045] transition-colors align-middle">
                       <td className="px-3 py-4 align-middle text-xs text-slate-300 whitespace-nowrap">
                         {new Date(o.created_at).toLocaleString('id-ID', {
                           day: 'numeric',
@@ -908,7 +908,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Pelanggan & WA */}
-                      <td className="px-3 py-4 align-middle font-bold text-white">
+                      <td className="px-4 py-4 align-middle font-bold text-white">
                         <div className="text-xs">{o.customer}</div>
                         {meta.phone ? (
                           <div className="flex items-center gap-1.5 mt-1">
@@ -935,7 +935,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Paket & Add-Ons */}
-                      <td className="px-3 py-4 align-middle text-xs">
+                      <td className="px-4 py-4 align-middle text-xs">
                         <div className="font-semibold text-slate-200">{o.package_name}</div>
                         <div className="text-slate-400">{o.qty}x item</div>
                         <div className="text-[10px] text-slate-500">Harga satuan: {o.unit_price == null ? 'Perlu konfirmasi' : rp(o.unit_price)}</div>
@@ -966,7 +966,7 @@ function OrdersTab({ say, role }: any) {
                       </td>
 
                       {/* Bahan Mentah */}
-                      <td className="px-3 py-4 align-middle text-xs break-words">
+                      <td className="px-4 py-4 align-middle text-xs break-words leading-relaxed">
                         <button onClick={() => showOrderFiles(o)} className="mb-2 rounded-lg border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[11px] font-semibold text-violet-300">
                           🖼️ Foto / Video
                         </button>
