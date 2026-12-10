@@ -786,69 +786,46 @@ function OrdersTab({ say, role }: any) {
         })}
       </div>
 
-      {/* Desktop: tabel minimalis */}
-      <div className="hidden md:block overflow-hidden rounded-2xl border border-white/10 bg-[#0b1425]/75">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] table-fixed border-collapse text-left">
-            <colgroup>
-              <col style={{ width: '155px' }} />
-              <col style={{ width: '210px' }} />
-              <col />
-              <col style={{ width: '145px' }} />
-              <col style={{ width: '165px' }} />
-              <col style={{ width: '125px' }} />
-            </colgroup>
-            <thead className="border-b border-white/10 bg-white/[0.025] text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-4 py-3.5">Tanggal</th>
-                <th className="px-4 py-3.5">Pelanggan</th>
-                <th className="px-4 py-3.5">Paket &amp; Total</th>
-                <th className="px-4 py-3.5">File final</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.065]">
-              {loading ? (
-                <tr><td colSpan={6} className="p-8 text-center text-xs text-slate-500">Memuat pesanan…</td></tr>
-              ) : filteredOrders.length === 0 ? (
-                <tr><td colSpan={6} className="p-8 text-center text-xs text-slate-500">Belum ada pesanan yang cocok.</td></tr>
-              ) : filteredOrders.map((o) => {
-                const meta = getOrderMeta(o)
-                const statusStyles: Record<string, string> = {
-                  baru: 'border-blue-400/20 bg-blue-400/10 text-blue-300',
-                  diproses: 'border-amber-400/20 bg-amber-400/10 text-amber-300',
-                  selesai: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
-                  dibatalkan: 'border-rose-400/20 bg-rose-400/10 text-rose-300',
-                }
-                return (
-                  <tr key={o.id} className="transition-colors hover:bg-white/[0.025]">
-                    <td className="px-4 py-4 align-middle whitespace-nowrap">
-                      <p className="text-xs text-slate-200">{new Date(o.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' })}</p>
-                      <p className="mt-1 text-[10px] text-slate-500">{new Date(o.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' })} WITA</p>
-                    </td>
-                    <td className="px-4 py-4 align-middle">
-                      <p className="truncate text-xs font-semibold text-white">{o.customer || 'Pelanggan'}</p>
-                      {meta.phone && <a href={`https://wa.me/${cleanPhoneForWa(meta.phone)}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] text-slate-500 hover:text-emerald-300">WhatsApp ↗</a>}
-                    </td>
-                    <td className="px-4 py-4 align-middle">
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-white">{o.package_name || 'Paket tidak tersedia'}</p>
-                          <p className="mt-1 text-[10px] text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
-                        </div>
-                        <p className="shrink-0 whitespace-nowrap text-xs font-bold text-cyan-300">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
+      {/* Desktop: daftar pesanan berbentuk baris-kartu, bukan tabel kolom lama */}
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-white/10 bg-[#0b1425]/65">
+        {loading ? (
+          <div className="p-10 text-center text-sm text-slate-400">Memuat pesanan…</div>
+        ) : filteredOrders.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-sm font-semibold text-white">Belum ada pesanan yang cocok.</p>
+            <p className="mt-1 text-xs text-slate-500">Coba ubah pencarian atau filter status.</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-white/[0.07]">
+            {filteredOrders.map((o) => {
+              const meta = getOrderMeta(o)
+              const statusStyles: Record<string, string> = {
+                baru: 'border-blue-400/25 bg-blue-400/10 text-blue-300',
+                diproses: 'border-amber-400/25 bg-amber-400/10 text-amber-300',
+                selesai: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300',
+                dibatalkan: 'border-rose-400/25 bg-rose-400/10 text-rose-300',
+              }
+              return (
+                <article key={o.id} className="group px-5 py-4 transition-colors hover:bg-white/[0.025]">
+                  <div className="flex items-start justify-between gap-6">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-3">
+                        <h4 className="truncate text-sm font-bold text-white">{o.customer || 'Pelanggan'}</h4>
+                        <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusStyles[o.status] || statusStyles.baru}`}>
+                          {o.status === 'diproses' ? 'Diproses' : o.status === 'selesai' ? 'Selesai' : o.status === 'dibatalkan' ? 'Dibatalkan' : 'Baru'}
+                        </span>
                       </div>
-                    </td>
-                    <td className="px-4 py-4 align-middle">
-                      {meta.finalFile ? (
-                        <a href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`} target="_blank" rel="noreferrer" className="text-[11px] font-medium text-emerald-300 hover:underline">Tersedia ↗</a>
-                      ) : <span className="text-[11px] text-slate-500">Menunggu</span>}
-                    </td>
-                    <td className="px-4 py-4 align-middle">
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        {new Date(o.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' })}
+                        {' · '}
+                        {new Date(o.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' })} WITA
+                        {meta.phone ? <><span className="mx-2 text-slate-700">·</span><a href={`https://wa.me/${cleanPhoneForWa(meta.phone)}`} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-emerald-300">WhatsApp ↗</a></> : null}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
                       <select
                         aria-label={`Ubah status ${o.customer || 'pesanan'}`}
-                        className="inp w-full min-w-0 px-2 py-1.5 text-[11px]"
+                        className={`rounded-full border bg-[#101d31] px-3 py-2 text-[11px] font-semibold outline-none focus:border-cyan-400/50 ${statusStyles[o.status] || statusStyles.baru}`}
                         value={o.status || 'baru'}
                         onChange={(e) => updateStatus(o.id, e.target.value)}
                       >
@@ -857,19 +834,38 @@ function OrdersTab({ say, role }: any) {
                         <option value="selesai">Selesai</option>
                         <option value="dibatalkan">Dibatalkan</option>
                       </select>
-                    </td>
-                    <td className="px-4 py-4 align-middle text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button onClick={() => setSelectedOrder(o)} className="rounded-lg border border-cyan-400/20 px-2.5 py-2 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-400/10">Detail</button>
-                        {role === 'owner' && <button onClick={() => deleteOrder(o.id)} className="rounded-lg px-2 py-2 text-[10px] text-rose-300 hover:bg-rose-500/10">Hapus</button>}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-6 rounded-xl border border-white/[0.06] bg-black/15 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-100">{o.package_name || 'Paket tidak tersedia'}</p>
+                      <p className="mt-1 text-[11px] text-slate-500">{o.qty ?? 1} item{o.unit_price == null ? '' : ` · ${rp(o.unit_price)}/item`}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-[9px] font-bold uppercase tracking-[.16em] text-slate-500">Total pesanan</p>
+                      <p className="mt-0.5 text-lg font-black tracking-tight text-cyan-300">{o.needs_confirmation || o.total == null ? 'Konfirmasi' : rp(o.total)}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-2 text-[11px]">
+                      {meta.finalFile ? (
+                        <><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" /><a href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`} target="_blank" rel="noreferrer" className="truncate text-emerald-300 hover:underline">File final tersedia ↗</a></>
+                      ) : (
+                        <><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-500" /><span className="text-slate-500">File final belum tersedia</span></>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button onClick={() => setSelectedOrder(o)} className="rounded-lg border border-cyan-400/20 bg-cyan-400/[0.06] px-3.5 py-2 text-[11px] font-bold text-cyan-200 transition-colors hover:bg-cyan-400/15">Detail Pesanan</button>
+                      {role === 'owner' && <button onClick={() => deleteOrder(o.id)} className="rounded-lg px-2.5 py-2 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/10">Hapus</button>}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Modal Detail Pesanan Pelanggan */}
