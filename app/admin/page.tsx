@@ -408,6 +408,7 @@ function OrdersTab({ say, role }: any) {
   const [filterStatus, setFilterStatus] = useState('semua')
   const [search, setSearch] = useState('')
   const [selectedProof, setSelectedProof] = useState<string | null>(null)
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null)
   const [editingDelivery, setEditingDelivery] = useState<{ id: string; customer: string; packageName: string; phone: string; currentLink: string } | null>(null)
   const [inputDeliveryLink, setInputDeliveryLink] = useState('')
   const [savingDelivery, setSavingDelivery] = useState(false)
@@ -674,179 +675,125 @@ function OrdersTab({ say, role }: any) {
         </div>
       </div>
 
-      {/* Orders Table */}
-      <div className="glass-panel rounded-xl border border-white/10 overflow-hidden shadow-lg">
-        <div className="overflow-x-auto">
-          <table className="orders-table w-full text-xs min-w-[760px]">
-            <thead className="bg-panel border-b border-white/10 text-left text-xs uppercase text-slate-400 font-semibold tracking-wider">
-              <tr>
-                <th className="p-2">Tanggal</th>
-                <th className="p-2">Pelanggan &amp; WhatsApp</th>
-                <th className="p-2">Paket &amp; Add-Ons</th>
-                <th className="p-2">Total Biaya</th>
-                <th className="p-2">Bukti TF</th>
-                <th className="p-2">Bahan / Link</th>
-                <th className="p-2">Hasil / File Final</th>
-                <th className="p-2">Status</th>
-                {role === 'owner' && <th className="p-2">Aksi</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {loading ? (
-                <tr>
-                  <td colSpan={role === 'owner' ? 9 : 8} className="p-8 text-center text-slate-400">
-                    Memuat data pesanan dari database…
-                  </td>
-                </tr>
-              ) : filteredOrders.length === 0 ? (
-                <tr>
-                  <td colSpan={role === 'owner' ? 9 : 8} className="p-8 text-center text-slate-400">
-                    Belum ada pesanan yang cocok dengan kriteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredOrders.map((o) => {
-                  const meta = getOrderMeta(o)
-                  const cleanPhone = meta.phone ? cleanPhoneForWa(meta.phone) : ''
-                  return (
-                    <tr key={o.id} className="hover:bg-white/[0.02] transition-colors align-top">
-                      <td className="p-2 text-xs text-slate-300 whitespace-nowrap">
+      {/* Orders Card List */}
+      <div className="space-y-3">
+        {loading ? (
+          <div className="rounded-xl border border-slate-800/80 bg-[#0d172a] p-8 text-center text-sm text-slate-400">
+            Memuat data pesanan dari database…
+          </div>
+        ) : filteredOrders.length === 0 ? (
+          <div className="rounded-xl border border-slate-800/80 bg-[#0d172a] p-8 text-center text-sm text-slate-400">
+            Belum ada pesanan yang cocok dengan kriteria.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {filteredOrders.map((o) => {
+              const meta = getOrderMeta(o)
+              const cleanPhone = meta.phone ? cleanPhoneForWa(meta.phone) : ''
+              const proofUrl = getProofUrl(o)
+              return (
+                <article key={o.id} className="bg-[#0d172a] border border-slate-800/80 rounded-xl p-4 sm:p-5 shadow-lg">
+                  <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(220px,0.9fr)] gap-4 lg:gap-6">
+                    {/* Area kiri: identitas pelanggan */}
+                    <section className="min-w-0 space-y-2">
+                      <div className="text-sm font-bold text-white break-words">{o.customer || 'Pelanggan'}</div>
+                      <div className="text-[11px] text-slate-500">
                         {new Date(o.created_at).toLocaleString('id-ID', {
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit',
+                          day: 'numeric', month: 'short', year: 'numeric',
+                          hour: '2-digit', minute: '2-digit',
                         })}
-                      </td>
-
-                      {/* Pelanggan & WA */}
-                      <td className="p-2 font-bold text-white">
-                        <div className="text-xs">{o.customer}</div>
-                        {meta.phone ? (
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <span className="font-mono text-xs text-slate-400 font-normal">
-                              {meta.phone}
-                            </span>
-                            <a
-                              href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                                `Halo Kak ${o.customer}, kami dari tim PAIIZENN terkait pesanan edit video paket *${o.package_name}*...`
-                              )}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/30 text-[10px] font-bold inline-flex items-center gap-1"
-                              title="Chat WhatsApp Pelanggan"
-                            >
-                              <span>💬 Chat WA</span>
-                            </a>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-slate-500 font-normal block">
-                            (No WA via form pesan)
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Paket & Add-Ons */}
-                      <td className="p-2 text-xs">
-                        <div className="font-semibold text-slate-200">{o.package_name}</div>
-                        <div className="text-slate-400">{o.qty}x item</div>
-                        {meta.addons.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1.5 max-w-[200px]">
-                            {meta.addons.map((ad: any, idx: number) => (
-                              <span
-                                key={idx}
-                                className="px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/30 text-[10px] text-cyan-300 font-medium"
-                              >
-                                {ad.name || ad}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Total Biaya */}
-                      <td className="p-2 font-bold text-cyan-400 whitespace-nowrap">
-                        {o.needs_confirmation ? (
-                          <span className="text-amber-400 text-xs">Perlu Konfirmasi</span>
-                        ) : (
-                          rp(o.total)
-                        )}
-                      </td>
-
-                      {/* Bukti TF */}
-                      <td className="p-2 text-xs">
-                        {getProofUrl(o) ? (
-                          <button
-                            onClick={() => setSelectedProof(getProofUrl(o))}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 font-semibold flex items-center gap-1 whitespace-nowrap text-[11px]"
-                          >
-                            <span>🧾 Lihat Bukti</span>
-                          </button>
-                        ) : (
-                          <span className="text-slate-500 text-[11px]">-</span>
-                        )}
-                      </td>
-
-                      {/* Bahan Mentah */}
-                      <td className="p-2 text-xs max-w-xs break-all">
-                        {o.ref_link ? (
+                      </div>
+                      {meta.phone ? (
+                        <>
+                          <div className="text-xs font-mono text-slate-300 break-all">{meta.phone}</div>
                           <a
-                            href={o.ref_link.startsWith('http') ? o.ref_link : `https://${o.ref_link}`}
+                            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                              `Halo Kak ${o.customer}, kami dari tim PAIIZENN terkait pesanan edit video paket *${o.package_name}*...`
+                            )}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-cyan-400 hover:underline flex items-center gap-1 font-semibold"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20"
                           >
-                            <span>📁 Buka Bahan</span>
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                            </svg>
+                            💬 Chat WA
                           </a>
-                        ) : (
-                          <span className="text-slate-500">-</span>
-                        )}
-                      </td>
+                        </>
+                      ) : (
+                        <span className="block text-[11px] text-slate-500">(No WA via form pesan)</span>
+                      )}
+                    </section>
 
-                      {/* Hasil / File Final */}
-                      <td className="p-2 text-xs">
+                    {/* Area tengah: detail order dan indikator */}
+                    <section className="min-w-0 space-y-2">
+                      <div className="text-sm font-semibold text-slate-100 break-words">{o.package_name}</div>
+                      <div className="text-xs text-slate-400">{o.qty}x item</div>
+                      {meta.addons.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {meta.addons.map((ad: any, idx: number) => (
+                            <span key={idx} className="rounded-full border border-cyan-500/25 bg-cyan-950/60 px-2 py-1 text-[10px] text-cyan-200">
+                              {ad.name || ad}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="text-base font-black text-cyan-300">
+                        {o.needs_confirmation ? <span className="text-amber-400 text-xs">Perlu Konfirmasi</span> : rp(o.total)}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {o.notes && (
+                          <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-300">Ada arahan</span>
+                        )}
+                        {o.ref_link && (
+                          <span className="rounded-full border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-300">Referensi</span>
+                        )}
+                        {proofUrl && (
+                          <button onClick={() => setSelectedProof(proofUrl)} className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-300">
+                            🧾 Lihat Bukti TF
+                          </button>
+                        )}
+                        {o.ref_link && (
+                          <a href={o.ref_link.startsWith('http') ? o.ref_link : `https://${o.ref_link}`} target="_blank" rel="noreferrer" className="rounded-full border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-300 hover:bg-violet-500/20">
+                            📁 Buka Bahan
+                          </a>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => setSelectedOrder(o)}
+                        className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/20"
+                      >
+                        📋 Detail Pesanan
+                      </button>
+                    </section>
+
+                    {/* Area kanan: file final, status, dan aksi */}
+                    <section className="min-w-0 flex flex-col items-start lg:items-end gap-2 border-t border-slate-800/70 pt-3 lg:border-0 lg:pt-0">
+                      <div className="w-full lg:flex-1 lg:flex lg:flex-col lg:items-end">
                         {meta.finalFile ? (
-                          <div className="space-y-1.5">
+                          <div className="flex flex-wrap lg:justify-end gap-2">
                             <a
                               href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 font-semibold inline-flex items-center gap-1 text-[11px]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/20"
                             >
-                              <span>🎬 Unduh Final</span>
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                              </svg>
+                              🎬 Unduh Final
                             </a>
-
                             {meta.phone && (
                               <button
                                 onClick={() => {
-                                  const cleanNum = cleanPhoneForWa(meta.phone)
-                                  const message = `Halo Kak ${o.customer}! 🎬\n\nPesanan edit video *${o.package_name}* Kakak telah SELESAI dikerjakan! 🎉\n\nLink unduhan file resolusi penuh:\n${meta.finalFile}\n\nTerima kasih banyak telah mempercayakan project Anda kepada PAIIZENN! 🙏`
-                                  window.open(`https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`, '_blank')
+                                  const message = `Halo Kak ${o.customer}! 🎬\\n\\nPesanan edit video *${o.package_name}* Kakak telah SELESAI dikerjakan! 🎉\\n\\nLink unduhan file resolusi penuh:\\n${meta.finalFile}\\n\\nTerima kasih banyak telah mempercayakan project Anda kepada PAIIZENN! 🙏`
+                                  window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank')
                                 }}
-                                className="block text-[10px] text-emerald-400 hover:underline font-bold"
+                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20"
                               >
-                                🔔 Kirim Notif Selesai ke WA
+                                💬 Kirim Notif WA
                               </button>
                             )}
-
                             <button
                               onClick={() => {
-                                setEditingDelivery({
-                                  id: o.id,
-                                  customer: o.customer,
-                                  packageName: o.package_name,
-                                  phone: meta.phone,
-                                  currentLink: meta.finalFile,
-                                })
+                                setEditingDelivery({ id: o.id, customer: o.customer, packageName: o.package_name, phone: meta.phone, currentLink: meta.finalFile })
                                 setInputDeliveryLink(meta.finalFile)
                               }}
-                              className="text-[10px] text-slate-400 hover:text-white underline block"
+                              className="rounded-lg px-2 py-2 text-[10px] text-slate-400 underline hover:text-white"
                             >
                               Ganti Link
                             </button>
@@ -854,26 +801,19 @@ function OrdersTab({ say, role }: any) {
                         ) : (
                           <button
                             onClick={() => {
-                              setEditingDelivery({
-                                id: o.id,
-                                customer: o.customer,
-                                packageName: o.package_name,
-                                phone: meta.phone,
-                                currentLink: '',
-                              })
+                              setEditingDelivery({ id: o.id, customer: o.customer, packageName: o.package_name, phone: meta.phone, currentLink: '' })
                               setInputDeliveryLink('')
                             }}
-                            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[11px] font-medium border border-white/10 flex items-center gap-1"
+                            className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/20"
                           >
-                            <span>+ Set Link Final</span>
+                            + Set Link Final
                           </button>
                         )}
-                      </td>
-
-                      {/* Status Selector */}
-                      <td className="p-2">
+                      </div>
+                      <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
                         <select
-                          className="inp text-xs py-1 px-2.5 min-h-[34px] w-auto font-medium"
+                          aria-label={`Status pesanan ${o.customer}`}
+                          className="inp min-h-[36px] w-full sm:w-auto text-xs py-1.5 px-2.5 font-medium"
                           value={o.status}
                           onChange={(e) => updateStatus(o.id, e.target.value)}
                         >
@@ -882,27 +822,67 @@ function OrdersTab({ say, role }: any) {
                           <option value="selesai">✅ Selesai</option>
                           <option value="dibatalkan">❌ Dibatalkan</option>
                         </select>
-                      </td>
-
-                      {role === 'owner' && (
-                        <td className="p-2">
+                        {role === 'owner' && (
                           <button
                             onClick={() => deleteOrder(o.id)}
-                            className="ghost text-xs text-rose-400 hover:border-rose-400 p-1.5 min-h-[32px] rounded-lg"
+                            className="ghost inline-flex h-9 w-9 items-center justify-center rounded-lg p-0 text-rose-400 hover:border-rose-400 hover:bg-rose-500/10"
                             title="Hapus Pesanan"
+                            aria-label="Hapus pesanan"
                           >
-                            Hapus
+                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M3 6h18M8 6V4h8v2m-11 0 1 14h12l1-14M10 11v5m4-5v5" />
+                            </svg>
                           </button>
-                        </td>
-                      )}
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                        )}
+                      </div>
+                    </section>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
       </div>
+
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md" onClick={() => setSelectedOrder(null)}>
+          <div className="glass-panel relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-cyan-500/30 p-5 sm:p-6 text-slate-200 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-white">Detail Pesanan</h3>
+                <p className="mt-1 text-xs text-slate-400">{selectedOrder.customer} · {selectedOrder.package_name}</p>
+              </div>
+              <button onClick={() => setSelectedOrder(null)} className="ghost rounded-lg px-3 py-2 text-sm">✕</button>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] uppercase text-slate-500">Tanggal Pesanan</div>
+                <div className="mt-1 text-sm">{new Date(selectedOrder.created_at).toLocaleString('id-ID')}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] uppercase text-slate-500">WhatsApp</div>
+                <div className="mt-1 break-all text-sm">{getOrderMeta(selectedOrder).phone || '—'}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] uppercase text-slate-500">Paket & Jumlah</div>
+                <div className="mt-1 text-sm">{selectedOrder.package_name} · {selectedOrder.qty}x item</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="text-[10px] uppercase text-slate-500">Total Biaya</div>
+                <div className="mt-1 text-sm font-bold text-cyan-300">{selectedOrder.needs_confirmation ? 'Perlu Konfirmasi' : rp(selectedOrder.total)}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:col-span-2">
+                <div className="text-[10px] uppercase text-slate-500">Arahan / Catatan</div>
+                <div className="mt-1 whitespace-pre-wrap break-words text-sm">{selectedOrder.notes || 'Tidak ada arahan tambahan.'}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:col-span-2">
+                <div className="text-[10px] uppercase text-slate-500">Link Bahan / Referensi</div>
+                {selectedOrder.ref_link ? <a className="mt-1 block break-all text-sm text-cyan-300 underline" href={selectedOrder.ref_link.startsWith('http') ? selectedOrder.ref_link : `https://${selectedOrder.ref_link}`} target="_blank" rel="noreferrer">{selectedOrder.ref_link}</a> : <div className="mt-1 text-sm text-slate-400">Tidak ada referensi.</div>}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Input Link File Final */}
       {editingDelivery && (
