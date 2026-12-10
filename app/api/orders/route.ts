@@ -28,16 +28,6 @@ export async function POST(req: Request) {
   const packageId = String(b.packageId || '').trim()
   const qty = Number(b.qty)
 
-  // Harga add-on ditentukan di server agar tidak bisa diubah dari browser.
-  const addonCatalog: Record<string, { name: string; price: number }> = {
-    express_rush: { name: 'Prioritas antrean', price: 5000 },
-    custom_thumbnail: { name: 'Desain cover / thumbnail', price: 3000 },
-    project_source: { name: 'File mentahan project', price: 5000 },
-    unlimited_revisions: { name: '1 Sesi Revisi Tambahan', price: 3000 },
-  }
-  const rawAddons = Array.isArray(b.addons) ? b.addons : []
-  const addonIds: string[] = Array.from(new Set<string>(rawAddons.map((a: any) => String(a?.id || '')).filter((id: string) => Object.prototype.hasOwnProperty.call(addonCatalog, id))))
-  const addons = addonIds.map((id) => ({ id, ...addonCatalog[id] }))
 
   if (!customer) {
     return NextResponse.json({ error: 'Nama wajib diisi' }, { status: 400 })
@@ -84,18 +74,13 @@ export async function POST(req: Request) {
     )
   }
 
-  const addonsTotal = addons.reduce((sum, item) => sum + (Number(item.price) || 0), 0)
   const needs = p.price == null
-  const total = needs ? null : (p.price * qty) + addonsTotal
+  const total = needs ? null : p.price * qty
 
   // Format catatan lengkap agar info nomor WA, add-ons, & bukti TF selalu tersimpan
   const noteParts: string[] = []
   if (notes) noteParts.push(notes)
   if (customerPhone) noteParts.push(`[No. WA: ${customerPhone}]`)
-  if (addons.length > 0) {
-    const addonsListStr = addons.map((a) => `${a.name} (+${rp(a.price)})`).join(', ')
-    noteParts.push(`[Add-Ons: ${addonsListStr}]`)
-  }
   if (paymentProof) {
     noteParts.push(`[Bukti TF: ${paymentProof}]`)
   }
@@ -119,7 +104,6 @@ export async function POST(req: Request) {
   const fullPayload: any = {
     ...baseOrder,
     customer_phone: customerPhone || null,
-    addons: addons.length > 0 ? JSON.stringify(addons) : null,
     payment_proof: paymentProof || null,
   }
 
@@ -169,11 +153,6 @@ export async function POST(req: Request) {
     m += `\n*No. WA:* ${customerPhone}`
   }
 
-  if (addons.length > 0) {
-    const addonsSummary = addons.map((a) => `• ${a.name}`).join('\n')
-    m += `\n\n*Layanan Tambahan (Add-Ons):*\n${addonsSummary}`
-  }
-
   if (paymentProof) {
     m += `\n\n*Bukti Transfer:* ${paymentProof}`
   }
@@ -190,7 +169,6 @@ export async function POST(req: Request) {
       qty,
       total,
       customerPhone,
-      addons,
       paymentProof,
     },
   })
