@@ -320,7 +320,7 @@ export default function OrderForm({
               <span className="text-sm font-semibold text-slate-200">Bahan foto / video <span className="text-xs font-normal text-slate-500">(opsional)</span></span>
               <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-bold text-cyan-200">MULTI FILE</span>
             </div>
-            <label className="group relative flex min-h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-cyan-400/35 bg-gradient-to-br from-cyan-950/35 via-slate-900/60 to-blue-950/30 p-6 text-center transition-all hover:border-cyan-300/70 hover:bg-cyan-900/20">
+            <label className="group relative flex w-full max-w-md cursor-pointer items-center gap-3 overflow-hidden rounded-xl border border-dashed border-cyan-400/35 bg-gradient-to-r from-cyan-950/35 via-slate-900/60 to-blue-950/30 px-3 py-3 text-left transition-all hover:border-cyan-300/70 hover:bg-cyan-900/20">
               <input
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 type="file"
@@ -333,10 +333,12 @@ export default function OrderForm({
                   event.target.value = ''
                 }}
               />
-              <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 text-3xl shadow-lg shadow-cyan-950/40 transition-transform group-hover:-translate-y-1">⇧</span>
-              <span className="text-sm font-bold text-white">Pilih foto atau video</span>
-              <span className="mt-1 text-xs text-slate-400">Klik untuk memilih dari perangkat kamu</span>
-              <span className="mt-3 rounded-full bg-white/[0.06] px-3 py-1 text-[10px] text-slate-400">Bisa pilih banyak file · jumlah bebas</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-400/10 text-xl shadow-lg shadow-cyan-950/40 transition-transform group-hover:-translate-y-0.5">⇧</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold text-white">Pilih foto atau video</span>
+                <span className="mt-0.5 block text-[10px] text-slate-400">Dari perangkat · bisa pilih banyak file</span>
+              </span>
+              <span className="shrink-0 rounded-lg bg-cyan-400/10 px-2.5 py-1.5 text-[10px] font-bold text-cyan-200 group-hover:bg-cyan-400/20">Pilih file</span>
             </label>
             <p className="text-[11px] leading-relaxed text-slate-500">File dikirim langsung ke penyimpanan privat PAIIZENN. Tidak perlu mengunggah ke Google Drive.</p>
             {selectedFiles.length > 0 && (
