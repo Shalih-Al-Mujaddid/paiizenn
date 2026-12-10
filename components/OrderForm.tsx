@@ -74,7 +74,7 @@ export default function OrderForm({
   const [err, setErr] = useState('')
   const [highlighted, setHighlighted] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
-  const [uploadSession, setUploadSession] = useState<{ orderId: string; uploadToken: string; files: File[] } | null>(null)
+  const [uploadSession, setUploadSession] = useState<{ orderId: string; uploadToken: string; uploadExpiresAt: number; files: File[] } | null>(null)
   const [uploadProgress, setUploadProgress] = useState('')
 
   const [orderSuccess, setOrderSuccess] = useState<{
@@ -129,7 +129,7 @@ export default function OrderForm({
     )
   }
 
-  async function uploadOrderFiles(orderId: string, uploadToken: string, files: File[]) {
+  async function uploadOrderFiles(orderId: string, uploadToken: string, uploadExpiresAt: number, files: File[]) {
     const failed: File[] = []
     for (let index = 0; index < files.length; index++) {
       const file = files[index]
@@ -141,6 +141,7 @@ export default function OrderForm({
           body: JSON.stringify({
             orderId,
             uploadToken,
+            uploadExpiresAt,
             fileName: file.name,
             contentType: file.type,
           }),
@@ -166,7 +167,7 @@ export default function OrderForm({
 
   async function retryPendingUploads() {
     if (!uploadSession) return
-    const remaining = await uploadOrderFiles(uploadSession.orderId, uploadSession.uploadToken, uploadSession.files)
+    const remaining = await uploadOrderFiles(uploadSession.orderId, uploadSession.uploadToken, uploadSession.uploadExpiresAt, uploadSession.files)
     if (remaining.length) {
       setUploadSession({ ...uploadSession, files: remaining })
     } else {
@@ -207,10 +208,11 @@ export default function OrderForm({
       if (d.url) {
         const orderId = String(d.orderId || d.order?.id || '')
         const uploadToken = String(d.uploadToken || '')
+        const uploadExpiresAt = Number(d.uploadExpiresAt || 0)
         let failedFiles: File[] = []
         if (selectedFiles.length && orderId && uploadToken) {
-          failedFiles = await uploadOrderFiles(orderId, uploadToken, selectedFiles)
-          setUploadSession(failedFiles.length ? { orderId, uploadToken, files: failedFiles } : null)
+          failedFiles = await uploadOrderFiles(orderId, uploadToken, uploadExpiresAt, selectedFiles)
+          setUploadSession(failedFiles.length ? { orderId, uploadToken, uploadExpiresAt, files: failedFiles } : null)
           if (!failedFiles.length) setSelectedFiles([])
         }
         setOrderSuccess({
