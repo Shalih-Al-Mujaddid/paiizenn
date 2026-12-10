@@ -11,7 +11,6 @@ if (typeof globalThis !== 'undefined' && !globalThis.WebSocket) {
 export const dynamic = 'force-dynamic'
 
 function enrichOrder(o: any) {
-  let customerPhone = o.customer_phone || ''
   let addons = o.addons || []
 
   if (typeof addons === 'string') {
@@ -23,10 +22,6 @@ function enrichOrder(o: any) {
   }
 
   if (typeof o.notes === 'string') {
-    if (!customerPhone) {
-      const m = o.notes.match(/\[No\. WA:\s*([^\]]+)\]/i)
-      if (m) customerPhone = m[1].trim()
-    }
     if (addons.length === 0) {
       const m = o.notes.match(/\[Add-Ons:\s*([^\]]+)\]/i)
       if (m) {
@@ -50,7 +45,6 @@ function enrichOrder(o: any) {
     needs_confirmation: o.needs_confirmation,
     status: o.status,
     created_at: o.created_at,
-    customer_phone: customerPhone,
     payment_status: o.payment_status || 'belum_bayar',
     addons,
     customer_received: customerReceived,
