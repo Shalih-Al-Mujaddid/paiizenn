@@ -150,7 +150,6 @@ export default function OrderForm({
           ...f,
           packageId: selectedPkgId,
           qty: Number(f.qty),
-          addons: [],
         }),
       })
       const d = await r.json()
