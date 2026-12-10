@@ -773,7 +773,7 @@ function OrdersTab({ say, role }: any) {
                     📁 Buka Bahan
                   </a>
                 ) : (
-                  <div className="rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-[11px] text-slate-500">Belum ada bahan</div>
+                  <div className="rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-[11px] text-slate-500">Belum ada link referensi</div>
                 )}
                 <button onClick={() => showOrderFiles(o)} className="rounded-lg border border-violet-500/25 bg-violet-500/10 px-3 py-2 text-left text-[11px] font-semibold text-violet-300">
                   🖼️ Foto / Video
@@ -846,7 +846,7 @@ function OrdersTab({ say, role }: any) {
                 <th className="p-2">Paket &amp; Add-Ons</th>
                 <th className="p-2">Total Biaya</th>
                 <th className="p-2">Bukti TF</th>
-                <th className="p-2">Bahan / Link</th>
+                <th className="p-2">Bahan Pesanan &amp; Referensi</th>
                 <th className="p-2">Hasil / File Final</th>
                 <th className="p-2">Status</th>
                 {role === 'owner' && <th className="p-2">Aksi</th>}
@@ -960,7 +960,7 @@ function OrdersTab({ say, role }: any) {
                             rel="noreferrer"
                             className="text-cyan-400 hover:underline flex items-center gap-1 font-semibold"
                           >
-                            <span>📁 Buka Bahan</span>
+                            <span>🔗 Referensi Konsep</span>
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                             </svg>
