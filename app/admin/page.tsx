@@ -1003,6 +1003,24 @@ function OrdersTab({ say, role }: any) {
                   {detailMeta.finalFile ? (
                     <a className="mt-1 inline-block break-all text-xs font-semibold text-cyan-300 underline" href={detailMeta.finalFile.startsWith('http') ? detailMeta.finalFile : `https://${detailMeta.finalFile}`} target="_blank" rel="noreferrer">🎬 Buka file final ↗</a>
                   ) : <p className="mt-1 text-xs text-slate-500">Link hasil edit belum ditambahkan.</p>}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const order = selectedOrder
+                      setSelectedOrder(null)
+                      setEditingDelivery({
+                        id: order.id,
+                        customer: order.customer || 'Pelanggan',
+                        packageName: order.package_name || 'Pesanan',
+                        phone: detailMeta.phone,
+                        currentLink: detailMeta.finalFile || '',
+                      })
+                      setInputDeliveryLink(detailMeta.finalFile || '')
+                    }}
+                    className="mt-3 w-full rounded-lg bg-cyan-500 px-3 py-2.5 text-xs font-black text-slate-950 hover:bg-cyan-400"
+                  >
+                    {detailMeta.finalFile ? '✎ Ubah Link Hasil Edit' : '+ Tambahkan Link Hasil Edit'}
+                  </button>
                 </div>
               </div>
               <button onClick={() => setSelectedOrder(null)} className="btn mt-4 w-full py-2.5 text-sm font-bold">Tutup Detail</button>
