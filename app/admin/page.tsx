@@ -1024,6 +1024,16 @@ function OrdersTab({ say, role }: any) {
 
               {detailMeta.addons.length > 0 && (
                 <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                  <p className="text-xs font-bold text-white">Tambahan pesanan</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {detailMeta.addons.map((addon: any, index: number) => (
+                      <span key={index} className="rounded-lg border border-cyan-500/20 bg-cyan-950/40 px-2.5 py-1 text-[11px] text-cyan-200">{addon.name || addon}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold text-white">Bukti Pembayaran</p>
