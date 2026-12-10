@@ -30,10 +30,12 @@ export default function OrderTracker() {
   const [qrisImage, setQrisImage] = useState('')
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null)
 
+  const hasResults = results !== null
+
   // Perbarui status otomatis setiap 5 detik setelah pelanggan melakukan pencarian.
   useEffect(() => {
     const name = query.trim()
-    if (results === null || name.length < 2) return
+    if (!hasResults || name.length < 2) return
 
     let active = true
     const refresh = async () => {
@@ -60,7 +62,7 @@ export default function OrderTracker() {
       active = false
       window.clearInterval(timer)
     }
-  }, [query, results === null])
+  }, [query, hasResults])
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
