@@ -6,7 +6,6 @@ import PackageCatalog from '@/components/PackageCatalog'
 export const dynamic = 'force-dynamic'
 
 const shortcuts = [
-  { href: '/layanan', icon: '✦', title: 'Layanan & Harga', desc: 'Pilih jasa dan lihat harga.' },
   { href: '/portofolio', icon: '▣', title: 'Portofolio', desc: 'Lihat contoh hasil editing.' },
   { href: '/lacak', icon: '⌕', title: 'Cek Pesanan', desc: 'Pantau status pesananmu.' },
   { href: '/bantuan', icon: '?', title: 'Bantuan', desc: 'Temukan jawaban atau hubungi admin.' },
@@ -47,9 +46,9 @@ export default async function Home() {
     </section>
     <section className="py-8 sm:py-12">
       <div className="text-center mb-7">
-        <span className="sonic-kicker">PAKET PILIHAN</span>
-        <h2 className="text-2xl sm:text-3xl font-black text-white mt-3">Layanan & Harga</h2>
-        <p className="text-sm text-slate-400 mt-2">Paket dan harga terbaru dari PAIIZENN.</p>
+        <span className="sonic-kicker">PILIH LAYANAN</span>
+        <h2 className="text-2xl sm:text-3xl font-black text-white mt-3">Temukan layanan yang kamu butuhkan</h2>
+        <p className="text-sm text-slate-400 mt-2">Pilih langsung dari kartu layanan di bawah untuk mulai memesan.</p>
       </div>
       <PackageCatalog packages={packages} packagesError={packagesError} />
       <div className="text-center mt-7">
