@@ -310,11 +310,7 @@ export default function OrderForm({
         </section>}
 
         {step===2 && <section className="grid gap-4">
-          <div><h4 className="text-lg font-bold text-white">Ada bahan atau arahan?</h4><p className="text-xs text-slate-400 mt-1">bagian ini boleh dilewati dan dikirim belakangan lewat WhatsApp.</p></div>
-          <label className="grid gap-1.5 text-sm font-medium text-slate-300">
-            <span>Link bahan / referensi <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
-            <input className="inp" type="url" placeholder="Link Google Drive / Dropbox" value={f.link} onChange={set('link')} />
-          </label>
+          <div><h4 className="text-lg font-bold text-white">Ada bahan atau arahan?</h4><p className="text-xs text-slate-400 mt-1">unggah foto atau video langsung dari perangkat. Kamu juga bisa menulis arahan edit di catatan.</p></div>
           <label className="grid gap-1.5 text-sm font-medium text-slate-300">
             <span>Catatan singkat <span className="text-xs font-normal text-slate-400">(opsional)</span></span>
             <textarea className="inp" rows={3} maxLength={1000} placeholder="Tulis gaya edit atau arahan khusus jika ada..." value={f.notes} onChange={set('notes')} />
@@ -374,7 +370,6 @@ export default function OrderForm({
             <div className="flex justify-between gap-3"><span className="text-slate-400">WhatsApp</span><b className="text-white text-right">{f.customerPhone}</b></div>
             <div className="flex justify-between gap-3"><span className="text-slate-400">Layanan</span><b className="text-white text-right">{p?.name}</b></div>
             <div className="flex justify-between gap-3"><span className="text-slate-400">Jumlah</span><b className="text-white">{f.qty} item</b></div>
-            {f.link&&<div className="flex justify-between gap-3"><span className="text-slate-400">Link bahan</span><span className="text-cyan-300 text-right break-all max-w-[65%]">{f.link}</span></div>}
             {f.notes&&<div className="grid gap-1"><span className="text-slate-400">Catatan</span><span className="text-white whitespace-pre-wrap">{f.notes}</span></div>}
             {selectedFiles.length>0&&<div className="flex justify-between gap-3"><span className="text-slate-400">Bahan terlampir</span><b className="text-cyan-300">{selectedFiles.length} file</b></div>}
             {selectedAddons.length>0&&<div className="border-t border-white/10 pt-2"><span className="text-slate-400 block mb-1">Tambahan</span>{selectedAddons.map(a=><div key={a.id} className="flex justify-between gap-2 text-cyan-300 text-xs"><span>{a.name}</span><span>+{rp(a.price)}</span></div>)}</div>}
