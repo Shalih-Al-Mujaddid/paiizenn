@@ -787,7 +787,7 @@ function OrdersTab({ say, role }: any) {
       </div>
 
       {/* Desktop: daftar pesanan berbentuk baris-kartu, bukan tabel kolom lama */}
-      <div className="hidden md:block overflow-hidden rounded-2xl border border-white/10 bg-[#0b1425]/65">
+      <div className="hidden md:block">
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-400">Memuat pesanan…</div>
         ) : filteredOrders.length === 0 ? (
@@ -796,7 +796,7 @@ function OrdersTab({ say, role }: any) {
             <p className="mt-1 text-xs text-slate-500">Coba ubah pencarian atau filter status.</p>
           </div>
         ) : (
-          <div className="divide-y divide-white/[0.07]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {filteredOrders.map((o) => {
               const meta = getOrderMeta(o)
               const statusStyles: Record<string, string> = {
@@ -806,7 +806,7 @@ function OrdersTab({ say, role }: any) {
                 dibatalkan: 'border-rose-400/25 bg-rose-400/10 text-rose-300',
               }
               return (
-                <article key={o.id} className="group px-5 py-4 transition-colors hover:bg-white/[0.025]">
+                <article key={o.id} className="group flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#0b1425]/75 p-4 transition-colors hover:border-cyan-400/25 hover:bg-[#101d31]">
                   <div className="flex items-start justify-between gap-6">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-3">
@@ -848,7 +848,7 @@ function OrdersTab({ say, role }: any) {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-4">
+                  <div className="mt-auto flex items-center justify-between gap-4 border-t border-white/[0.07] pt-3">
                     <div className="flex min-w-0 items-center gap-2 text-[11px]">
                       {meta.finalFile ? (
                         <><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" /><a href={meta.finalFile.startsWith('http') ? meta.finalFile : `https://${meta.finalFile}`} target="_blank" rel="noreferrer" className="truncate text-emerald-300 hover:underline">File final tersedia ↗</a></>
